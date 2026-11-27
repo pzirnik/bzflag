@@ -18,7 +18,11 @@
 #define BZF_COMMON_H
 
 /* this should always be the very FIRST header */
-#include "config.h"
+#ifdef __ANDROID__
+#  include "bzf_android_config.h"
+#else
+#  include "config.h"
+#endif
 
 #ifdef _WIN32
 #  undef NOMINMAX

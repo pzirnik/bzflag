@@ -345,6 +345,12 @@ bool SDLDisplay::getKey(const SDL_Event& sdlEvent, BzfKeyEvent& key, const char 
     case SDLK_UNDO:
         key.button = BzfKeyEvent::Undo;
         break;
+#ifdef __ANDROID__
+    case SDLK_AC_BACK:              // Android/Quest "back" acts like Escape
+        key.button = BzfKeyEvent::NoButton;
+        key.ascii = 27;
+        break;
+#endif
     default:
         key.button = BzfKeyEvent::NoButton;
         if (asciiText)

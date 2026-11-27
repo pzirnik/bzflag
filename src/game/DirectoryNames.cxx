@@ -125,12 +125,23 @@ std::string     getConfigDirName( const char* versionName )
     return name;
 #else
     std::string name;
+#ifdef __ANDROID__
+    // app-private storage; the passwd home ("/") is not writable on Android.
+    // BZFlagActivity sets HOME before the native code starts.
+    const char* home = getenv("HOME");
+    if (home && *home)
+    {
+        name += home;
+        name += "/";
+    }
+#else
     struct passwd *pwent = getpwuid(getuid());
     if (pwent && pwent->pw_dir)
     {
         name += std::string(pwent->pw_dir);
         name += "/";
     }
+#endif
     name += ".bzf/";
     if (versionName)
     {

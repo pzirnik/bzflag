@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+def bzRoot = file('../..')                       // BZFlag source tree
+def sdlJava = file('../third_party/SDL2/android-project/app/src/main/java')
+
+android {
+    namespace = 'org.bzflag.quest'
+    compileSdk = 35
+    ndkVersion = '29.0.14206865'
+
+    defaultConfig {
+        applicationId = 'org.bzflag.quest'
+        minSdk = 29
+        targetSdk = 32
+        versionCode = 1
+        versionName = '2.4.33-quest0.1'
+        ndk { abiFilters.add('arm64-v8a') }
+        externalNativeBuild {
+            cmake { arguments.add('-DANDROID_STL=c++_shared') }
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += [sdlJava]
+            jniLibs.srcDirs = ['../deps/jniLibs']       // libSDL2.so, libGL.so
+            assets.srcDirs = [layout.buildDirectory.dir('generated/bzassets').get().asFile]
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file('../CMakeLists.txt')
+            version = '3.31.6'
+        }
+    }
+
+    // the game data must stay uncompressed-friendly but is small; keep defaults
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = signingConfigs.debug
+        }
+    }
+}
+
+// Copy BZFlag's runtime data (textures, sounds, fonts, translations) into the
+// APK assets under "data/". The activity extracts it on first start.
+def copyGameData = tasks.register('copyGameData', Sync) {
+    from(new File(bzRoot, 'data')) {
+        exclude 'Makefile*', '*.desktop', '*.xpm'
+    }
+    into layout.buildDirectory.dir('generated/bzassets/data')
+}
+tasks.named('preBuild') { dependsOn copyGameData }

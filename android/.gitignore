@@ -1,0 +1,9 @@
+third_party/
+deps/
+build-deps/
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+*.log

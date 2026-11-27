@@ -15,6 +15,7 @@
 
 // local interface headers
 #include "HUDuiControl.h"
+#include "FontManager.h"
 
 HUDDialog::HUDDialog() : focus(NULL)
 {
@@ -86,6 +87,49 @@ void HUDDialog::initNavigation(std::vector<HUDuiControl*> &listHUD,
     setFocus(listHUD[start]);
 }
 
+// Menus are vertical lists, so hit-test by row: each control occupies the
+// band from a bit below its baseline to the top of its text.
+static bool rowContains(const HUDuiControl* c, float py, float& distance)
+{
+    if (c->getFontFace() < 0)
+        return false;
+    const float h = FontManager::instance().getStrHeight(c->getFontFace(), c->getFontSize(), " ");
+    if (py < c->getY() - 0.3f * h || py > c->getY() + 1.0f * h)
+        return false;
+    distance = fabsf(py - (c->getY() + 0.35f * h));
+    return true;
+}
+
+bool                HUDDialog::isTitleAt(float px, float py) const
+{
+    (void)px;
+    if (list.empty())
+        return false;
+    const HUDuiControl* title = list[0];
+    float dist;
+    return title->getNext() == title && title != focus && rowContains(title, py, dist);
+}
+
+HUDuiControl*       HUDDialog::getControlAt(float px, float py) const
+{
+    HUDuiControl* best = NULL;
+    float bestDist = 0.0f;
+    for (std::vector<HUDuiControl*>::const_iterator it = list.begin(); it != list.end(); ++it)
+    {
+        HUDuiControl* c = *it;
+        const bool navigable = (c->getNext() != c) || (c == focus);
+        float dist;
+        if (!navigable || !rowContains(c, py, dist))
+            continue;
+        if (!best || dist < bestDist)
+        {
+            best = c;
+            bestDist = dist;
+        }
+    }
+    (void)px;
+    return best;
+}
 
 // Local Variables: ***
 // mode: C++ ***

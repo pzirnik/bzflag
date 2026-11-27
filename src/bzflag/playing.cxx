@@ -88,6 +88,8 @@
 #include "World.h"
 #include "WorldBuilder.h"
 #include "HUDui.h"
+#include "HUDuiTypeIn.h"
+#include "HUDuiList.h"
 
 #include "CollisionManager.h"
 
@@ -857,6 +859,61 @@ static bool roamMouseWheel(const BzfKeyEvent& key, bool pressed)
 }
 
 
+// --- pointer (mouse / touch / VR controller ray) support for the menus ---
+// window coordinates have y going down, menus are rendered with y up
+static float menuY(int wy)
+{
+    int w, h;
+    mainWindow->getWindow()->getSize(w, h);
+    return (float)(h - 1 - wy);
+}
+
+static HUDuiControl* menuControlAt(int wx, int wy)
+{
+    HUDDialogStack* dialogs = HUDDialogStack::get();
+    if (!dialogs->isActive() || !mainWindow)
+        return NULL;
+    return dialogs->top()->getControlAt((float)wx, menuY(wy));
+}
+
+static void menuPointerMove(int wx, int wy)
+{
+    HUDuiControl* control = menuControlAt(wx, wy);
+    if (control && !control->hasFocus())
+        HUDui::setFocus(control);
+}
+
+static void menuPointerClick()
+{
+    int mx, my;
+    mainWindow->getWindow()->getMouse(mx, my);
+    HUDuiControl* control = menuControlAt(mx, my);
+    BzfKeyEvent key;
+    key.ascii = 0;
+    key.shift = 0;
+    key.button = BzfKeyEvent::NoButton;
+    if (!control)
+    {
+        // clicking the menu title goes back, like Escape (there is no
+        // Escape key with a VR controller / Quest pointer)
+        if (HUDDialogStack::get()->top()->isTitleAt((float)mx, menuY(my)))
+        {
+            key.ascii = 27;
+            HUDui::keyPress(key);
+        }
+        return;
+    }
+    HUDui::setFocus(control);
+
+    if (dynamic_cast<HUDuiList*>(control))
+        key.button = BzfKeyEvent::Right;     // cycle to the next value
+    else if (dynamic_cast<HUDuiTypeIn*>(control))
+        return;                              // focusing it is enough
+    else
+        key.ascii = 13;                      // activate, like Enter
+    HUDui::keyPress(key);
+}
+
 static void doKey(const BzfKeyEvent& key, bool pressed)
 {
     switch (key.button)
@@ -886,6 +943,25 @@ static void doKey(const BzfKeyEvent& key, bool pressed)
         const std::string cmd = KEYMGR.get(key, pressed);
         if (cmd == "jump")
             myTank->setJumpPressed(pressed);
+    }
+
+    if (key.button == BzfKeyEvent::LeftMouse && HUDDialogStack::get()->isActive())
+    {
+        if (pressed)
+            menuPointerClick();
+        return;
+    }
+
+    // not in a game and no menu open: a click opens the main menu, like
+    // Escape (there is no Escape key with a VR controller / Quest pointer)
+    if (key.button == BzfKeyEvent::LeftMouse && !myTank && !HUDui::getFocus())
+    {
+        if (pressed)
+        {
+            mainMenu->createControls();
+            HUDDialogStack::get()->push(mainMenu);
+        }
+        return;
     }
 
     if (HUDui::getFocus())
@@ -1293,6 +1369,7 @@ static void     doEvent(BzfDisplay *disply)
         break;
 
     case BzfEvent::MouseMove:
+        menuPointerMove(event.mouseMove.x, event.mouseMove.y);
         if (myTank && myTank->isAlive() && (myTank->getInputMethod() != LocalPlayer::Mouse)
                 && (BZDB.isTrue("allowInputChange")))
             myTank->setInputMethod(LocalPlayer::Mouse);

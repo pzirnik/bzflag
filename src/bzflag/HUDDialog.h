@@ -46,6 +46,12 @@ public:
     };
 
     HUDuiControl*       getFocus() const;
+    /** navigable control under a point in window coordinates (origin
+        bottom-left, as used for rendering the menus), or NULL */
+    HUDuiControl*       getControlAt(float x, float y) const;
+    /** true if the point is on the dialog's title (its first, non-navigable
+        control); used as "back" when there is no Escape key (Quest pointer) */
+    bool                isTitleAt(float x, float y) const;
     void            setFocus(HUDuiControl*);
 
     void            initNavigation(std::vector<HUDuiControl*> &list, int start, int end);

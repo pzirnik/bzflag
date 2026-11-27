@@ -253,6 +253,14 @@ bool SDLWindow::create(void)
 
     // (re)create the window
 
+#ifdef __ANDROID__
+    // On Android the desktop OpenGL calls are translated by gl4es, which runs
+    // on top of an OpenGL ES 2 context.
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#endif
+
     // workaround for an SDL 2 bug on Linux with the GNOME Window List extension enabled, where attempting to create a
     // fullscreen window on a lower-resolution primary display while a higher-resolution secondary display is plugged in
     // causes an infinite loop of window creation on the secondary display
