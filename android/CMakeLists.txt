@@ -25,7 +25,7 @@ set(BZ_DIRS common net game obstacle geometry geometry/models/tank scene ogl 3D
             mediafile platform date bzflag)
 set(BZ_SOURCES)
 foreach(d ${BZ_DIRS})
-    file(GLOB s ${BZ}/src/${d}/*.cxx)
+    file(GLOB s CONFIGURE_DEPENDS ${BZ}/src/${d}/*.cxx)
     list(APPEND BZ_SOURCES ${s})
 endforeach()
 # not part of the SDL2 client build

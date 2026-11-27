@@ -89,6 +89,7 @@
 #include "WorldBuilder.h"
 #include "HUDui.h"
 #include "VRSystem.h"
+#include "VRKeyboard.h"
 #include "HUDuiTypeIn.h"
 #include "HUDuiList.h"
 
@@ -860,6 +861,46 @@ static bool roamMouseWheel(const BzfKeyEvent& key, bool pressed)
 }
 
 
+#ifdef HAVE_OPENXR
+// --- on-screen keyboard for VR (see VRKeyboard.h) ---
+// It opens when a text field is clicked with the pointer, and for chat
+// messages; it closes when the field loses the focus or with its Close key.
+static VRKeyboard vrKeyboard;
+static bool vrKeyboardOpen = false;
+static HUDuiControl* vrKeyboardFor = NULL;
+
+static bool vrKeyboardVisible()
+{
+    return vrKeyboardOpen && vrKeyboardFor && HUDui::getFocus() == vrKeyboardFor;
+}
+
+// called once per frame: follow the focus, place the keyboard
+static void updateVRKeyboard()
+{
+    HUDuiControl* focus = HUDui::getFocus();
+    if (!dynamic_cast<HUDuiTypeIn*>(focus))
+    {
+        vrKeyboardOpen = false;
+        vrKeyboardFor = NULL;
+        return;
+    }
+    if (!HUDDialogStack::get()->isActive() && focus != vrKeyboardFor)
+    {
+        // composing a chat message: open right away
+        vrKeyboardOpen = true;
+        vrKeyboardFor = focus;
+    }
+    if (focus != vrKeyboardFor)
+        vrKeyboardOpen = false;
+    if (vrKeyboardOpen)
+    {
+        // keep the text field visible: keyboard at the other half
+        const int h = mainWindow->getHeight();
+        vrKeyboard.layout(mainWindow->getWidth(), h, focus->getY() < 0.5f * h);
+    }
+}
+#endif
+
 // --- pointer (mouse / touch / VR controller ray) support for the menus ---
 // window coordinates have y going down, menus are rendered with y up
 static float menuY(int wy)
@@ -885,6 +926,12 @@ static void menuPointerMove(int wx, int wy)
 {
     lastPointerX = wx;
     lastPointerY = wy;
+#ifdef HAVE_OPENXR
+    // while typing, the pointer must not move the selection (on the way to
+    // the keyboard it passes other entries); clicking another field works
+    if (vrKeyboardVisible())
+        return;
+#endif
     HUDuiControl* control = menuControlAt(wx, wy);
     if (control && !control->hasFocus())
         HUDDialogStack::get()->top()->pointerSelect(control);
@@ -916,11 +963,76 @@ static void menuPointerClick()
     if (dynamic_cast<HUDuiList*>(control))
         key.button = BzfKeyEvent::Right;     // cycle to the next value
     else if (dynamic_cast<HUDuiTypeIn*>(control))
+    {
+#ifdef HAVE_OPENXR
+        if (VRSystem::current())
+        {
+            vrKeyboardOpen = true;          // type with the on-screen keyboard
+            vrKeyboardFor = control;
+        }
+#endif
         return;                              // focusing it is enough
+    }
     else
         key.ascii = 13;                      // activate, like Enter
     HUDui::keyPress(key);
 }
+
+#ifdef HAVE_OPENXR
+static void doKey(const BzfKeyEvent& key, bool pressed);
+
+// a click while the keyboard is shown
+static void vrKeyboardClick()
+{
+    const int mx = lastPointerX, my = lastPointerY;
+    if (!vrKeyboard.contains(mx, my))
+    {
+        // in a menu: e.g. another text field; while chatting: nothing (no fire)
+        if (HUDDialogStack::get()->isActive())
+            menuPointerClick();
+        return;
+    }
+    BzfKeyEvent key;
+    key.ascii = 0;
+    key.shift = 0;
+    key.button = BzfKeyEvent::NoButton;
+    char c = 0;
+    const bool chatting = !HUDDialogStack::get()->isActive();
+    switch (vrKeyboard.press(mx, my, c))
+    {
+    case VRKeyboard::Character:
+        key.ascii = c;
+        break;
+    case VRKeyboard::Backspace:
+        key.button = BzfKeyEvent::Backspace;
+        break;
+    case VRKeyboard::Left:
+        key.button = BzfKeyEvent::Left;
+        break;
+    case VRKeyboard::Right:
+        key.button = BzfKeyEvent::Right;
+        break;
+    case VRKeyboard::Enter:
+        if (!chatting)
+        {
+            vrKeyboardOpen = false;     // done typing into the field
+            return;
+        }
+        key.ascii = 13;                 // send the message
+        break;
+    case VRKeyboard::Close:
+        vrKeyboardOpen = false;
+        if (!chatting)
+            return;
+        key.ascii = 27;                 // cancel the message
+        break;
+    default:
+        return;
+    }
+    doKey(key, true);
+    doKey(key, false);
+}
+#endif
 
 static void doKey(const BzfKeyEvent& key, bool pressed)
 {
@@ -953,6 +1065,14 @@ static void doKey(const BzfKeyEvent& key, bool pressed)
             myTank->setJumpPressed(pressed);
     }
 
+#ifdef HAVE_OPENXR
+    if (key.button == BzfKeyEvent::LeftMouse && vrKeyboardVisible())
+    {
+        if (pressed)
+            vrKeyboardClick();
+        return;
+    }
+#endif
     if (key.button == BzfKeyEvent::LeftMouse && HUDDialogStack::get()->isActive())
     {
         if (pressed)
@@ -6091,7 +6211,7 @@ static void drawPointerCursor(int mx, int my)
 
 static void setVRUILayout(VRSystem* vr, float fov)
 {
-    const bool menu = HUDDialogStack::get()->isActive();
+    const bool menu = HUDDialogStack::get()->isActive() || vrKeyboardVisible();
     const int w = mainWindow->getWidth();
     const int h = mainWindow->getHeight();
     VRSystem::Rect radar = { 0, 0, 0, 0 }, messages = { 0, 0, 0, 0 };
@@ -6294,7 +6414,8 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
     }
 
     // the controller points at the UI only in menus / outside a game
-    const bool pointerUI = HUDDialogStack::get()->isActive() || !myTank;
+    updateVRKeyboard();
+    const bool pointerUI = HUDDialogStack::get()->isActive() || !myTank || vrKeyboardVisible();
     vr->setUIPointerEnabled(pointerUI);
     setVRUILayout(vr, fov);
 
@@ -6381,7 +6502,18 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         vr->bindUI();
         drawUI();
         int px, py;
-        if (HUDDialogStack::get()->isActive() && vr->getUIPointer(px, py))
+        const bool pointerValid = vr->getUIPointer(px, py);
+        if (vrKeyboardVisible())
+        {
+            glMatrixMode(GL_PROJECTION);
+            mainWindow->setProjectionPlay();
+            glMatrixMode(GL_MODELVIEW);
+            glPushMatrix();
+            glLoadIdentity();
+            vrKeyboard.render(px, py, pointerValid);
+            glPopMatrix();
+        }
+        if ((HUDDialogStack::get()->isActive() || vrKeyboardVisible()) && pointerValid)
             drawPointerCursor(px, py);
     }
 

@@ -839,6 +839,7 @@ int         main(int argc, char** argv)
             { "Joystick Button 2", "drop",     true },
             { "Joystick Button 3", "identify", true },
             { "Joystick Button 3", "restart",  false },
+            { "Joystick Button 4", "send all", true },
         };
         for (size_t b = 0; b < sizeof(vrBindings) / sizeof(vrBindings[0]); b++)
         {

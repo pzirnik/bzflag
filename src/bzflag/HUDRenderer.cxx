@@ -290,7 +290,13 @@ void            HUDRenderer::setHeadingFontSize(int, int height)
 
 void            HUDRenderer::setComposeFontSize(int, int height)
 {
+#ifdef HAVE_OPENXR
+    // VR build: the UI is a panel some distance away, the line being typed
+    // has to be bigger to be readable
+    const float s = 1.8f * (float)height / 72.0f;
+#else
     const float s = (float)height / 72.0f;
+#endif
     FontManager &fm = FontManager::instance();
     composeFontFace = fm.getFaceID(BZDB.get("consoleFont"));
     composeTypeIn->setFontFace(composeFontFace);

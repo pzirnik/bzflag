@@ -102,6 +102,7 @@ ActionBinding::ActionBinding()
     defaultBinding.insert(BindingTable::value_type("Joystick Button 1", "jump"));
     defaultBinding.insert(BindingTable::value_type("Joystick Button 2", "drop"));
     defaultBinding.insert(BindingTable::value_type("Joystick Button 3", "identify"));
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 4", "send all"));
 #endif
     defaultBinding.insert(BindingTable::value_type("N", "send all"));
     defaultBinding.insert(BindingTable::value_type("M", "send team"));
