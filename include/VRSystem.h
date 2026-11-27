@@ -1,0 +1,83 @@
+/* bzflag
+ * Copyright (c) 1993-2026 Tim Riker
+ *
+ * This package is free software;  you can redistribute it and/or
+ * modify it under the terms of the license found in the file
+ * named COPYING that should have accompanied this file.
+ *
+ * THIS PACKAGE IS PROVIDED ``AS IS'' AND WITHOUT ANY EXPRESS OR
+ * IMPLIED WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/* VRSystem:
+ *  Interface between the game renderer and a VR runtime (OpenXR).
+ *
+ *  Per frame the game calls beginFrame(); when it returns true it renders
+ *  each eye after bindEye(i) and the 2D user interface after bindUI(), then
+ *  calls endFrame(). While an eye or the UI is bound, all rendering to
+ *  framebuffer 0 goes into that image.
+ *
+ *  Coordinates of eye poses are in the runtime's tracking space: x right,
+ *  y up, -z forward, meters; the origin is where the head was when the
+ *  game started (or was recentered).
+ *
+ *  Controller input for the UI is delivered as ordinary mouse/key events:
+ *  the controller ray on the UI panel moves the pointer, the trigger is the
+ *  left mouse button, B/Y/menu are Escape.
+ */
+
+#ifndef BZF_VRSYSTEM_H
+#define BZF_VRSYSTEM_H
+
+#include "common.h"
+
+class VRSystem
+{
+public:
+    struct Eye
+    {
+        int     width, height;      // image size in pixels
+        float   position[3];        // tracking space
+        float   orientation[4];     // quaternion x, y, z, w
+        float   tanLeft, tanRight;  // field of view (left/down negative)
+        float   tanUp, tanDown;
+    };
+
+    virtual ~VRSystem() {}
+
+    /** the VR system, created on the first call (with a current GL
+        context); NULL if VR is not available */
+    static VRSystem* get();
+
+    /** wait for and start the next frame; false if the VR session is not
+        running (then don't render and don't call endFrame()) */
+    virtual bool    beginFrame() = 0;
+    /** false if the frame was started but must not be rendered */
+    virtual bool    shouldRender() const = 0;
+    virtual void    endFrame() = 0;
+
+    virtual int     getEyeCount() const = 0;
+    virtual const Eye&  getEye(int index) const = 0;
+    virtual void    bindEye(int index) = 0;
+
+    /** the UI panel; it uses the size of the game window */
+    virtual void    bindUI() = 0;
+
+    /** where the controller points at the UI panel, in window
+        coordinates (y down); false if it does not point at it */
+    virtual bool    getUIPointer(int& x, int& y) const = 0;
+    /** only send pointer motion to the game while this is enabled (in
+        menus); otherwise moving the controller would steer the tank */
+    virtual void    setUIPointerEnabled(bool enabled) = 0;
+};
+
+#endif // BZF_VRSYSTEM_H
+
+// Local Variables: ***
+// mode: C++ ***
+// tab-width: 4 ***
+// c-basic-offset: 4 ***
+// indent-tabs-mode: nil ***
+// End: ***
+// ex: shiftwidth=4 tabstop=4

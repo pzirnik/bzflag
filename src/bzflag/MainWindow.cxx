@@ -255,6 +255,19 @@ void            MainWindow::setQuadrant(Quadrant _quadrant)
     glViewport(xOrigin, yOrigin, width, height);
 }
 
+void            MainWindow::setVRViewport(int w, int h)
+{
+    width = w;
+    height = h;
+    viewHeight = h;
+    xOrigin = 0;
+    yOrigin = 0;
+    glViewport(0, 0, w, h);
+    // the scissor box may still be the one of the (smaller) UI pass, and
+    // some full-screen effects (e.g. menu dimming) are drawn with it
+    glScissor(0, 0, w, h);
+}
+
 void MainWindow::setProjectionHUD() const
 {
     glLoadIdentity();

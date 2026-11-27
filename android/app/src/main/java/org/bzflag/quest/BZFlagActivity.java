@@ -24,6 +24,8 @@ import java.io.OutputStream;
  */
 public class BZFlagActivity extends SDLActivity {
     private static final String TAG = "BZFlag";
+    private static final int UI_WIDTH = 1920;
+    private static final int UI_HEIGHT = 1200;
 
     private static native void nativeInitAres(ConnectivityManager cm);
 
@@ -31,6 +33,12 @@ public class BZFlagActivity extends SDLActivity {
     protected String[] getLibraries() {
         // libc++_shared is loaded automatically as a dependency
         return new String[] { "SDL2", "GL", "bzflag" };
+    }
+
+    @Override
+    protected String[] getArguments() {
+        // a window exactly the size of the (fixed) surface, see onCreate()
+        return new String[] { "-window", UI_WIDTH + "x" + UI_HEIGHT };
     }
 
     @Override
@@ -49,6 +57,13 @@ public class BZFlagActivity extends SDLActivity {
 
         if (!mBrokenLibraries) {
             nativeInitAres((ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE));
+        }
+
+        // As a VR app the surface would get the headset's full panel size
+        // (4128x2208). The game window is only used for the 2D interface,
+        // which is shown on a floating panel in VR: give it a sane size.
+        if (mSurface != null) {
+            mSurface.getHolder().setFixedSize(UI_WIDTH, UI_HEIGHT);
         }
     }
 

@@ -7,3 +7,6 @@ app/build/
 app/.cxx/
 local.properties
 *.log
+
+# our patches for third-party code are part of the source
+!patches/*.patch

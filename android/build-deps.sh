@@ -71,8 +71,11 @@ build_curl() {
 
 build_gl4es() {
     # shared libGL.so translating OpenGL 1.x/2.x to GLES2; context comes from SDL
-    # Android can only package/load "libX.so" (no version suffix / soname)
-    sed -i 's|PROPERTIES SUFFIX ".so.1"|PROPERTIES SUFFIX ".so"|' "$SRC/gl4es/src/CMakeLists.txt"
+    # patches/gl4es-bzflag.patch: plain "libGL.so" name (Android cannot load
+    # versioned sonames) and hooks for rendering into OpenXR framebuffers
+    if git -C "$SRC/gl4es" apply --check "$HERE/patches/gl4es-bzflag.patch" 2>/dev/null; then
+        git -C "$SRC/gl4es" apply "$HERE/patches/gl4es-bzflag.patch"
+    fi
     cm gl4es "$SRC/gl4es" -DANDROID=ON -DNOX11=ON -DNOEGL=OFF -DUSE_ANDROID_LOG=OFF
     cp "$SRC/gl4es/lib/libGL.so" "$PREFIX/lib/"
     rm -rf "$PREFIX/include/GL"

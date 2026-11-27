@@ -88,6 +88,7 @@
 #include "World.h"
 #include "WorldBuilder.h"
 #include "HUDui.h"
+#include "VRSystem.h"
 #include "HUDuiTypeIn.h"
 #include "HUDuiList.h"
 
@@ -876,8 +877,14 @@ static HUDuiControl* menuControlAt(int wx, int wy)
     return dialogs->top()->getControlAt((float)wx, menuY(wy));
 }
 
+// last pointer position from motion events (SDL's mouse state does not
+// follow events injected by the VR controller code)
+static int lastPointerX = -1, lastPointerY = -1;
+
 static void menuPointerMove(int wx, int wy)
 {
+    lastPointerX = wx;
+    lastPointerY = wy;
     HUDuiControl* control = menuControlAt(wx, wy);
     if (control && !control->hasFocus())
         HUDui::setFocus(control);
@@ -885,8 +892,9 @@ static void menuPointerMove(int wx, int wy)
 
 static void menuPointerClick()
 {
-    int mx, my;
-    mainWindow->getWindow()->getMouse(mx, my);
+    int mx = lastPointerX, my = lastPointerY;
+    if (mx < 0)
+        mainWindow->getWindow()->getMouse(mx, my);
     HUDuiControl* control = menuControlAt(mx, my);
     BzfKeyEvent key;
     key.ascii = 0;
@@ -953,8 +961,14 @@ static void doKey(const BzfKeyEvent& key, bool pressed)
     }
 
     // not in a game and no menu open: a click opens the main menu, like
-    // Escape (there is no Escape key with a VR controller / Quest pointer)
-    if (key.button == BzfKeyEvent::LeftMouse && !myTank && !HUDui::getFocus())
+    // Escape (there is no Escape key with the Quest pointer in flat mode;
+    // in VR the B/Y/menu buttons are Escape, and the trigger is also part of
+    // the system's screenshot combination, so don't do it there)
+    bool vrActive = false;
+#ifdef HAVE_OPENXR
+    vrActive = (VRSystem::get() != NULL);
+#endif
+    if (key.button == BzfKeyEvent::LeftMouse && !myTank && !HUDui::getFocus() && !vrActive)
     {
         if (pressed)
         {
@@ -6013,6 +6027,128 @@ static void setupFarPlane()
 }
 
 
+#ifdef HAVE_OPENXR
+// --- VR rendering -------------------------------------------------------
+// tracking space (x right, y up, -z forward) -> world, relative to the
+// camera's horizontal heading
+static void vrToWorld(const float* right, const float* fwd, const float v[3], float out[3])
+{
+    for (int k = 0; k < 3; k++)
+        out[k] = right[k] * v[0] - fwd[k] * v[2];
+    out[2] += v[1];  // tracking up is world +z
+}
+
+// rotate v by quaternion q (x, y, z, w)
+static void vrRotate(const float q[4], const float v[3], float out[3])
+{
+    const float t[3] = { 2.0f * (q[1] * v[2] - q[2] * v[1]),
+                         2.0f * (q[2] * v[0] - q[0] * v[2]),
+                         2.0f * (q[0] * v[1] - q[1] * v[0])
+                       };
+    out[0] = v[0] + q[3] * t[0] + (q[1] * t[2] - q[2] * t[1]);
+    out[1] = v[1] + q[3] * t[1] + (q[2] * t[0] - q[0] * t[2]);
+    out[2] = v[2] + q[3] * t[2] + (q[0] * t[1] - q[1] * t[0]);
+}
+
+static void drawPointerCursor(int mx, int my)
+{
+    my = mainWindow->getHeight() - my - 1;
+    // the UI code leaves texturing/blending etc. enabled: start clean
+    OpenGLGState::resetState();
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_BLEND);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+    glMatrixMode(GL_PROJECTION);
+    mainWindow->setProjectionPlay();
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    glColor4f(0.0f, 0.0f, 0.0f, 1.0f);
+    glRecti(mx - 16, my - 4, mx + 16, my + 4);
+    glRecti(mx - 4, my - 16, mx + 4, my + 16);
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    glRecti(mx - 14, my - 2, mx + 14, my + 2);
+    glRecti(mx - 2, my - 14, mx + 2, my + 14);
+    glPopMatrix();
+}
+
+static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* targetPoint)
+{
+    // the controller points at the UI only in menus / outside a game
+    const bool pointerUI = HUDDialogStack::get()->isActive() || !myTank;
+    vr->setUIPointerEnabled(pointerUI);
+
+    if (!vr->beginFrame())
+    {
+        TimeKeeper::sleep(0.01f);   // session not running (e.g. headset off)
+        return;
+    }
+
+    if (vr->shouldRender())
+    {
+        // the head pose is applied relative to the camera's horizontal
+        // heading; pitch and roll come from the head only
+        float fwd[3] = { targetPoint[0] - eyePoint[0], targetPoint[1] - eyePoint[1], 0.0f };
+        float len = hypotf(fwd[0], fwd[1]);
+        if (len < 1.0e-6f)
+        {
+            fwd[0] = 1.0f;
+            fwd[1] = 0.0f;
+            len = 1.0f;
+        }
+        fwd[0] /= len;
+        fwd[1] /= len;
+        const float right[3] = { fwd[1], -fwd[0], 0.0f };
+        const float scale = BZDB.isSet("vrScale") ? BZDB.eval("vrScale") : 1.0f;
+
+        ViewFrustum& viewFrustum = sceneRenderer->getViewFrustum();
+        const int eyeCount = vr->getEyeCount();
+        for (int i = 0; i < eyeCount; i++)
+        {
+            const VRSystem::Eye& e = vr->getEye(i);
+
+            float offset[3], pos[3];
+            vrToWorld(right, fwd, e.position, offset);
+            for (int k = 0; k < 3; k++)
+                pos[k] = eyePoint[k] + scale * offset[k];
+
+            static const float xAxis[3] = { 1.0f, 0.0f, 0.0f };
+            static const float yAxis[3] = { 0.0f, 1.0f, 0.0f };
+            static const float zAxis[3] = { 0.0f, 0.0f, 1.0f };
+            float a[3], eyeRight[3], eyeUp[3], eyeBack[3], eyeForward[3];
+            vrRotate(e.orientation, xAxis, a);
+            vrToWorld(right, fwd, a, eyeRight);
+            vrRotate(e.orientation, yAxis, a);
+            vrToWorld(right, fwd, a, eyeUp);
+            vrRotate(e.orientation, zAxis, a);
+            vrToWorld(right, fwd, a, eyeBack);
+            for (int k = 0; k < 3; k++)
+                eyeForward[k] = -eyeBack[k];
+
+            viewFrustum.setVRView(pos, eyeRight, eyeUp, eyeForward,
+                                  e.tanLeft, e.tanRight, e.tanUp, e.tanDown,
+                                  NearPlane, FarPlane, FarDeepPlane, e.height);
+            viewFrustum.setFarPlaneCull(FarPlaneCull);
+
+            vr->bindEye(i);
+            mainWindow->setVRViewport(e.width, e.height);
+            sceneRenderer->render(i == eyeCount - 1, i > 0);
+        }
+
+        // 2D interface (HUD, menus, radar, messages) on the UI panel
+        mainWindow->setQuadrant(MainWindow::FullWindow);
+        vr->bindUI();
+        drawUI();
+        int px, py;
+        if (pointerUI && vr->getUIPointer(px, py))
+            drawPointerCursor(px, py);
+    }
+
+    vr->endFrame();
+}
+#endif // HAVE_OPENXR
+
 void drawFrame(const float dt)
 {
     // get view type (constant for entire game)
@@ -6366,8 +6502,19 @@ void drawFrame(const float dt)
                               viewFrustum.getProjectionMatrix());
         }
 
+        VRSystem* vr = NULL;
+#ifdef HAVE_OPENXR
+        vr = VRSystem::get();
+#endif
+
         // draw frame
-        if (viewType == SceneRenderer::ThreeChannel)
+        if (vr)
+        {
+#ifdef HAVE_OPENXR
+            drawVRFrame(vr, eyePoint, targetPoint);
+#endif
+        }
+        else if (viewType == SceneRenderer::ThreeChannel)
         {
 #if !defined(DEBUG_RENDERING)
             glClear(GL_COLOR_BUFFER_BIT);
@@ -6624,7 +6771,7 @@ void drawFrame(const float dt)
 
         // draw a fake cursor if requested.  this is mostly intended for
         // pass through 3D cards that don't have cursor support.
-        if (BZDB.isTrue("fakecursor"))
+        if (!vr && BZDB.isTrue("fakecursor"))
         {
             int mx, my;
             const int height = mainWindow->getHeight();
@@ -6652,7 +6799,9 @@ void drawFrame(const float dt)
             glPopMatrix();
         }
 
-        mainWindow->getWindow()->swapBuffers();
+        // in VR the frame went to the headset in drawVRFrame()
+        if (!vr)
+            mainWindow->getWindow()->swapBuffers();
 
         // remove dynamic nodes from this frame
         if (scene)

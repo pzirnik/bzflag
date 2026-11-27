@@ -71,6 +71,8 @@ public:
     void        setNoMouseGrab();
 
     void        setQuadrant(Quadrant);
+    // VR: render the 3D view into a w x h eye image (undo with setQuadrant)
+    void        setVRViewport(int w, int h);
 
     void        showWindow(bool = true);
     void        warpMouse();

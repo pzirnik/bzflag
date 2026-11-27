@@ -22,6 +22,8 @@ android {
         }
     }
 
+    buildFeatures { prefab = true }
+
     sourceSets {
         main {
             java.srcDirs += [sdlJava]
@@ -55,3 +57,8 @@ def copyGameData = tasks.register('copyGameData', Sync) {
     into layout.buildDirectory.dir('generated/bzassets/data')
 }
 tasks.named('preBuild') { dependsOn copyGameData }
+
+dependencies {
+    // Khronos OpenXR loader (prefab package), works with Meta's Quest runtime
+    implementation 'org.khronos.openxr:openxr_loader_for_android:1.1.65'
+}

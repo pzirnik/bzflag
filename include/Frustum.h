@@ -51,6 +51,16 @@ public:
                               float m_near, float m_far, float m_deep_far,
                               int width, int height, int viewHeight);
     void        setOffset(float eyeOffset, float focalPlane);
+    // VR: set view and an asymmetric projection in one go. right/up/forward
+    // are the eye's orthonormal axes in world space (head roll allowed),
+    // tan* are the tangents of the four field-of-view half angles (left and
+    // down negative), height is the eye image height in pixels.
+    void        setVRView(const float* eye, const float* right,
+                          const float* up, const float* forward,
+                          float tanLeft, float tanRight,
+                          float tanUp, float tanDown,
+                          float m_near, float m_far, float m_deep_far,
+                          int height);
     void        setFarPlaneCull(bool useCulling);
     void        flipVertical();
     void        flipHorizontal();

@@ -1,0 +1,52 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 5767649d..3a70a3af 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -223,7 +223,7 @@ else()
+     endif()
+     
+     if(CMAKE_SHARED_LIBRARY_SUFFIX MATCHES ".so")
+-        set_target_properties(GL PROPERTIES SUFFIX ".so.1")
++        set_target_properties(GL PROPERTIES SUFFIX ".so")
+     endif()
+     install(TARGETS GL
+       LIBRARY
+@@ -251,7 +251,7 @@ if(EGL_WRAPPER)
+         target_link_libraries(EGL ${log-lib})
+     endif()
+     if(CMAKE_SHARED_LIBRARY_SUFFIX MATCHES ".so")
+-        set_target_properties(EGL PROPERTIES SUFFIX ".so.1")
++        set_target_properties(EGL PROPERTIES SUFFIX ".so")
+     endif()
+ endif()
+ 
+diff --git a/src/gl/framebuffers.c b/src/gl/framebuffers.c
+index b0f02993..46065c35 100644
+--- a/src/gl/framebuffers.c
++++ b/src/gl/framebuffers.c
+@@ -1814,3 +1814,25 @@ AliasExport(void,glClearNamedFramebufferiv,EXT,(GLuint framebuffer, GLenum buffe
+ AliasExport(void,glClearNamedFramebufferuiv,EXT,(GLuint framebuffer, GLenum buffer, GLint drawbuffer, const GLuint *value));
+ AliasExport(void,glClearNamedFramebufferfv,EXT,(GLuint framebuffer, GLenum buffer, GLint drawbuffer, const GLfloat *value));
+ AliasExport(void,glClearNamedFramebufferfi,EXT,(GLuint framebuffer, GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil));
++
++// ---------------------------------------------------------------------------
++// Additions for the BZFlag Meta Quest port (OpenXR rendering).
++#include "raster.h"
++
++// Use an externally created GLES framebuffer (e.g. an OpenXR swapchain image)
++// wherever the application binds framebuffer 0. Pass 0 to restore.
++EXPORT void gl4es_bzSetMainFBO(GLuint fbo)
++{
++    LOAD_GLES2_OR_OES(glBindFramebuffer);
++    glstate->fbo.mainfbo_fbo = fbo;
++    gles_glBindFramebuffer(GL_FRAMEBUFFER,
++        (glstate->fbo.current_fb->id) ? glstate->fbo.current_fb->id : fbo);
++}
++
++// Flush geometry gl4es still batches (what glXSwapBuffers would do), before
++// a frame is handed to the compositor.
++EXPORT void gl4es_bzFlush(void)
++{
++    if (glstate->list.active) gl4es_flush();
++    if (glstate->raster.bm_drawing) bitmap_flush();
++}

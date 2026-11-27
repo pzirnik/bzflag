@@ -231,6 +231,108 @@ void Frustum::setOffset(float eyeOffset, float focalPlane)
 }
 
 
+void Frustum::setVRView(const float* _eye, const float* _right,
+                        const float* _up, const float* forward,
+                        float tanLeft, float tanRight,
+                        float tanUp, float tanDown,
+                        float _m_near, float _m_far, float m_deep_far,
+                        int height)
+{
+    int i;
+    m_near = _m_near;
+    m_far = _m_far;
+    planeCount = 5;
+
+    for (i = 0; i < 3; i++)
+    {
+        eye[i] = _eye[i];
+        target[i] = _eye[i] + forward[i];
+        right[i] = _right[i];
+        up[i] = _up[i];
+        plane[0][i] = forward[i];
+    }
+
+    // asymmetric projection (as glFrustum with near = 1)
+    const float w = tanRight - tanLeft;
+    const float h = tanUp - tanDown;
+    for (i = 0; i < 16; i++)
+        projectionMatrix[i] = deepProjectionMatrix[i] = 0.0f;
+    projectionMatrix[0] = 2.0f / w;
+    projectionMatrix[5] = 2.0f / h;
+    projectionMatrix[8] = (tanRight + tanLeft) / w;
+    projectionMatrix[9] = (tanUp + tanDown) / h;
+    projectionMatrix[10] = -(m_far + m_near) / (m_far - m_near);
+    projectionMatrix[11] = -1.0f;
+    projectionMatrix[14] = -2.0f * m_far * m_near / (m_far - m_near);
+    for (i = 0; i < 16; i++)
+        deepProjectionMatrix[i] = projectionMatrix[i];
+    deepProjectionMatrix[10] = -(m_deep_far + m_near) / (m_deep_far - m_near);
+    deepProjectionMatrix[14] = -2.0f * m_deep_far * m_near / (m_deep_far - m_near);
+
+    fovx = atanf(tanRight) - atanf(tanLeft);
+    fovy = atanf(tanUp) - atanf(tanDown);
+    areaFactor = 0.25f * projectionMatrix[0] * float(height);
+    areaFactor = (float)(M_PI * areaFactor * areaFactor);
+
+    // view matrix: rows are right, up, -forward
+    viewMatrix[0] = right[0];
+    viewMatrix[4] = right[1];
+    viewMatrix[8] = right[2];
+    viewMatrix[1] = up[0];
+    viewMatrix[5] = up[1];
+    viewMatrix[9] = up[2];
+    viewMatrix[2] = -forward[0];
+    viewMatrix[6] = -forward[1];
+    viewMatrix[10] = -forward[2];
+    viewMatrix[3] = viewMatrix[7] = viewMatrix[11] = 0.0f;
+    viewMatrix[12] = -(viewMatrix[0] * eye[0] + viewMatrix[4] * eye[1] + viewMatrix[8] * eye[2]);
+    viewMatrix[13] = -(viewMatrix[1] * eye[0] + viewMatrix[5] * eye[1] + viewMatrix[9] * eye[2]);
+    viewMatrix[14] = -(viewMatrix[2] * eye[0] + viewMatrix[6] * eye[1] + viewMatrix[10] * eye[2]);
+    viewMatrix[15] = 1.0f;
+
+    billboardMatrix[0] = viewMatrix[0];
+    billboardMatrix[1] = viewMatrix[4];
+    billboardMatrix[2] = viewMatrix[8];
+    billboardMatrix[4] = viewMatrix[1];
+    billboardMatrix[5] = viewMatrix[5];
+    billboardMatrix[6] = viewMatrix[9];
+    billboardMatrix[8] = viewMatrix[2];
+    billboardMatrix[9] = viewMatrix[6];
+    billboardMatrix[10] = viewMatrix[10];
+
+    // frustum edges, same order as in setView():
+    // 0 = left/bottom, 1 = right/bottom, 2 = right/top, 3 = left/top
+    const float ex[4] = { tanLeft, tanRight, tanRight, tanLeft };
+    const float ey[4] = { tanDown, tanDown, tanUp, tanUp };
+    float edge[4][3];
+    for (i = 0; i < 4; i++)
+        for (int j = 0; j < 3; j++)
+            edge[i][j] = forward[j] + ex[i] * right[j] + ey[i] * up[j];
+
+    plane[0][3] = -(eye[0] * plane[0][0] + eye[1] * plane[0][1] +
+                    eye[2] * plane[0][2] + m_near);
+    makePlane(edge[0], edge[3], 1);
+    makePlane(edge[2], edge[1], 2);
+    makePlane(edge[1], edge[0], 3);
+    makePlane(edge[3], edge[2], 4);
+
+    plane[5][0] = -plane[0][0];
+    plane[5][1] = -plane[0][1];
+    plane[5][2] = -plane[0][2];
+    plane[5][3] = -plane[0][3] + m_far;
+
+    for (i = 0; i < 4; i++)
+    {
+        farCorner[i][0] = eye[0] + m_far * edge[i][0];
+        farCorner[i][1] = eye[1] + m_far * edge[i][1];
+        farCorner[i][2] = eye[2] + m_far * edge[i][2];
+    }
+
+    tilt = (float)((180.0 / M_PI) * atan2((double)forward[2], 1.0));
+    rotation = (float)((180.0 / M_PI) * atan2((double)forward[1], (double)forward[2]));
+}
+
+
 void Frustum::makePlane(const float* v1, const float* v2, int index)
 {
     // get normal by crossing v1 and v2 and normalizing

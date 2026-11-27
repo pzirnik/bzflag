@@ -31,6 +31,9 @@ endforeach()
 # not part of the SDL2 client build
 list(FILTER BZ_SOURCES EXCLUDE REGEX "/(OggAudioFile|NewMedia|MacDataPath)\\.cxx$")
 
+# OpenXR loader (Khronos, from the Gradle prefab package)
+find_package(OpenXR REQUIRED CONFIG)
+
 add_library(bzflag SHARED ${BZ_SOURCES} app/src/main/cpp/android_glue.cxx)
 
 target_include_directories(bzflag PRIVATE
@@ -44,13 +47,14 @@ target_compile_definitions(bzflag PRIVATE
     INSTALL_DATA_DIR="${BZ_DATA_DIR}"
     CURL_STATICLIB
     CARES_STATICLIB
-    HAVE_CONFIG_H)
+    HAVE_CONFIG_H
+    HAVE_OPENXR)
 
 target_compile_options(bzflag PRIVATE
     -fsigned-char
     $<$<COMPILE_LANGUAGE:CXX>:-Wno-deprecated-declarations>)
 
 target_link_libraries(bzflag
-    SDL2 gl4es GLU
+    SDL2 gl4es GLU OpenXR::openxr_loader EGL
     curl mbedtls mbedx509 mbedcrypto everest p256m cares
     z log android m dl)
