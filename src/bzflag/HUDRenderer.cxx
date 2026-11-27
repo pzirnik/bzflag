@@ -29,6 +29,7 @@
 #include "Roaming.h"
 #include "playing.h"
 #include "TextUtils.h"
+#include "VRSystem.h"
 
 
 //
@@ -1716,6 +1717,12 @@ void            HUDRenderer::coverWhenBurrowed(const LocalPlayer &myTank)
     const float z = myTank.getPosition()[2];
     if (z >= 0.0f)
         return;
+#ifdef HAVE_OPENXR
+    // not in VR: the HUD is a panel in front of the player there (the eye
+    // height is limited instead, see drawVRFrame())
+    if (VRSystem::current())
+        return;
+#endif
 
     const int width = window.getWidth();
     const int viewHeight = window.getViewHeight();

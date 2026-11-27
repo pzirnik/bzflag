@@ -6089,11 +6089,54 @@ static void drawPointerCursor(int mx, int my)
     glPopMatrix();
 }
 
-static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* targetPoint)
+static void setVRUILayout(VRSystem* vr, float fov)
 {
+    const bool menu = HUDDialogStack::get()->isActive();
+    const int w = mainWindow->getWidth();
+    const int h = mainWindow->getHeight();
+    VRSystem::Rect radar = { 0, 0, 0, 0 }, messages = { 0, 0, 0, 0 };
+    if (controlPanel)
+    {
+        const int* r = controlPanel->getRadarArea();
+        const int* m = controlPanel->getMessageArea();
+        radar = { r[0], r[1], r[2], r[3] };
+        messages = { m[0], m[1], m[2], m[3] };
+    }
+    // with an opaque control panel the 3D view (and so the HUD) is the top
+    // part of the window and radar and messages are below it
+    const int panelTop = h - mainWindow->getViewHeight();
+    const VRSystem::Rect hud = { 0, panelTop, w, h - panelTop };
+    const int viewCenterY = h - mainWindow->getViewHeight() / 2;
+    // the HUD may be shown bigger than the 3D view it belongs to (scaled
+    // around the view center, so the target box stays on the aim)
+    const float hudScale = BZDB.isSet("vrHudScale") ? BZDB.eval("vrHudScale") : 1.4f;
+    const float hudDistance = BZDB.isSet("vrHudDistance") ? BZDB.eval("vrHudDistance") : 2.0f;
+    const float hudFov = 2.0f * atanf(hudScale * tanf(0.5f * fov));
+    // the message area's tabs sit above it: take the panel up to the top
+    if (messages.h > 0 && messages.y + messages.h < panelTop)
+        messages.h = panelTop - messages.y;
+    vr->setUILayout(menu, hud, hudFov, viewCenterY, hudDistance, radar, messages);
+}
+
+static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* targetPoint, float fov)
+{
+    // VR shows radar and messages on their own panels: use the classic
+    // layout with an opaque control panel below the 3D view, so that they
+    // do not overlap the HUD
+    static bool layoutSet = false;
+    if (!layoutSet)
+    {
+        layoutSet = true;
+        RENDERER.setPanelOpacity(1.0f);
+        // ... with a see-through message background (not saved)
+        BZDB.set("vrPanelOpacity", "0.6");
+        BZDB.setPersistent("vrPanelOpacity", false);
+    }
+
     // the controller points at the UI only in menus / outside a game
     const bool pointerUI = HUDDialogStack::get()->isActive() || !myTank;
     vr->setUIPointerEnabled(pointerUI);
+    setVRUILayout(vr, fov);
 
     if (!vr->beginFrame())
     {
@@ -6117,6 +6160,10 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         fwd[1] /= len;
         const float right[3] = { fwd[1], -fwd[0], 0.0f };
         const float scale = BZDB.isSet("vrScale") ? BZDB.eval("vrScale") : 1.0f;
+        // in VR the head can get much closer to things (and look steeply down
+        // at the ground) than the desktop camera: use a closer near plane
+        const float vrNear = BZDB.isSet("vrNearPlane") ? BZDB.eval("vrNearPlane") : 0.1f;
+        const float nearPlane = std::min(NearPlane, vrNear);
 
         ViewFrustum& viewFrustum = sceneRenderer->getViewFrustum();
         const int eyeCount = vr->getEyeCount();
@@ -6128,6 +6175,17 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
             vrToWorld(right, fwd, e.position, offset);
             for (int k = 0; k < 3; k++)
                 pos[k] = eyePoint[k] + scale * offset[k];
+            // burrowed: the desktop view covers the ground with a dark band
+            // (HUDRenderer::coverWhenBurrowed), which makes no sense on the
+            // HUD panel in VR; instead keep the eyes clearly above the ground
+            // (looking along it from just above, or from below, it flickers)
+            if (myTank && myTank->getPosition()[2] < 0.0f)
+            {
+                const float minHeight = BZDB.isSet("vrBurrowEyeHeight") ?
+                                        BZDB.eval("vrBurrowEyeHeight") : 0.6f;
+                if (pos[2] < minHeight)
+                    pos[2] = minHeight;
+            }
 
             static const float xAxis[3] = { 1.0f, 0.0f, 0.0f };
             static const float yAxis[3] = { 0.0f, 1.0f, 0.0f };
@@ -6144,7 +6202,7 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
 
             viewFrustum.setVRView(pos, eyeRight, eyeUp, eyeForward,
                                   e.tanLeft, e.tanRight, e.tanUp, e.tanDown,
-                                  NearPlane, FarPlane, FarDeepPlane, e.height);
+                                  nearPlane, FarPlane, FarDeepPlane, e.height);
             viewFrustum.setFarPlaneCull(FarPlaneCull);
 
             vr->bindEye(i);
@@ -6157,7 +6215,7 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         vr->bindUI();
         drawUI();
         int px, py;
-        if (pointerUI && vr->getUIPointer(px, py))
+        if (HUDDialogStack::get()->isActive() && vr->getUIPointer(px, py))
             drawPointerCursor(px, py);
     }
 
@@ -6527,7 +6585,7 @@ void drawFrame(const float dt)
         if (vr)
         {
 #ifdef HAVE_OPENXR
-            drawVRFrame(vr, eyePoint, targetPoint);
+            drawVRFrame(vr, eyePoint, targetPoint, fov);
 #endif
         }
         else if (viewType == SceneRenderer::ThreeChannel)

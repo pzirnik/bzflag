@@ -75,6 +75,22 @@ public:
         menus); otherwise moving the controller would steer the tank */
     virtual void    setUIPointerEnabled(bool enabled) = 0;
 
+    /** a rectangle of the game window in pixels, origin bottom-left */
+    struct Rect
+    {
+        int x, y, w, h;
+    };
+    /** how the UI image is shown: in menus as one big panel (usable with
+        the pointer); while playing split into the HUD (far, sized so that
+        window pixels match the 3D view: horizontal field of view hudFovX
+        across the window width, viewCenterY = window row of the view
+        center; hudFovX may be enlarged to show the HUD bigger, it stays
+        centered on the view), at hudDistance meters, and the radar and
+        messages as instruments in front of the player */
+    virtual void    setUILayout(bool menu, const Rect& hud, float hudFovX,
+                                int viewCenterY, float hudDistance,
+                                const Rect& radar, const Rect& messages) = 0;
+
     /** game controls (state as of the last beginFrame()) */
     enum Hand { LeftHand = 0, RightHand = 1 };
     virtual void    getThumbstick(Hand hand, float& x, float& y) const = 0;

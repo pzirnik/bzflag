@@ -161,6 +161,18 @@ public:
         x = pointerEnabled ? 0.0f : stick[hand][0];
         y = pointerEnabled ? 0.0f : stick[hand][1];
     }
+    void    setUILayout(bool menu, const Rect& hud, float hudFovX, int viewCenterY,
+                        float distance, const Rect& radar, const Rect& messages)
+    {
+        menuLayout = menu;
+        hudRect = hud;
+        hudFov = hudFovX;
+        hudDistance = (distance > 0.3f) ? distance : 0.3f;
+        hudViewCenterY = viewCenterY;
+        radarRect = radar;
+        messageRect = messages;
+    }
+
     unsigned long getButtons() const
     {
         // in menus A is Enter (see updateInput()), not a game button
@@ -207,6 +219,15 @@ private:
     // UI panel in tracking space: centered in front of the start position
     float panelCenter[3] = { 0.0f, -0.1f, -1.4f };
     float panelWidth = 1.6f, panelHeight = 1.0f;
+
+    // in-game layout (see VRSystem::setUILayout())
+    bool menuLayout = true;
+    Rect hudRect = { 0, 0, 0, 0 }, radarRect = { 0, 0, 0, 0 }, messageRect = { 0, 0, 0, 0 };
+    float hudFov = 1.0f;
+    float hudDistance = 2.0f;
+    int hudViewCenterY = 0;
+    void    addQuad(std::vector<XrCompositionLayerQuad>& quads, const Rect& rect,
+                    const XrVector3f& position, float width, bool faceHead) const;
 
     // controller input
     XrActionSet actionSet = XR_NULL_HANDLE;
@@ -924,8 +945,22 @@ void OpenXRSystem::bindUI()
 }
 
 
-// Debugging aid: if $HOME/capture.request exists, save the left eye image of
-// this frame to $HOME/capture.ppm (fetch it with adb, see android/README.md).
+// Debugging aid: if $HOME/capture.request exists, save the left eye image
+// and the UI image of this frame to $HOME/capture.ppm and capture-ui.ppm
+// (fetch them with adb, see android/README.md).
+static void writePPM(const std::string& path, const std::vector<unsigned char>& rgba,
+                     int width, int height)
+{
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f)
+        return;
+    fprintf(f, "P6\n%d %d\n255\n", width, height);
+    for (int y = height - 1; y >= 0; y--)        // GL rows are bottom-up
+        for (int x = 0; x < width; x++)
+            fwrite(&rgba[((size_t)y * width + x) * 4], 1, 3, f);
+    fclose(f);
+}
+
 void OpenXRSystem::captureIfRequested()
 {
     const char* home = getenv("HOME");
@@ -936,21 +971,52 @@ void OpenXRSystem::captureIfRequested()
         return;
     unlink(request.c_str());
 
-    const Swapchain& sc = eyeChains[0];
-    std::vector<unsigned char> pixels((size_t)sc.width * sc.height * 4);
-    gl.BindFramebuffer(GL_FRAMEBUFFER, sc.fbos[sc.acquired]);
-    gl.ReadPixels(0, 0, sc.width, sc.height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    const Swapchain* chains[2] = { &eyeChains[0], &uiChain };
+    const char* names[2] = { "/capture.ppm", "/capture-ui.ppm" };
+    for (int i = 0; i < 2; i++)
+    {
+        const Swapchain& sc = *chains[i];
+        if (sc.acquired < 0)
+            continue;
+        std::vector<unsigned char> pixels((size_t)sc.width * sc.height * 4);
+        gl.BindFramebuffer(GL_FRAMEBUFFER, sc.fbos[sc.acquired]);
+        gl.ReadPixels(0, 0, sc.width, sc.height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+        writePPM(std::string(home) + names[i], pixels, sc.width, sc.height);
+    }
+    LOGI("captured eye and UI images to %s", home);
+}
 
-    const std::string path = std::string(home) + "/capture.ppm";
-    FILE* f = fopen(path.c_str(), "wb");
-    if (!f)
+
+void OpenXRSystem::addQuad(std::vector<XrCompositionLayerQuad>& quads, const Rect& rect,
+                           const XrVector3f& position, float width, bool faceHead) const
+{
+    if (rect.w <= 0 || rect.h <= 0 || width <= 0.0f)
         return;
-    fprintf(f, "P6\n%d %d\n255\n", sc.width, sc.height);
-    for (int y = sc.height - 1; y >= 0; y--)        // GL rows are bottom-up
-        for (int x = 0; x < sc.width; x++)
-            fwrite(&pixels[((size_t)y * sc.width + x) * 4], 1, 3, f);
-    fclose(f);
-    LOGI("captured left eye to %s", path.c_str());
+    XrCompositionLayerQuad quad = {XR_TYPE_COMPOSITION_LAYER_QUAD};
+    quad.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT |
+                      XR_COMPOSITION_LAYER_UNPREMULTIPLIED_ALPHA_BIT;
+    quad.space = appSpace;
+    quad.eyeVisibility = XR_EYE_VISIBILITY_BOTH;
+    quad.subImage.swapchain = uiChain.handle;
+    // OpenGL images: the offset counts from the bottom-left, like the rect
+    quad.subImage.imageRect.offset = {rect.x, rect.y};
+    quad.subImage.imageRect.extent = {rect.w, rect.h};
+    quad.pose.position = position;
+    quad.pose.orientation = {0.0f, 0.0f, 0.0f, 1.0f};
+    if (faceHead)
+    {
+        // turn the quad's normal (+z) towards the start position of the head
+        float n[3] = { -position.x, -position.y, -position.z };
+        const float len = sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+        for (int k = 0; k < 3; k++)
+            n[k] /= len;
+        // shortest rotation from (0,0,1) to n
+        float q[4] = { -n[1], n[0], 0.0f, 1.0f + n[2] };
+        const float ql = sqrtf(q[0] * q[0] + q[1] * q[1] + q[3] * q[3]);
+        quad.pose.orientation = { q[0] / ql, q[1] / ql, 0.0f, q[3] / ql };
+    }
+    quad.size = { width, width * (float)rect.h / (float)rect.w };
+    quads.push_back(quad);
 }
 
 
@@ -986,7 +1052,8 @@ void OpenXRSystem::endFrame()
     std::vector<XrCompositionLayerProjectionView> projViews(eyes.size(),
             {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW});
     XrCompositionLayerProjection proj = {XR_TYPE_COMPOSITION_LAYER_PROJECTION};
-    XrCompositionLayerQuad quad = {XR_TYPE_COMPOSITION_LAYER_QUAD};
+    std::vector<XrCompositionLayerQuad> quads;
+    quads.reserve(3);
     std::vector<XrCompositionLayerBaseHeader*> layers;
 
     if (shouldRender() && eyesRendered)
@@ -1004,20 +1071,29 @@ void OpenXRSystem::endFrame()
         proj.views = projViews.data();
         layers.push_back((XrCompositionLayerBaseHeader*)&proj);
 
-        if (uiRendered)
+        if (uiRendered && menuLayout)
         {
-            quad.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT |
-                              XR_COMPOSITION_LAYER_UNPREMULTIPLIED_ALPHA_BIT;
-            quad.space = appSpace;
-            quad.eyeVisibility = XR_EYE_VISIBILITY_BOTH;
-            quad.subImage.swapchain = uiChain.handle;
-            quad.subImage.imageRect.offset = {0, 0};
-            quad.subImage.imageRect.extent = {uiChain.width, uiChain.height};
-            quad.pose.orientation.w = 1.0f;
-            quad.pose.position = {panelCenter[0], panelCenter[1], panelCenter[2]};
-            quad.size = {panelWidth, panelHeight};
-            layers.push_back((XrCompositionLayerBaseHeader*)&quad);
+            // the whole UI as one panel (menus, pointer)
+            const Rect all = { 0, 0, uiChain.width, uiChain.height };
+            addQuad(quads, all, {panelCenter[0], panelCenter[1], panelCenter[2]},
+                    panelWidth, false);
         }
+        else if (uiRendered)
+        {
+            // HUD: far away, scaled so its pixels line up with the 3D view
+            // (the window width spans the game's horizontal field of view)
+            const float metersPerPixel = 2.0f * hudDistance * tanf(0.5f * hudFov) /
+                                         (float)uiChain.width;
+            const float cx = (float)hudRect.x + 0.5f * hudRect.w - 0.5f * uiChain.width;
+            const float cy = (float)hudRect.y + 0.5f * hudRect.h - (float)hudViewCenterY;
+            addQuad(quads, hudRect, {cx * metersPerPixel, cy * metersPerPixel, -hudDistance},
+                    hudRect.w * metersPerPixel, false);
+            // radar and messages: instruments low in front, facing the head
+            addQuad(quads, radarRect, {-0.30f, -0.36f, -0.62f}, 0.26f, true);
+            addQuad(quads, messageRect, {0.40f, -0.38f, -0.66f}, 0.60f, true);
+        }
+        for (size_t i = 0; i < quads.size(); i++)
+            layers.push_back((XrCompositionLayerBaseHeader*)&quads[i]);
     }
 
     XrFrameEndInfo ei = {XR_TYPE_FRAME_END_INFO};

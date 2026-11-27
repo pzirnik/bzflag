@@ -353,10 +353,16 @@ void            ControlPanel::render(SceneRenderer& _renderer)
               messageAreaPixels[3] + ay);
     OpenGLGState::resetState();
 
-    if (_renderer.getPanelOpacity() > 0.0f)
+    // background opacity; in VR the layout uses an opaque panel (below the
+    // 3D view) but the background may still be see-through
+    float backgroundOpacity = _renderer.getPanelOpacity();
+    if (BZDB.isSet("vrPanelOpacity"))
+        backgroundOpacity = BZDB.eval("vrPanelOpacity");
+
+    if (backgroundOpacity > 0.0f)
     {
         // nice blended messages background
-        if (BZDBCache::blend && _renderer.getPanelOpacity() < 1.0f)
+        if (BZDBCache::blend && backgroundOpacity < 1.0f)
             glEnable(GL_BLEND);
 
         GLint x1 = messageAreaPixels[0];
@@ -364,7 +370,7 @@ void            ControlPanel::render(SceneRenderer& _renderer)
         GLint y1 = messageAreaPixels[1];
         GLint y2 = y1 + messageAreaPixels[3];
         // clear the background
-        glColor4f(0.0f, 0.0f, 0.0f, _renderer.getPanelOpacity());
+        glColor4f(0.0f, 0.0f, 0.0f, backgroundOpacity);
         // clear an extra pixel column to simplify fuzzy float stuff later
         glRecti(x1 - 1, y1, x2, y2);
 

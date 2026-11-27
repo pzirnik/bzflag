@@ -75,6 +75,17 @@ public:
 
     void        setDimming(float dimming);
 
+    // areas in window pixels (x, y from the bottom, w, h); used by VR to
+    // show them on separate panels
+    const int*  getRadarArea() const
+    {
+        return radarAreaPixels;
+    }
+    const int*  getMessageArea() const
+    {
+        return messageAreaPixels;
+    }
+
     void        togglePaused();
 
     void        saveMessages(const std::string& filename,
