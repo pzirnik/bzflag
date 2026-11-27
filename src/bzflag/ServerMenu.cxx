@@ -89,6 +89,19 @@ bool ServerMenuDefaultKey::keyPress(const BzfKeyEvent& key)
             }
             return true;
         }
+        case BzfKeyEvent::Left:
+        case BzfKeyEvent::Right:
+        {
+            // previous/next page (handy with a gamepad or VR thumbstick);
+            // while typing a search the keys move the text cursor instead
+            if (HUDui::getFocus() && !menu->getFind())
+            {
+                const int step = (key.button == BzfKeyEvent::Left) ? -1 : 1;
+                menu->setSelected(menu->getSelected() + step * ServerMenu::NumItems);
+                return true;
+            }
+            break;
+        }
         }
     }
     else if (key.ascii == '\t')
@@ -182,6 +195,13 @@ bool ServerMenuDefaultKey::keyRelease(const BzfKeyEvent& key)
     case BzfKeyEvent::PageDown:
     {
         return true;
+    }
+    case BzfKeyEvent::Left:
+    case BzfKeyEvent::Right:
+    {
+        if (!menu->getFind())
+            return true;
+        break;
     }
     }
     switch (key.ascii)

@@ -157,12 +157,14 @@ public:
 
     void    getThumbstick(Hand hand, float& x, float& y) const
     {
-        x = stick[hand][0];
-        y = stick[hand][1];
+        // in menus the sticks navigate (arrow keys) instead of driving
+        x = pointerEnabled ? 0.0f : stick[hand][0];
+        y = pointerEnabled ? 0.0f : stick[hand][1];
     }
     unsigned long getButtons() const
     {
-        return buttons;
+        // in menus A is Enter (see updateInput()), not a game button
+        return pointerEnabled ? (buttons & ~1ul) : buttons;
     }
 
 private:
@@ -179,6 +181,8 @@ private:
     void    pushMouseMotion(int x, int y);
     void    pushMouseButton(bool pressed);
     void    pushEscape(bool pressed);
+    void    pushKey(SDL_Keycode sym, SDL_Scancode code, bool pressed);
+    void    updateMenuNavigation();
 
     RawGL gl;
     bool srgbWriteControl = false;
@@ -223,6 +227,13 @@ private:
     bool pointerValid = false;
     int pointerX = 0, pointerY = 0;
     int lastSentX = -1, lastSentY = -1;
+
+    // thumbstick as arrow keys in menus (with auto repeat)
+    enum { NavNone, NavUp, NavDown, NavLeft, NavRight };
+    int navDirection = NavNone;
+    bool menuAccept = false;        // A pressed in a menu
+    bool selectIsEnter = false;     // current trigger press was sent as Enter
+    XrTime navNextRepeat = 0;
 };
 
 
@@ -726,12 +737,28 @@ void OpenXRSystem::updateInput()
 
     if (pointerEnabled && pointerValid && (pointerX != lastSentX || pointerY != lastSentY))
         pushMouseMotion(pointerX, pointerY);
+    updateMenuNavigation();
 
+    // trigger: a click where the controller points at the UI panel; in a
+    // menu, pointing away from the panel it confirms the selected entry
     const bool selectNow = select[activeHand];
     if (selectNow != selectDown)
     {
         selectDown = selectNow;
-        pushMouseButton(selectNow);
+        if (selectNow)
+            selectIsEnter = pointerEnabled && !pointerValid;
+        if (selectIsEnter)
+            pushKey(SDLK_RETURN, SDL_SCANCODE_RETURN, selectNow);
+        else
+            pushMouseButton(selectNow);
+    }
+
+    // A in a menu: confirm the selected entry
+    const bool acceptNow = pointerEnabled && (buttons & 1ul);
+    if (acceptNow != menuAccept)
+    {
+        menuAccept = acceptNow;
+        pushKey(SDLK_RETURN, SDL_SCANCODE_RETURN, acceptNow);
     }
     if (back != backDown)
     {
@@ -768,6 +795,68 @@ void OpenXRSystem::pushMouseButton(bool pressed)
     ev.button.clicks = 1;
     ev.button.x = pointerX;
     ev.button.y = pointerY;
+    SDL_PushEvent(&ev);
+}
+
+
+void OpenXRSystem::updateMenuNavigation()
+{
+    // the stick pushed furthest (either hand) gives the direction
+    float x = 0.0f, y = 0.0f;
+    for (int h = 0; h < 2; h++)
+    {
+        if (fabsf(stick[h][0]) > fabsf(x)) x = stick[h][0];
+        if (fabsf(stick[h][1]) > fabsf(y)) y = stick[h][1];
+    }
+    int dir = navDirection;
+    const float press = 0.6f, release = 0.3f;   // hysteresis
+    if (!pointerEnabled)
+        dir = NavNone;
+    else if (navDirection == NavNone || fmaxf(fabsf(x), fabsf(y)) < release)
+    {
+        if (fabsf(y) >= press && fabsf(y) >= fabsf(x))
+            dir = (y > 0.0f) ? NavUp : NavDown;
+        else if (fabsf(x) >= press)
+            dir = (x > 0.0f) ? NavRight : NavLeft;
+        else
+            dir = NavNone;
+    }
+
+    static const SDL_Keycode syms[] = { 0, SDLK_UP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT };
+    static const SDL_Scancode codes[] = { SDL_SCANCODE_UNKNOWN, SDL_SCANCODE_UP,
+                                          SDL_SCANCODE_DOWN, SDL_SCANCODE_LEFT,
+                                          SDL_SCANCODE_RIGHT
+                                        };
+    const XrTime now = frameState.predictedDisplayTime;
+    const XrTime firstDelay = 400000000, repeatDelay = 120000000;  // ns
+    if (dir != navDirection)
+    {
+        navDirection = dir;
+        if (dir != NavNone)
+        {
+            pushKey(syms[dir], codes[dir], true);
+            pushKey(syms[dir], codes[dir], false);
+            navNextRepeat = now + firstDelay;
+        }
+    }
+    else if (dir != NavNone && now >= navNextRepeat)
+    {
+        pushKey(syms[dir], codes[dir], true);
+        pushKey(syms[dir], codes[dir], false);
+        navNextRepeat = now + repeatDelay;
+    }
+}
+
+
+void OpenXRSystem::pushKey(SDL_Keycode sym, SDL_Scancode code, bool pressed)
+{
+    SDL_Event ev;
+    memset(&ev, 0, sizeof(ev));
+    ev.type = pressed ? SDL_KEYDOWN : SDL_KEYUP;
+    ev.key.windowID = SDL_GetWindowID(SDL_GL_GetCurrentWindow());
+    ev.key.state = pressed ? SDL_PRESSED : SDL_RELEASED;
+    ev.key.keysym.scancode = code;
+    ev.key.keysym.sym = sym;
     SDL_PushEvent(&ev);
 }
 
