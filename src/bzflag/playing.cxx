@@ -6118,7 +6118,167 @@ static void setVRUILayout(VRSystem* vr, float fov)
     vr->setUILayout(menu, hud, hudFov, viewCenterY, hudDistance, radar, messages);
 }
 
-static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* targetPoint, float fov)
+// Comfort vignette: darkens the edges of the view while the view turns (and
+// a bit while driving fast), against motion sickness. vrComfortVignette:
+// 0 = off, 1 = light, 2 = strong. Returns the strength (0..1) for this frame.
+static float vrVignetteStrength(const float* eyePoint, const float* targetPoint, float dt)
+{
+    static float lastYaw = 0.0f;
+    static bool haveYaw = false;
+    static float strength = 0.0f;
+
+    const int level = BZDB.isSet("vrComfortVignette") ? BZDB.evalInt("vrComfortVignette") : 0;
+    const float yaw = atan2f(targetPoint[1] - eyePoint[1], targetPoint[0] - eyePoint[0]);
+    float turnRate = 0.0f;
+    if (haveYaw && dt > 0.0f)
+    {
+        float d = yaw - lastYaw;
+        while (d > (float)M_PI) d -= 2.0f * (float)M_PI;
+        while (d < -(float)M_PI) d += 2.0f * (float)M_PI;
+        turnRate = fabsf(d) / dt;
+    }
+    lastYaw = yaw;
+    haveYaw = true;
+    if (level <= 0 || dt <= 0.0f)
+    {
+        strength = 0.0f;
+        return 0.0f;
+    }
+
+    // turning: from 0.1 rad/s (barely) to 0.6 rad/s (full); driving: up to half
+    float target = (turnRate - 0.1f) / 0.5f;
+    if (myTank && myTank->isAlive())
+    {
+        const float* v = myTank->getVelocity();
+        const float speed = hypotf(v[0], v[1]) / BZDB.eval(StateDatabase::BZDB_TANKSPEED);
+        target = std::max(target, 0.5f * (speed - 0.3f) / 0.7f);
+    }
+    target = std::min(std::max(target, 0.0f), 1.0f);
+
+    // close quickly, open slowly
+    const float rate = (target > strength) ? 10.0f : 3.0f;
+    strength += (target - strength) * std::min(1.0f, rate * dt);
+    return strength;
+}
+
+// draw the vignette into the current eye image; cx, cy = view center in
+// normalized device coordinates
+static void drawVRVignette(float strength, float cx, float cy)
+{
+    const int level = BZDB.evalInt("vrComfortVignette");
+    if (strength < 0.01f || level <= 0)
+        return;
+    // light: a soft ring at the far edges; strong: a narrower, darker tunnel
+    const float maxAlpha = (level >= 2) ? 1.0f : 0.7f;
+    const float innerFull = (level >= 2) ? 0.35f : 0.55f;   // at full strength
+    const float inner = 1.2f - (1.2f - innerFull) * strength;
+    const float outer = inner + 0.35f;
+    const float alpha = maxAlpha * std::min(1.0f, strength * 1.5f);
+
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    OpenGLGState::resetState();
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_LIGHTING);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    const int segments = 48;
+    const float radii[3] = { inner, outer, 4.0f };   // 4.0 covers the corners
+    const float alphas[3] = { 0.0f, alpha, alpha };
+    for (int ring = 0; ring < 2; ring++)
+    {
+        glBegin(GL_TRIANGLE_STRIP);
+        for (int i = 0; i <= segments; i++)
+        {
+            const float a = (float)i * 2.0f * (float)M_PI / (float)segments;
+            const float c = cosf(a), sn = sinf(a);
+            glColor4f(0.0f, 0.0f, 0.0f, alphas[ring]);
+            glVertex2f(cx + radii[ring] * c, cy + radii[ring] * sn);
+            glColor4f(0.0f, 0.0f, 0.0f, alphas[ring + 1]);
+            glVertex2f(cx + radii[ring + 1] * c, cy + radii[ring + 1] * sn);
+        }
+        glEnd();
+    }
+
+    OpenGLGState::resetState();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    glPopMatrix();
+}
+
+// Stepped view ("snap turn"): the tank turns smoothly, but the view follows
+// its heading only in steps of vrSnapTurn degrees (0 = smooth), and catches
+// up exactly once the tank stops turning. Returns the view heading.
+static float vrViewYaw(float tankYaw, float dt)
+{
+    static float viewYaw = 0.0f;
+    static bool initialized = false;
+    static float steadyTime = 0.0f;
+    static float lastTankYaw = 0.0f;
+
+    const float step = (BZDB.isSet("vrSnapTurn") ? BZDB.eval("vrSnapTurn") : 0.0f) *
+                       (float)(M_PI / 180.0);
+    if (!initialized || step <= 0.0f)
+    {
+        initialized = true;
+        viewYaw = lastTankYaw = tankYaw;
+        steadyTime = 0.0f;
+        return tankYaw;
+    }
+
+    float turned = tankYaw - lastTankYaw;
+    while (turned > (float)M_PI) turned -= 2.0f * (float)M_PI;
+    while (turned < -(float)M_PI) turned += 2.0f * (float)M_PI;
+    lastTankYaw = tankYaw;
+    steadyTime = (fabsf(turned) < 0.002f) ? steadyTime + dt : 0.0f;
+
+    float diff = tankYaw - viewYaw;
+    while (diff > (float)M_PI) diff -= 2.0f * (float)M_PI;
+    while (diff < -(float)M_PI) diff += 2.0f * (float)M_PI;
+    if (fabsf(diff) >= step || (steadyTime > 0.3f && fabsf(diff) > 0.001f))
+        viewYaw = tankYaw;
+    return viewYaw;
+}
+
+// small cross in the world where the gun points (the view may be turned
+// away from it with the stepped view); drawn in the current eye
+static void drawVRAimMarker(const float* eyePoint, float tankYaw)
+{
+    const float d = 20.0f, r = 0.35f;
+    const float c[3] = { eyePoint[0] + d * cosf(tankYaw), eyePoint[1] + d * sinf(tankYaw),
+                         eyePoint[2] };
+    const float side[2] = { -sinf(tankYaw) * r, cosf(tankYaw) * r };
+
+    sceneRenderer->getViewFrustum().executeProjection();
+    glPushMatrix();
+    glLoadIdentity();
+    sceneRenderer->getViewFrustum().executeView();
+    OpenGLGState::resetState();
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_LIGHTING);
+    glLineWidth(3.0f);
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    glBegin(GL_LINES);
+    glVertex3f(c[0] - side[0], c[1] - side[1], c[2]);
+    glVertex3f(c[0] + side[0], c[1] + side[1], c[2]);
+    glVertex3f(c[0], c[1], c[2] - r);
+    glVertex3f(c[0], c[1], c[2] + r);
+    glEnd();
+    glLineWidth(1.0f);
+    OpenGLGState::resetState();
+    glPopMatrix();
+}
+
+static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* targetPoint,
+                        float fov, float dt)
 {
     // VR shows radar and messages on their own panels: use the classic
     // layout with an opaque control panel below the 3D view, so that they
@@ -6143,21 +6303,19 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         TimeKeeper::sleep(0.01f);   // session not running (e.g. headset off)
         return;
     }
+    const float frameDt = dt;
 
     if (vr->shouldRender())
     {
         // the head pose is applied relative to the camera's horizontal
         // heading; pitch and roll come from the head only
-        float fwd[3] = { targetPoint[0] - eyePoint[0], targetPoint[1] - eyePoint[1], 0.0f };
-        float len = hypotf(fwd[0], fwd[1]);
-        if (len < 1.0e-6f)
-        {
-            fwd[0] = 1.0f;
-            fwd[1] = 0.0f;
-            len = 1.0f;
-        }
-        fwd[0] /= len;
-        fwd[1] /= len;
+        float dx = targetPoint[0] - eyePoint[0], dy = targetPoint[1] - eyePoint[1];
+        if (hypotf(dx, dy) < 1.0e-6f)
+            dx = 1.0f;
+        const float tankYaw = atan2f(dy, dx);
+        const float viewYaw = vrViewYaw(tankYaw, frameDt);
+        const bool viewOffset = fabsf(viewYaw - tankYaw) > 0.001f;
+        float fwd[3] = { cosf(viewYaw), sinf(viewYaw), 0.0f };
         const float right[3] = { fwd[1], -fwd[0], 0.0f };
         const float scale = BZDB.isSet("vrScale") ? BZDB.eval("vrScale") : 1.0f;
         // in VR the head can get much closer to things (and look steeply down
@@ -6165,6 +6323,7 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         const float vrNear = BZDB.isSet("vrNearPlane") ? BZDB.eval("vrNearPlane") : 0.1f;
         const float nearPlane = std::min(NearPlane, vrNear);
 
+        const float vignette = vrVignetteStrength(eyePoint, targetPoint, frameDt);
         ViewFrustum& viewFrustum = sceneRenderer->getViewFrustum();
         const int eyeCount = vr->getEyeCount();
         for (int i = 0; i < eyeCount; i++)
@@ -6208,6 +6367,13 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
             vr->bindEye(i);
             mainWindow->setVRViewport(e.width, e.height);
             sceneRenderer->render(i == eyeCount - 1, i > 0);
+            if (viewOffset && myTank && myTank->isAlive())
+                drawVRAimMarker(eyePoint, tankYaw);
+
+            // view center of this (asymmetric) eye in device coordinates
+            const float cx = -(e.tanRight + e.tanLeft) / (e.tanRight - e.tanLeft);
+            const float cy = -(e.tanUp + e.tanDown) / (e.tanUp - e.tanDown);
+            drawVRVignette(vignette, cx, cy);
         }
 
         // 2D interface (HUD, menus, radar, messages) on the UI panel
@@ -6585,7 +6751,7 @@ void drawFrame(const float dt)
         if (vr)
         {
 #ifdef HAVE_OPENXR
-            drawVRFrame(vr, eyePoint, targetPoint, fov);
+            drawVRFrame(vr, eyePoint, targetPoint, fov, dt);
 #endif
         }
         else if (viewType == SceneRenderer::ThreeChannel)

@@ -249,6 +249,31 @@ DisplayMenu::DisplayMenu() : formatMenu(NULL)
 
 
 
+#ifdef HAVE_OPENXR
+    // VR comfort against motion sickness (see drawVRFrame() in playing.cxx)
+    option = new HUDuiList;
+    option->setFontFace(fontFace);
+    option->setLabel("VR Comfort Vignette:");
+    option->setCallback(callback, "V");
+    options = &option->getList();
+    options->push_back(std::string("Off"));
+    options->push_back(std::string("Light"));
+    options->push_back(std::string("Strong"));
+    option->update();
+    listHUD.push_back(option);
+
+    option = new HUDuiList;
+    option->setFontFace(fontFace);
+    option->setLabel("VR Turning View:");
+    option->setCallback(callback, "W");
+    options = &option->getList();
+    options->push_back(std::string("Smooth"));
+    options->push_back(std::string("30 Degree Steps"));
+    options->push_back(std::string("45 Degree Steps"));
+    option->update();
+    listHUD.push_back(option);
+#endif
+
     BzfDisplay* display = getDisplay();
     int numFormats = display->getNumResolutions();
     if (numFormats < 2)
@@ -408,6 +433,15 @@ void            DisplayMenu::resize(int _width, int _height)
         ((HUDuiList*)listHUD[i++])->setIndex(BZDBCache::showCullingGrid ? 1 : 0);
         ((HUDuiList*)listHUD[i++])->setIndex(BZDBCache::showCollisionGrid ? 1 : 0);
 #endif
+
+#ifdef HAVE_OPENXR
+        {
+            int level = BZDB.isSet("vrComfortVignette") ? BZDB.evalInt("vrComfortVignette") : 0;
+            ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(level, 0), 2));
+            const int snap = BZDB.isSet("vrSnapTurn") ? BZDB.evalInt("vrSnapTurn") : 0;
+            ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));
+        }
+#endif
     }
 }
 
@@ -462,6 +496,17 @@ void            DisplayMenu::callback(HUDuiControl* w, const void* data)
         sceneRenderer->notifyStyleChange();
         break;
     }
+#ifdef HAVE_OPENXR
+    case 'V':
+        BZDB.set("vrComfortVignette", TextUtils::format("%d", list->getIndex()));
+        break;
+    case 'W':
+    {
+        static const char* steps[] = { "0", "30", "45" };
+        BZDB.set("vrSnapTurn", steps[list->getIndex()]);
+        break;
+    }
+#endif
     case 'R':
     {
         BZDB.setBool("remapTexCoords", list->getIndex() == 1);
