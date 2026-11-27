@@ -32,3 +32,22 @@ adb logcat -s BZFlag:* BZFlag-stdout:* SDL:* AndroidRuntime:E
 ## Flat-mode controls (Quest pointer)
 - Point at a menu entry to select it, trigger to activate it.
 - Click a menu title to go back; click anywhere (when not in a game) to open the main menu.
+
+## Testing aids
+- Extra command line arguments and environment variables at launch, e.g. join
+  a server directly:
+  `adb shell am start -n org.bzflag.quest/.BZFlagActivity --es args "me@192.168.1.10:5154" --es env "NAME=VALUE"`
+- Capture the left eye image of the next frame (to inspect the VR rendering
+  without wearing the headset):
+  ```sh
+  adb shell run-as org.bzflag.quest touch files/capture.request
+  adb exec-out run-as org.bzflag.quest cat files/capture.ppm > eye.ppm
+  ```
+- Keep the headset rendering while it is not worn (proximity sensor off), and
+  back to normal afterwards:
+  `adb shell am broadcast -a com.oculus.vrpowermanager.prox_close`
+  `adb shell am broadcast -a com.oculus.vrpowermanager.automation_disable`
+- gl4es on the desktop (same translation layer, without VR) to compare
+  rendering: build `third_party/gl4es` with CMake for the host and start the
+  desktop client with `LD_LIBRARY_PATH=<dir with libGL.so.1>` and
+  `SDL_VIDEO_GL_DRIVER=<dir>/libGL.so.1` (SDL loads libGL itself).

@@ -268,6 +268,39 @@ ServerMenu::ServerMenu()
 }
 
 
+// index of the server shown by a control, or -1
+static int serverIndexOf(const std::vector<HUDuiControl*>& controls, const HUDuiControl* control,
+                         int numReadouts, int selected, int count)
+{
+    for (int i = 0; i < ServerMenu::NumItems; ++i)
+    {
+        if (controls[numReadouts + i] == control)
+        {
+            const int page = (selected < 0) ? 0 : selected / ServerMenu::NumItems;
+            const int index = page * ServerMenu::NumItems + i;
+            return (index < count) ? index : -1;
+        }
+    }
+    return -1;
+}
+
+bool ServerMenu::isPointerTarget(const HUDuiControl* control) const
+{
+    if (findMode)
+        return control == search;
+    // ServerList::size() is not const
+    const int count = (int)const_cast<ServerList&>(serverList).size();
+    return serverIndexOf(getControls(), control, NumReadouts, selectedIndex, count) >= 0;
+}
+
+void ServerMenu::pointerSelect(HUDuiControl* control)
+{
+    const int index = serverIndexOf(getControls(), control, NumReadouts, selectedIndex,
+                                    (int)serverList.size());
+    if (index >= 0 && index != selectedIndex)
+        setSelected(index);
+}
+
 void ServerMenu::addLabel(const char* msg, const char* _label)
 {
     HUDuiLabel* label = new HUDuiLabel;

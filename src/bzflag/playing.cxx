@@ -887,7 +887,7 @@ static void menuPointerMove(int wx, int wy)
     lastPointerY = wy;
     HUDuiControl* control = menuControlAt(wx, wy);
     if (control && !control->hasFocus())
-        HUDui::setFocus(control);
+        HUDDialogStack::get()->top()->pointerSelect(control);
 }
 
 static void menuPointerClick()
@@ -911,7 +911,7 @@ static void menuPointerClick()
         }
         return;
     }
-    HUDui::setFocus(control);
+    HUDDialogStack::get()->top()->pointerSelect(control);
 
     if (dynamic_cast<HUDuiList*>(control))
         key.button = BzfKeyEvent::Right;     // cycle to the next value
@@ -1085,6 +1085,12 @@ static void     doMotion()
     // when the player bumps the mouse, LocalPlayer::getInputMethod return Mouse;
     // make it return Joystick when the user bumps the joystick
     auto jsx = 0.0f, jsy = 0.0f;
+#ifdef HAVE_OPENXR
+    // in VR the controllers are the joystick; the mouse position is only
+    // the UI pointer and must never steer the tank
+    if (VRSystem::current() && myTank->getInputMethod() != LocalPlayer::Joystick)
+        myTank->setInputMethod(LocalPlayer::Joystick);
+#endif
     if (mainWindow->haveJoystick())
     {
         if (myTank->getInputMethod() == LocalPlayer::Joystick)
@@ -1384,6 +1390,10 @@ static void     doEvent(BzfDisplay *disply)
 
     case BzfEvent::MouseMove:
         menuPointerMove(event.mouseMove.x, event.mouseMove.y);
+#ifdef HAVE_OPENXR
+        if (VRSystem::current())
+            break;  // VR: the pointer is for the UI only, see doMotion()
+#endif
         if (myTank && myTank->isAlive() && (myTank->getInputMethod() != LocalPlayer::Mouse)
                 && (BZDB.isTrue("allowInputChange")))
             myTank->setInputMethod(LocalPlayer::Mouse);
@@ -1597,6 +1607,12 @@ void            notifyBzfKeyMapChanged()
         else
             restartLabel.append(keys[1]);
     }
+
+#ifdef HAVE_OPENXR
+    // VR build: the controllers are the input device
+    if (std::find(keys.begin(), keys.end(), "Joystick Button 3") != keys.end())
+        restartLabel = "Right Grip";
+#endif
 
     hud->setRestartKeyLabel(restartLabel);
 }

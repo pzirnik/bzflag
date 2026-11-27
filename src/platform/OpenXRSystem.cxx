@@ -23,8 +23,11 @@
 #if defined(__ANDROID__) && defined(HAVE_OPENXR)
 
 #include "VRSystem.h"
+#include "BzfJoystick.h"
 
 #include <dlfcn.h>
+#include <stdio.h>
+#include <unistd.h>
 #include <jni.h>
 #include <string.h>
 #include <vector>
@@ -80,6 +83,7 @@ struct RawGL
     void (*RenderbufferStorage)(GLenum, GLenum, GLsizei, GLsizei);
     void (*Disable)(GLenum);
     const GLubyte* (*GetString)(GLenum);
+    void (*ReadPixels)(GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, void*);
 
     bool load()
     {
@@ -97,6 +101,7 @@ struct RawGL
         LOAD(RenderbufferStorage);
         LOAD(Disable);
         LOAD(GetString);
+        LOAD(ReadPixels);
 #undef LOAD
         return true;
     }
@@ -150,6 +155,16 @@ public:
         pointerEnabled = enabled;
     }
 
+    void    getThumbstick(Hand hand, float& x, float& y) const
+    {
+        x = stick[hand][0];
+        y = stick[hand][1];
+    }
+    unsigned long getButtons() const
+    {
+        return buttons;
+    }
+
 private:
     bool    createInstance();
     bool    createSession();
@@ -159,6 +174,7 @@ private:
     void    updateInput();
     void    acquire(Swapchain& sc);
     void    bindFramebuffer(GLuint fbo);
+    void    captureIfRequested();
 
     void    pushMouseMotion(int x, int y);
     void    pushMouseButton(bool pressed);
@@ -193,6 +209,11 @@ private:
     XrAction aimAction = XR_NULL_HANDLE;
     XrAction selectAction = XR_NULL_HANDLE;
     XrAction backAction = XR_NULL_HANDLE;
+    XrAction moveAction = XR_NULL_HANDLE;
+    enum { ButtonCount = 6 };
+    XrAction buttonAction[ButtonCount] = {};
+    float stick[2][2] = { { 0.0f, 0.0f }, { 0.0f, 0.0f } };
+    unsigned long buttons = 0;
     XrPath handPath[2] = { XR_NULL_PATH, XR_NULL_PATH };
     XrSpace aimSpace[2] = { XR_NULL_HANDLE, XR_NULL_HANDLE };
     int activeHand = Right;
@@ -429,6 +450,32 @@ bool OpenXRSystem::createActions()
     strcpy(aci.localizedActionName, "Back / Menu");
     XR_CHECK(xrCreateAction(actionSet, &aci, &backAction));
 
+    // game buttons, reported as joystick buttons 1..6
+    static const char* const buttonNames[ButtonCount][2] =
+    {
+        { "button_a", "Jump (A)" },
+        { "button_x", "Drop flag (X)" },
+        { "grip_right", "Right grip" },
+        { "grip_left", "Left grip" },
+        { "stick_right", "Right thumbstick click" },
+        { "stick_left", "Left thumbstick click" },
+    };
+    aci.countSubactionPaths = 0;
+    aci.subactionPaths = NULL;
+    for (int b = 0; b < ButtonCount; b++)
+    {
+        strcpy(aci.actionName, buttonNames[b][0]);
+        strcpy(aci.localizedActionName, buttonNames[b][1]);
+        XR_CHECK(xrCreateAction(actionSet, &aci, &buttonAction[b]));
+    }
+
+    aci.actionType = XR_ACTION_TYPE_VECTOR2F_INPUT;
+    aci.countSubactionPaths = 2;
+    aci.subactionPaths = handPath;
+    strcpy(aci.actionName, "move");
+    strcpy(aci.localizedActionName, "Drive");
+    XR_CHECK(xrCreateAction(actionSet, &aci, &moveAction));
+
     struct
     {
         XrAction action;
@@ -442,6 +489,14 @@ bool OpenXRSystem::createActions()
         { backAction,   "/user/hand/left/input/y/click" },
         { backAction,   "/user/hand/left/input/menu/click" },
         { backAction,   "/user/hand/right/input/b/click" },
+        { moveAction,   "/user/hand/left/input/thumbstick" },
+        { moveAction,   "/user/hand/right/input/thumbstick" },
+        { buttonAction[0], "/user/hand/right/input/a/click" },
+        { buttonAction[1], "/user/hand/left/input/x/click" },
+        { buttonAction[2], "/user/hand/right/input/squeeze/value" },
+        { buttonAction[3], "/user/hand/left/input/squeeze/value" },
+        { buttonAction[4], "/user/hand/right/input/thumbstick/click" },
+        { buttonAction[5], "/user/hand/left/input/thumbstick/click" },
     };
     const int n = sizeof(bindings) / sizeof(bindings[0]);
     std::vector<XrActionSuggestedBinding> suggested(n);
@@ -582,7 +637,12 @@ static void rotate(const XrQuaternionf& q, const float v[3], float out[3])
 void OpenXRSystem::updateInput()
 {
     if (state != XR_SESSION_STATE_FOCUSED)
+    {
+        // e.g. the system menu is open: stop driving
+        stick[0][0] = stick[0][1] = stick[1][0] = stick[1][1] = 0.0f;
+        buttons = 0;
         return;
+    }
 
     XrActiveActionSet active = { actionSet, XR_NULL_PATH };
     XrActionsSyncInfo sync = {XR_TYPE_ACTIONS_SYNC_INFO};
@@ -609,6 +669,30 @@ void OpenXRSystem::updateInput()
         st = XrActionStateBoolean{XR_TYPE_ACTION_STATE_BOOLEAN};
         if (XR_SUCCEEDED(xrGetActionStateBoolean(session, &gi, &st)) && st.isActive)
             back = back || st.currentState;
+    }
+
+    // thumbsticks and game buttons
+    for (int h = 0; h < 2; h++)
+    {
+        XrActionStateGetInfo gi = {XR_TYPE_ACTION_STATE_GET_INFO};
+        gi.action = moveAction;
+        gi.subactionPath = handPath[h];
+        XrActionStateVector2f st = {XR_TYPE_ACTION_STATE_VECTOR2F};
+        stick[h][0] = stick[h][1] = 0.0f;
+        if (XR_SUCCEEDED(xrGetActionStateVector2f(session, &gi, &st)) && st.isActive)
+        {
+            stick[h][0] = st.currentState.x;
+            stick[h][1] = st.currentState.y;
+        }
+    }
+    buttons = 0;
+    for (int b = 0; b < ButtonCount; b++)
+    {
+        XrActionStateGetInfo gi = {XR_TYPE_ACTION_STATE_GET_INFO};
+        gi.action = buttonAction[b];
+        XrActionStateBoolean st = {XR_TYPE_ACTION_STATE_BOOLEAN};
+        if (XR_SUCCEEDED(xrGetActionStateBoolean(session, &gi, &st)) && st.isActive && st.currentState)
+            buttons |= 1ul << b;
     }
 
     // controller ray -> UI panel (a plane facing +z at panelCenter)
@@ -743,9 +827,41 @@ void OpenXRSystem::bindUI()
     // transparent where the UI draws nothing (through gl4es, which tracks
     // the clear color and the viewport)
     glViewport(0, 0, uiChain.width, uiChain.height);
+    // the scissor box is still the one of the (differently sized) eye pass
+    glScissor(0, 0, uiChain.width, uiChain.height);
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
     uiRendered = true;
+}
+
+
+// Debugging aid: if $HOME/capture.request exists, save the left eye image of
+// this frame to $HOME/capture.ppm (fetch it with adb, see android/README.md).
+void OpenXRSystem::captureIfRequested()
+{
+    const char* home = getenv("HOME");
+    if (!home || eyeChains.empty() || eyeChains[0].acquired < 0)
+        return;
+    const std::string request = std::string(home) + "/capture.request";
+    if (access(request.c_str(), F_OK) != 0)
+        return;
+    unlink(request.c_str());
+
+    const Swapchain& sc = eyeChains[0];
+    std::vector<unsigned char> pixels((size_t)sc.width * sc.height * 4);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, sc.fbos[sc.acquired]);
+    gl.ReadPixels(0, 0, sc.width, sc.height, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+
+    const std::string path = std::string(home) + "/capture.ppm";
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f)
+        return;
+    fprintf(f, "P6\n%d %d\n255\n", sc.width, sc.height);
+    for (int y = sc.height - 1; y >= 0; y--)        // GL rows are bottom-up
+        for (int x = 0; x < sc.width; x++)
+            fwrite(&pixels[((size_t)y * sc.width + x) * 4], 1, 3, f);
+    fclose(f);
+    LOGI("captured left eye to %s", path.c_str());
 }
 
 
@@ -756,6 +872,7 @@ void OpenXRSystem::endFrame()
     frameStarted = false;
 
     gl4es_bzFlush();
+    captureIfRequested();
     gl4es_bzSetMainFBO(0);
 
     bool eyesRendered = true;
@@ -825,10 +942,17 @@ void OpenXRSystem::endFrame()
 } // anonymous namespace
 
 
+static OpenXRSystem* theSystem = NULL;
+
+VRSystem* VRSystem::current()
+{
+    return theSystem;
+}
+
 VRSystem* VRSystem::get()
 {
     static bool tried = false;
-    static OpenXRSystem* system = NULL;
+    OpenXRSystem*& system = theSystem;
     if (!tried)
     {
         tried = true;
@@ -843,6 +967,47 @@ VRSystem* VRSystem::get()
         }
     }
     return system;
+}
+
+
+/* The Quest controllers as a joystick for the game:
+ *  x = turn (left or right thumbstick, whichever is pushed further),
+ *  y = speed (left thumbstick), buttons as in VRSystem::getButtons().
+ * Axes follow the SDL convention: x right positive, y down positive. */
+class VRJoystick : public BzfJoystick
+{
+public:
+    bool    joystick() const
+    {
+        return VRSystem::current() != NULL;
+    }
+    void    getJoy(float& x, float& y)
+    {
+        x = y = 0.0f;
+        VRSystem* vr = VRSystem::current();
+        if (!vr)
+            return;
+        float lx, ly, rx, ry;
+        vr->getThumbstick(VRSystem::LeftHand, lx, ly);
+        vr->getThumbstick(VRSystem::RightHand, rx, ry);
+        x = (fabsf(rx) > fabsf(lx)) ? rx : lx;
+        y = -ly;
+    }
+    unsigned long getJoyButtons()
+    {
+        VRSystem* vr = VRSystem::current();
+        return vr ? vr->getButtons() : 0;
+    }
+    void    getJoyDevices(std::vector<std::string> &list) const
+    {
+        list.clear();
+        list.push_back("Quest controllers");
+    }
+};
+
+BzfJoystick* createVRJoystick()
+{
+    return new VRJoystick;
 }
 
 #endif // __ANDROID__ && HAVE_OPENXR

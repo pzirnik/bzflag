@@ -24,7 +24,8 @@
  *
  *  Controller input for the UI is delivered as ordinary mouse/key events:
  *  the controller ray on the UI panel moves the pointer, the trigger is the
- *  left mouse button, B/Y/menu are Escape.
+ *  left mouse button, B/Y/menu are Escape. The thumbsticks and the other
+ *  buttons are offered to the game as a joystick (VRJoystick).
  */
 
 #ifndef BZF_VRSYSTEM_H
@@ -49,6 +50,9 @@ public:
     /** the VR system, created on the first call (with a current GL
         context); NULL if VR is not available */
     static VRSystem* get();
+    /** the VR system if get() has already created it, else NULL (never
+        creates it; safe to call before there is a GL context) */
+    static VRSystem* current();
 
     /** wait for and start the next frame; false if the VR session is not
         running (then don't render and don't call endFrame()) */
@@ -70,6 +74,14 @@ public:
     /** only send pointer motion to the game while this is enabled (in
         menus); otherwise moving the controller would steer the tank */
     virtual void    setUIPointerEnabled(bool enabled) = 0;
+
+    /** game controls (state as of the last beginFrame()) */
+    enum Hand { LeftHand = 0, RightHand = 1 };
+    virtual void    getThumbstick(Hand hand, float& x, float& y) const = 0;
+    /** bit set of buttons, reported to the game as joystick buttons:
+        bit 0 = A, 1 = X, 2 = right grip, 3 = left grip,
+        4 = right thumbstick click, 5 = left thumbstick click */
+    virtual unsigned long getButtons() const = 0;
 };
 
 #endif // BZF_VRSYSTEM_H

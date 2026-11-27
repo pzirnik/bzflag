@@ -61,9 +61,17 @@ BzfMedia* SdlPlatformFactory::createMedia()
     return new SDLMedia;
 }
 
+#ifdef HAVE_OPENXR
+extern BzfJoystick* createVRJoystick();  // OpenXRSystem.cxx
+#endif
+
 BzfJoystick* SdlPlatformFactory::createJoystick()
 {
+#ifdef HAVE_OPENXR
+    return createVRJoystick();
+#else
     return new SDLJoystick;
+#endif
 }
 
 std::string SdlPlatformFactory::getClipboard()

@@ -712,6 +712,19 @@ static void createCacheSignature ()
 //  initialize application and enter event loop
 //
 
+static void countBinding(const std::string&, bool, const std::string&, void* found)
+{
+    *(bool*)found = true;
+}
+
+// true if the key manager has any key bound (e.g. from the config file)
+static bool keyMapHasBindings()
+{
+    bool found = false;
+    KEYMGR.iterate(&countBinding, &found);
+    return found;
+}
+
 int         main(int argc, char** argv)
 {
 #ifdef _WIN32
@@ -786,24 +799,56 @@ int         main(int argc, char** argv)
         if (CFGMGR.read(alternateConfig))
             startupInfo.hasConfiguration = true;
     }
+    bool configHasBindings = false;
     if (!startupInfo.hasConfiguration)
     {
         findConfigFile();
         if (CFGMGR.read(getCurrentConfigFileName()))
         {
             startupInfo.hasConfiguration = true;
+            // (before updateConfigFile(), which adds a few bindings to old configs)
+            configHasBindings = keyMapHasBindings();
             updateConfigFile();
         }
     }
+    else
+        configHasBindings = keyMapHasBindings();
 
     // Create the cache signature
     createCacheSignature();
 
-    if (startupInfo.hasConfiguration)
+    // bind default keys, also when the configuration has no bindings at all
+    // (e.g. a hand-written one), which would leave the game unplayable
+    if (startupInfo.hasConfiguration && configHasBindings)
         ActionBinding::instance().getFromBindings();
     else
-        // bind default keys
         ActionBinding::instance().resetBindings();
+
+#ifdef HAVE_OPENXR
+    // VR controller buttons (see VRSystem::getButtons()); added to existing
+    // configurations as long as the buttons are not used otherwise
+    {
+        static const struct
+        {
+            const char* key;
+            const char* action;
+            bool onPress;   // bound on key down (true) or key up (false)
+        } vrBindings[] =
+        {
+            { "Joystick Button 1", "jump",     true },
+            { "Joystick Button 2", "drop",     true },
+            { "Joystick Button 3", "identify", true },
+            { "Joystick Button 3", "restart",  false },
+        };
+        for (size_t b = 0; b < sizeof(vrBindings) / sizeof(vrBindings[0]); b++)
+        {
+            BzfKeyEvent key;
+            if (KEYMGR.stringToKeyEvent(vrBindings[b].key, key) &&
+                    KEYMGR.get(key, vrBindings[b].onPress) == "")
+                ActionBinding::instance().associate(vrBindings[b].key, vrBindings[b].action, true);
+        }
+    }
+#endif
 
     ServerListCache::get()->loadCache();
 
@@ -850,6 +895,16 @@ int         main(int argc, char** argv)
             if (BZDB.isTrue("__window"))
                 BZDB.set("_window", "1");
     }
+
+#ifdef __ANDROID__
+    // there is usually no keyboard on a VR headset: start with a callsign
+    // so a game can be joined right away (it can be changed in the menu)
+    if (startupInfo.callsign[0] == '\0')
+    {
+        snprintf(startupInfo.callsign, sizeof(startupInfo.callsign),
+                 "QuestPilot%03d", (int)(time(NULL) % 1000));
+    }
+#endif
 
     // use UDP? yes
     startupInfo.useUDPconnection=true;
@@ -1298,6 +1353,13 @@ int         main(int argc, char** argv)
                     break;
                 }
             }
+        }
+        else
+        {
+            // apply the default quality: setQuality() also sets values that
+            // have no other default (e.g. flagChunks; without it flags are
+            // drawn without cloth)
+            RENDERER.setQuality(RENDERER.useQuality());
         }
 
         TextureManager& tm = TextureManager::instance();

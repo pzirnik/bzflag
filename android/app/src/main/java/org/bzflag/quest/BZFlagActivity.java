@@ -37,8 +37,16 @@ public class BZFlagActivity extends SDLActivity {
 
     @Override
     protected String[] getArguments() {
-        // a window exactly the size of the (fixed) surface, see onCreate()
-        return new String[] { "-window", UI_WIDTH + "x" + UI_HEIGHT };
+        // a window exactly the size of the (fixed) surface, see onCreate();
+        // more arguments can be passed for testing, e.g.
+        //   adb shell am start -n org.bzflag.quest/.BZFlagActivity --es args "me@host:5154"
+        java.util.ArrayList<String> args = new java.util.ArrayList<>();
+        args.add("-window");
+        args.add(UI_WIDTH + "x" + UI_HEIGHT);
+        String extra = getIntent() != null ? getIntent().getStringExtra("args") : null;
+        if (extra != null && !extra.trim().isEmpty())
+            args.addAll(java.util.Arrays.asList(extra.trim().split("\\s+")));
+        return args.toArray(new String[0]);
     }
 
     @Override
@@ -48,6 +56,14 @@ public class BZFlagActivity extends SDLActivity {
             Os.setenv("HOME", files.getAbsolutePath(), true);
             // gl4es: be quiet in logcat unless debugging
             Os.setenv("LIBGL_NOBANNER", "1", true);
+            // for testing: environment variables from the launch intent,
+            //   adb shell am start ... --es env "NAME=VALUE NAME2=VALUE2"
+            String env = getIntent() != null ? getIntent().getStringExtra("env") : null;
+            if (env != null)
+                for (String kv : env.trim().split("\\s+")) {
+                    int eq = kv.indexOf('=');
+                    if (eq > 0) Os.setenv(kv.substring(0, eq), kv.substring(eq + 1), true);
+                }
         } catch (Exception e) {
             Log.e(TAG, "setenv failed", e);
         }

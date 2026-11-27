@@ -73,6 +73,11 @@ public:
     void updateStatus();
     void setFindLabel(const std::string& label);
 
+    // pointer: the visible server lines are targets, selecting one is
+    // like moving there with the arrow keys
+    bool isPointerTarget(const HUDuiControl* control) const override;
+    void pointerSelect(HUDuiControl* control) override;
+
     bool getFind() const;
     void setFind(bool mode, bool clear = false);
     void setFindIndex(int index);

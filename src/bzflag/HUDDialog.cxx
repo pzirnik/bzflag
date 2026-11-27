@@ -15,6 +15,7 @@
 
 // local interface headers
 #include "HUDuiControl.h"
+#include "HUDui.h"
 #include "FontManager.h"
 
 HUDDialog::HUDDialog() : focus(NULL)
@@ -110,6 +111,16 @@ bool                HUDDialog::isTitleAt(float px, float py) const
     return title->getNext() == title && title != focus && rowContains(title, py, dist);
 }
 
+bool                HUDDialog::isPointerTarget(const HUDuiControl* c) const
+{
+    return (c->getNext() != c) || (c == focus);
+}
+
+void                HUDDialog::pointerSelect(HUDuiControl* c)
+{
+    HUDui::setFocus(c);
+}
+
 HUDuiControl*       HUDDialog::getControlAt(float px, float py) const
 {
     HUDuiControl* best = NULL;
@@ -117,9 +128,8 @@ HUDuiControl*       HUDDialog::getControlAt(float px, float py) const
     for (std::vector<HUDuiControl*>::const_iterator it = list.begin(); it != list.end(); ++it)
     {
         HUDuiControl* c = *it;
-        const bool navigable = (c->getNext() != c) || (c == focus);
         float dist;
-        if (!navigable || !rowContains(c, py, dist))
+        if (!isPointerTarget(c) || !rowContains(c, py, dist))
             continue;
         if (!best || dist < bestDist)
         {

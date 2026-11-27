@@ -52,6 +52,11 @@ public:
     /** true if the point is on the dialog's title (its first, non-navigable
         control); used as "back" when there is no Escape key (Quest pointer) */
     bool                isTitleAt(float x, float y) const;
+    /** can the pointer select this control? (default: the controls in the
+        keyboard navigation chain) */
+    virtual bool        isPointerTarget(const HUDuiControl* control) const;
+    /** the pointer moved onto / clicked this control (default: focus it) */
+    virtual void        pointerSelect(HUDuiControl* control);
     void            setFocus(HUDuiControl*);
 
     void            initNavigation(std::vector<HUDuiControl*> &list, int start, int end);

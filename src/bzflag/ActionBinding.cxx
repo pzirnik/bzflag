@@ -97,6 +97,12 @@ ActionBinding::ActionBinding()
     defaultBinding.insert(BindingTable::value_type("Right Mouse", "identify"));
     defaultBinding.insert(BindingTable::value_type("I", "identify"));
     defaultBinding.insert(BindingTable::value_type("Tab", "jump"));
+#ifdef HAVE_OPENXR
+    // Quest controllers (see VRSystem::getButtons()): A, X, right grip
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 1", "jump"));
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 2", "drop"));
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 3", "identify"));
+#endif
     defaultBinding.insert(BindingTable::value_type("N", "send all"));
     defaultBinding.insert(BindingTable::value_type("M", "send team"));
     defaultBinding.insert(BindingTable::value_type(",", "send nemesis"));
@@ -154,6 +160,10 @@ ActionBinding::ActionBinding()
     defaultBinding.insert(BindingTable::value_type("7", "addhunt"));
     defaultBinding.insert(BindingTable::value_type("Right Mouse", "restart"));
     defaultBinding.insert(BindingTable::value_type("I", "restart"));
+#ifdef HAVE_OPENXR
+    // Quest: right grip enters the game, like the right mouse button
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 3", "restart"));
+#endif
     defaultBinding.insert(BindingTable::value_type("9", "autopilot"));
 
     defaultBinding.insert(BindingTable::value_type("Shift+F1", "messagepanel all"));
