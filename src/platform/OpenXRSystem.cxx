@@ -227,7 +227,8 @@ private:
     std::vector<Eye> eyes;
     std::vector<Swapchain> eyeChains;
     Swapchain uiChain;
-    bool uiRendered = false;
+    bool uiRendered = false;    // drawn in this frame
+    bool uiHasImage = false;    // an image was drawn before: shown again
     Swapchain kbChain;          // on-screen keyboard panel
     bool kbRendered = false;
 
@@ -1109,6 +1110,8 @@ void OpenXRSystem::endFrame()
     std::vector<Swapchain*> chains;
     for (size_t i = 0; i < eyeChains.size(); i++)
         chains.push_back(&eyeChains[i]);
+    if (uiRendered && uiChain.acquired >= 0)
+        uiHasImage = true;
     chains.push_back(&uiChain);
     chains.push_back(&kbChain);
     for (size_t i = 0; i < chains.size(); i++)
@@ -1144,7 +1147,9 @@ void OpenXRSystem::endFrame()
         proj.views = projViews.data();
         layers.push_back((XrCompositionLayerBaseHeader*)&proj);
 
-        if (uiRendered && menuLayout)
+        // the UI need not be drawn in every frame: the last image stays
+        const bool uiShown = uiRendered || uiHasImage;
+        if (uiShown && menuLayout)
         {
             // the whole UI as one panel (menus, pointer)
             const Rect all = { 0, 0, uiChain.width, uiChain.height };
@@ -1152,7 +1157,7 @@ void OpenXRSystem::endFrame()
                     panelWidth, false);
             targets.push_back({quads.back().pose, quads.back().size, all, false});
         }
-        else if (uiRendered)
+        else if (uiShown)
         {
             // HUD: far away, scaled so its pixels line up with the 3D view
             // (the window width spans the game's horizontal field of view)

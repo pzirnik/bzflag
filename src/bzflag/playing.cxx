@@ -6607,12 +6607,24 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
             drawVRVignette(vignette, cx, cy);
         }
 
-        // 2D interface (HUD, menus, radar, messages) on the UI panel
+        // 2D interface (HUD, menus, radar, messages) on the UI panel.
+        // Radar and text are expensive (a third of the frame time on a
+        // Quest 3): while playing they are drawn only in every
+        // vrUIRate'th frame (default 2), the panel keeps the last image.
+        // Menus, the keyboard and the pointer are drawn in every frame.
+        static unsigned int uiFrame = 0;
+        const int uiRate = BZDB.isSet("vrUIRate") ? std::max(1, BZDB.evalInt("vrUIRate")) : 2;
+        const bool everyFrame = HUDDialogStack::get()->isActive() || vrKeyboardVisible() ||
+                                !myTank;
+        const bool drawUIPanel = everyFrame || (++uiFrame % uiRate) == 0;
         mainWindow->setQuadrant(MainWindow::FullWindow);
-        vr->bindUI();
-        drawUI();
+        if (drawUIPanel)
+        {
+            vr->bindUI();
+            drawUI();
+        }
         int px, py;
-        const bool pointerValid = vr->getUIPointer(px, py);
+        const bool pointerValid = vr->getUIPointer(px, py) && drawUIPanel;
         if (vrKeyboardVisible() && !vrChatKeyboard())
         {
             glMatrixMode(GL_PROJECTION);

@@ -65,7 +65,8 @@ public:
     virtual const Eye&  getEye(int index) const = 0;
     virtual void    bindEye(int index) = 0;
 
-    /** the UI panel; it uses the size of the game window */
+    /** the UI panel; it uses the size of the game window. It need not be
+        drawn in every frame: without bindUI() the last image is shown */
     virtual void    bindUI() = 0;
 
     /** where the controller points at the UI panel, in window
