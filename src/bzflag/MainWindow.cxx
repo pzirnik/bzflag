@@ -17,6 +17,8 @@
 /* common implementation headers */
 #include "global.h"
 #include "SceneRenderer.h"
+#include "StateDatabase.h"
+#include <algorithm>
 
 //
 // MainWindow
@@ -191,7 +193,16 @@ void            MainWindow::setQuadrant(Quadrant _quadrant)
         if (isFullView)
             viewHeight = height;
         else
-            viewHeight = inHeight * (46 - RENDERER.getRadarSize()) / 60;
+        {
+            int panelSize = RENDERER.getRadarSize();
+#ifdef HAVE_OPENXR
+            // VR with separate radar / message panels: the message area
+            // gets its own height (see ControlPanel::resize())
+            if (BZDB.isSet("vrPanelLayout") && BZDB.evalInt("vrPanelLayout") == 1)
+                panelSize = std::max(panelSize, RENDERER.getPanelHeight());
+#endif
+            viewHeight = inHeight * (46 - panelSize) / 60;
+        }
         xOrigin = 0;
         yOrigin = 0;
         break;

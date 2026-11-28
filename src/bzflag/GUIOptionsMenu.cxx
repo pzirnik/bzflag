@@ -410,7 +410,8 @@ void            GUIOptionsMenu::resize(int _width, int _height)
 
 
         // Panel Opacity
-        ((HUDuiList*)listHUD[i++])->setIndex((int)(10.0f * renderer->getPanelOpacity() + 0.5));
+        ((HUDuiList*)listHUD[i++])->setIndex((int)(10.0f * (BZDB.isSet("vrPanelOpacity") ?
+                                             BZDB.eval("vrPanelOpacity") : renderer->getPanelOpacity()) + 0.5));
         // Panel Height
         ((HUDuiList*)listHUD[i++])->setIndex(renderer->getPanelHeight());
         // ControlPanel Font Size

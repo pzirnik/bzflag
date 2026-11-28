@@ -630,7 +630,8 @@ void dumpResources()
         BZDB.set("resolution", display->getResolution(display->getResolution())->name);
     BZDB.set("startcode", ServerStartMenu::getSettings());
 
-    BZDB.set("panelopacity", TextUtils::format("%f", RENDERER.getPanelOpacity()));
+    BZDB.set("panelopacity", TextUtils::format("%f", BZDB.isSet("vrPanelOpacity") ?
+                                               BZDB.eval("vrPanelOpacity") : RENDERER.getPanelOpacity()));
 
     BZDB.set("radaropacity", TextUtils::format("%f", RENDERER.getRadarOpacity()));
 

@@ -1088,9 +1088,30 @@ void OpenXRSystem::endFrame()
             const float cy = (float)hudRect.y + 0.5f * hudRect.h - (float)hudViewCenterY;
             addQuad(quads, hudRect, {cx * metersPerPixel, cy * metersPerPixel, -hudDistance},
                     hudRect.w * metersPerPixel, false);
-            // radar and messages: instruments low in front, facing the head
-            addQuad(quads, radarRect, {-0.30f, -0.36f, -0.62f}, 0.26f, true);
-            addQuad(quads, messageRect, {0.40f, -0.38f, -0.66f}, 0.60f, true);
+            // radar and messages: instruments low in front, facing the head.
+            // Their size follows their size in pixels (the GUI options radar
+            // size, panel height): at the defaults (radar 438 pixels, messages
+            // 1478 pixels wide) the radar is 0.26 m and the messages 0.60 m
+            // wide. They stand on a fixed bottom line and grow up and outward
+            // from the middle; the radar is on the side the options put it.
+            const float radarScale = 0.26f / 438.0f;
+            const float messageScale = 0.60f / 1478.0f;
+            const bool radarRight = radarRect.w > 0 && messageRect.w > 0 &&
+                                    radarRect.x > messageRect.x;
+            const float side = radarRight ? -1.0f : 1.0f;   // messages side
+            if (radarRect.w > 0)
+            {
+                const float rw = radarRect.w * radarScale, rh = radarRect.h * radarScale;
+                addQuad(quads, radarRect, {-side * (0.17f + 0.5f * rw), -0.49f + 0.5f * rh, -0.62f},
+                        rw, true);
+            }
+            if (messageRect.w > 0)
+            {
+                const float mw = messageRect.w * messageScale, mh = messageRect.h * messageScale;
+                // without a radar the messages are centered
+                const float mx = radarRect.w > 0 ? side * (0.10f + 0.5f * mw) : 0.0f;
+                addQuad(quads, messageRect, {mx, -0.47f + 0.5f * mh, -0.66f}, mw, true);
+            }
         }
         for (size_t i = 0; i < quads.size(); i++)
             layers.push_back((XrCompositionLayerBaseHeader*)&quads[i]);

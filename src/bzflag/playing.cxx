@@ -6241,9 +6241,9 @@ static void setVRUILayout(VRSystem* vr, float fov)
     const float hudScale = BZDB.isSet("vrHudScale") ? BZDB.eval("vrHudScale") : 1.4f;
     const float hudDistance = BZDB.isSet("vrHudDistance") ? BZDB.eval("vrHudDistance") : 2.0f;
     const float hudFov = 2.0f * atanf(hudScale * tanf(0.5f * fov));
-    // the message area's tabs sit above it: take the panel up to the top
-    if (messages.h > 0 && messages.y + messages.h < panelTop)
-        messages.h = panelTop - messages.y;
+    // include the message area's border
+    if (messages.h > 0)
+        messages.h = std::min(messages.h + 2, panelTop - messages.y);
     vr->setUILayout(menu, hud, hudFov, viewCenterY, hudDistance, radar, messages);
 }
 
@@ -6419,18 +6419,30 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         layoutSet = layout;
         if (layout == 1)
         {
-            RENDERER.setPanelOpacity(1.0f);
-            // ... with a see-through message background (not saved)
-            BZDB.set("vrPanelOpacity", "0.6");
+            // the panel opacity from the GUI options is used for the message
+            // background only (vrPanelOpacity, not saved); the window layout
+            // needs an opaque control panel below the 3D view
+            BZDB.set("vrPanelOpacity", TextUtils::format("%f", RENDERER.getPanelOpacity()));
             BZDB.setPersistent("vrPanelOpacity", false);
+            if (RENDERER.getPanelOpacity() != 1.0f)
+                RENDERER.setPanelOpacity(1.0f);
         }
         else
         {
-            // classic: the panel opacity from the GUI options
+            // classic: back to the panel opacity from the GUI options
+            const float opacity = BZDB.isSet("vrPanelOpacity") ? BZDB.eval("vrPanelOpacity")
+                                  : RENDERER.getPanelOpacity();
             BZDB.unset("vrPanelOpacity");
-            if (BZDB.isSet("panelopacity"))
-                RENDERER.setPanelOpacity(BZDB.eval("panelopacity"));
+            RENDERER.setPanelOpacity(opacity);
         }
+        // the window layout depends on it (see MainWindow::resize())
+        mainWindow->getWindow()->callResizeCallbacks();
+    }
+    else if (layout == 1 && RENDERER.getPanelOpacity() != 1.0f)
+    {
+        // the opacity was changed in the GUI options
+        BZDB.set("vrPanelOpacity", TextUtils::format("%f", RENDERER.getPanelOpacity()));
+        RENDERER.setPanelOpacity(1.0f);
     }
 
     // the controller points at the UI only in menus / outside a game
