@@ -6327,14 +6327,20 @@ static void setVRUILayout(VRSystem* vr, float fov)
 
 // Comfort vignette: darkens the edges of the view while the view turns (and
 // a bit while driving fast), against motion sickness. vrComfortVignette:
-// 0 = off, 1 = light, 2 = strong. Returns the strength (0..1) for this frame.
+// 0 = off, 1 = light (default), 2 = strong. Returns the strength (0..1) for this frame.
+static int vrVignetteLevel()
+{
+    // default light: friendlier for new players prone to motion sickness
+    return BZDB.isSet("vrComfortVignette") ? BZDB.evalInt("vrComfortVignette") : 1;
+}
+
 static float vrVignetteStrength(const float* eyePoint, const float* targetPoint, float dt)
 {
     static float lastYaw = 0.0f;
     static bool haveYaw = false;
     static float strength = 0.0f;
 
-    const int level = BZDB.isSet("vrComfortVignette") ? BZDB.evalInt("vrComfortVignette") : 0;
+    const int level = vrVignetteLevel();
     const float yaw = atan2f(targetPoint[1] - eyePoint[1], targetPoint[0] - eyePoint[0]);
     float turnRate = 0.0f;
     if (haveYaw && dt > 0.0f)
@@ -6372,7 +6378,7 @@ static float vrVignetteStrength(const float* eyePoint, const float* targetPoint,
 // normalized device coordinates
 static void drawVRVignette(float strength, float cx, float cy)
 {
-    const int level = BZDB.evalInt("vrComfortVignette");
+    const int level = vrVignetteLevel();
     if (strength < 0.01f || level <= 0)
         return;
     // light: a soft ring at the far edges; strong: a narrower, darker tunnel

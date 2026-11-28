@@ -458,7 +458,7 @@ void            DisplayMenu::resize(int _width, int _height)
 
 #ifdef HAVE_OPENXR
         {
-            int level = BZDB.isSet("vrComfortVignette") ? BZDB.evalInt("vrComfortVignette") : 0;
+            int level = BZDB.isSet("vrComfortVignette") ? BZDB.evalInt("vrComfortVignette") : 1;
             ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(level, 0), 2));
             const int snap = BZDB.isSet("vrSnapTurn") ? BZDB.evalInt("vrSnapTurn") : 0;
             ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));

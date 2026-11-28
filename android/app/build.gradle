@@ -5,6 +5,16 @@ plugins {
 def bzRoot = file('../..')                       // BZFlag source tree
 def sdlJava = file('../third_party/SDL2/android-project/app/src/main/java')
 
+// Release signing: the key and its passwords stay outside the repository, in
+// a properties file (storeFile, storePassword, keyAlias, keyPassword) given
+// with -PbzflagKeystore=<file>, default ~/Android/keys/keystore.properties.
+// Without it release builds are signed with the debug key.
+def keystoreFile = file(project.findProperty('bzflagKeystore') ?:
+                        "${System.getProperty('user.home')}/Android/keys/keystore.properties")
+def keystoreProps = new Properties()
+if (keystoreFile.exists())
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+
 android {
     namespace = 'org.bzflag.quest'
     compileSdk = 35
@@ -24,6 +34,10 @@ android {
 
     buildFeatures { prefab = true }
 
+    // not published on Google Play: its minimum target API does not apply
+    // (the Quest app keeps targetSdk 32)
+    lint { disable.add('ExpiredTargetSdkVersion') }
+
     sourceSets {
         main {
             java.srcDirs += [sdlJava]
@@ -39,14 +53,39 @@ android {
         }
     }
 
-    // the game data must stay uncompressed-friendly but is small; keep defaults
+    signingConfigs {
+        release {
+            if (keystoreProps['storeFile']) {
+                storeFile = file(keystoreProps['storeFile'])
+                storePassword = keystoreProps['storePassword']
+                keyAlias = keystoreProps['keyAlias']
+                keyPassword = keystoreProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
+        // development builds with the release key too (when there is one), so
+        // that release and development builds install over each other
+        debug {
+            if (keystoreProps['storeFile'])
+                signingConfig = signingConfigs.release
+        }
         release {
             minifyEnabled = false
-            signingConfig = signingConfigs.debug
+            signingConfig = keystoreProps['storeFile'] ? signingConfigs.release
+                                                       : signingConfigs.debug
         }
     }
 }
+
+// the release APK under its version's name: app/build/dist/bzflag-quest-<versionName>.apk
+def distApk = tasks.register('distApk', Copy) {
+    from(layout.buildDirectory.file('outputs/apk/release/app-release.apk'))
+    into(layout.buildDirectory.dir('dist'))
+    rename { "bzflag-quest-${android.defaultConfig.versionName}.apk" }
+}
+tasks.configureEach { if (it.name == 'assembleRelease') it.finalizedBy(distApk) }
 
 // Copy BZFlag's runtime data (textures, sounds, fonts, translations) into the
 // APK assets under "data/". The activity extracts it on first start.

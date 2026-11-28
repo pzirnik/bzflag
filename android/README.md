@@ -16,6 +16,20 @@ cd android && ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Release build
+```sh
+cd android && ./gradlew assembleRelease
+# -> app/build/dist/bzflag-quest-<versionName>.apk
+```
+Signed with the key from `~/Android/keys/keystore.properties` (`storeFile`,
+`storePassword`, `keyAlias`, `keyPassword`; another file with
+`-PbzflagKeystore=<file>`). Keep the key: updates must be signed with the same
+key, otherwise players have to uninstall first (losing their settings).
+Debug builds use the same key when it exists, so both install over each other;
+without it both fall back to the debug key.
+Raise `versionCode` / `versionName` in `app/build.gradle` for each release.
+Installation for players: `INSTALL-QUEST.md`.
+
 ## Layout
 - `CMakeLists.txt` - builds the BZFlag client from `../src` as `libbzflag.so`
 - `config/bzf_android_config.h` - replaces the autotools `config.h`
