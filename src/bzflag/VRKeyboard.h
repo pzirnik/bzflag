@@ -27,9 +27,19 @@
 class VRKeyboard
 {
 public:
-    enum Action { None, Character, Backspace, Left, Right, Enter, Close };
+    enum Action { None, Character, Backspace, Left, Right, Enter, Close, Recipient };
+    /** recipient buttons (chat only): the id returned in press()'s c */
+    enum { ToAll = 'a', ToTeam = 't', ToAdmin = 'A', ToPlayer = 'p' };
 
     VRKeyboard();
+
+    /** show the recipient buttons (a row above the keys) or not */
+    void    setRecipientRow(bool shown);
+    /** the recipient button shown as selected (0 for none) */
+    void    setSelectedRecipient(char id)
+    {
+        selectedRecipient = id;
+    }
 
     /** place the keyboard at the top or bottom of a window of this size */
     void    layout(int windowWidth, int windowHeight, bool atTop);
@@ -57,7 +67,14 @@ private:
     int     keyAt(int x, int y) const;
     void    keyRect(const Key& key, float& x0, float& y0, float& x1, float& y1) const;
 
+    bool    isShown(const Key& key) const
+    {
+        return key.action != Recipient || recipientRow;
+    }
+
     std::vector<Key> keys;
+    bool    recipientRow;
+    char    selectedRecipient;
     bool    shift;
     float   left, top, unit;    // position and key size in pixels
     int     windowHeight;

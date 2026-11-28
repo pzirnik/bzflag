@@ -26,9 +26,23 @@
 #include <string.h>
 #include <algorithm>
 
-VRKeyboard::VRKeyboard() : shift(false), left(0.0f), top(0.0f), unit(1.0f),
-    windowHeight(0), columns(14.0f), rows(5.0f)
+VRKeyboard::VRKeyboard() : recipientRow(false), selectedRecipient(0), shift(false),
+    left(0.0f), top(0.0f), unit(1.0f), windowHeight(0), columns(14.0f), rows(5.0f)
 {
+    // recipient buttons, a row above the keys (row -1, see setRecipientRow())
+    static const struct
+    {
+        char id;
+        const char* label;
+    } recipients[] =
+    {
+        { ToAll, "All" }, { ToTeam, "Team" }, { ToAdmin, "Admin" }, { ToPlayer, "Player >" }
+    };
+    for (int i = 0; i < 4; i++)
+    {
+        addKey(Recipient, recipients[i].label, 3.5f * i, -1.0f, 3.5f);
+        keys.back().lower = keys.back().upper = recipients[i].id;
+    }
     // a US layout; the second string is the shifted row
     addRow(0.0f, 0.0f, "1234567890-=", "!@#$%^&*()_+");
     addKey(Backspace, "<--", 12.0f, 0.0f, 2.0f);
@@ -61,6 +75,12 @@ void VRKeyboard::addKey(Action action, const char* label, float x, float y, floa
     keys.push_back(key);
 }
 
+void VRKeyboard::setRecipientRow(bool shown)
+{
+    recipientRow = shown;
+    rows = shown ? 6.0f : 5.0f;
+}
+
 void VRKeyboard::layout(int windowWidth, int _windowHeight, bool atTop)
 {
     windowHeight = _windowHeight;
@@ -85,10 +105,12 @@ void VRKeyboard::layoutPanel(int panelWidth, int panelHeight)
 void VRKeyboard::keyRect(const Key& key, float& x0, float& y0, float& x1, float& y1) const
 {
     const float gap = 0.06f * unit;
+    // with the recipient row (y = -1) everything moves down a row
+    const float y = recipientRow ? key.y + 1.0f : key.y;
     x0 = left + key.x * unit + gap;
     x1 = left + (key.x + key.w) * unit - gap;
-    y0 = top + key.y * unit * 0.8f + gap;
-    y1 = top + (key.y + 1.0f) * unit * 0.8f - gap;
+    y0 = top + y * unit * 0.8f + gap;
+    y1 = top + (y + 1.0f) * unit * 0.8f - gap;
 }
 
 bool VRKeyboard::contains(int x, int y) const
@@ -101,6 +123,8 @@ int VRKeyboard::keyAt(int x, int y) const
 {
     for (size_t i = 0; i < keys.size(); i++)
     {
+        if (!isShown(keys[i]))
+            continue;
         float x0, y0, x1, y1;
         keyRect(keys[i], x0, y0, x1, y1);
         if (x >= x0 && x < x1 && y >= y0 && y < y1)
@@ -120,6 +144,8 @@ VRKeyboard::Action VRKeyboard::press(int x, int y, char& c)
         shift = !shift;
         return None;
     }
+    if (key.action == Recipient)
+        c = key.lower;
     if (key.action == Character)
     {
         c = shift ? key.upper : key.lower;
@@ -147,13 +173,19 @@ void VRKeyboard::render(int pointerX, int pointerY, bool pointerValid) const
     // keys
     for (size_t i = 0; i < keys.size(); i++)
     {
+        if (!isShown(keys[i]))
+            continue;
         float x0, y0, x1, y1;
         keyRect(keys[i], x0, y0, x1, y1);
         const bool isShift = (keys[i].action == None);
+        const bool isSelected = (keys[i].action == Recipient &&
+                                 keys[i].lower == selectedRecipient);
         if ((int)i == hovered)
             glColor4f(0.45f, 0.55f, 0.75f, 1.0f);
-        else if (isShift && shift)
+        else if ((isShift && shift) || isSelected)
             glColor4f(0.35f, 0.45f, 0.30f, 1.0f);
+        else if (keys[i].action == Recipient)
+            glColor4f(0.16f, 0.20f, 0.28f, 1.0f);
         else
             glColor4f(0.22f, 0.22f, 0.26f, 1.0f);
         glRectf(x0, h - y1, x1, h - y0);
@@ -169,6 +201,8 @@ void VRKeyboard::render(int pointerX, int pointerY, bool pointerValid) const
     for (size_t i = 0; i < keys.size(); i++)
     {
         const Key& key = keys[i];
+        if (!isShown(key))
+            continue;
         std::string label = key.label;
         if (key.action == Character && key.lower != ' ')
             label = std::string(1, shift ? key.upper : key.lower);

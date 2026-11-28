@@ -326,7 +326,7 @@ bool OpenXRSystem::init()
     if (!createSwapchain(uiChain, w, h, true))
         return false;
     LOGI("UI panel: %dx%d", w, h);
-    if (!createSwapchain(kbChain, w, (int)(0.3f * w), true))
+    if (!createSwapchain(kbChain, w, (int)(0.36f * w), true))
         return false;
 
     gl4es_bzSetMainFBO(0);

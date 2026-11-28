@@ -903,8 +903,23 @@ static void updateVRKeyboard()
         // chatting: on its own panel below radar and messages
         int w, h;
         VRSystem::current()->getKeyboardSize(w, h);
+        vrKeyboard.setRecipientRow(true);
         vrKeyboard.layoutPanel(w, h);
+        // the selected recipient, from the prompt ("Send to all: " etc.)
+        const std::string prompt = focus->getLabel();
+        if (prompt == "Send to all: ")
+            vrKeyboard.setSelectedRecipient(VRKeyboard::ToAll);
+        else if (prompt == "Send to teammates: ")
+            vrKeyboard.setSelectedRecipient(VRKeyboard::ToTeam);
+        else if (prompt == "Send to Admin: ")
+            vrKeyboard.setSelectedRecipient(VRKeyboard::ToAdmin);
+        else if (prompt.compare(0, 8, "Send to ") == 0)
+            vrKeyboard.setSelectedRecipient(VRKeyboard::ToPlayer);
+        else
+            vrKeyboard.setSelectedRecipient(0);
     }
+    if (vrKeyboardOpen && HUDDialogStack::get()->isActive())
+        vrKeyboard.setRecipientRow(false);
 }
 
 // chatting with the keyboard: on its own panel, not in the window image
@@ -1056,6 +1071,38 @@ static void vrKeyboardClick()
             return;
         key.ascii = 27;                 // cancel the message
         break;
+    case VRKeyboard::Recipient:
+    {
+        if (!chatting || !hud)
+            return;
+        // start composing to the new recipient, keeping the text
+        const std::string text = hud->getComposeString();
+        if (c == VRKeyboard::ToAll)
+            CMDMGR.run("send all");
+        else if (c == VRKeyboard::ToTeam)
+            CMDMGR.run("send team");
+        else if (c == VRKeyboard::ToAdmin)
+            CMDMGR.run("send admin");
+        else
+        {
+            const std::string prompt = HUDui::getFocus() ? HUDui::getFocus()->getLabel() : "";
+            const bool toPlayer = prompt.compare(0, 8, "Send to ") == 0 &&
+                                  prompt != "Send to all: " && prompt != "Send to teammates: " &&
+                                  prompt != "Send to Admin: ";
+            if (!toPlayer)
+                CMDMGR.run("send recipient");
+            else
+            {
+                // again: the next player (like shift+right while composing)
+                key.button = BzfKeyEvent::Right;
+                key.shift = BzfKeyEvent::ShiftKey;
+                doKey(key, true);
+                doKey(key, false);
+            }
+        }
+        hud->setComposeString(text);
+        return;
+    }
     default:
         return;
     }
