@@ -287,6 +287,16 @@ void JoinMenu::setStatus(const char* msg, const std::vector<std::string> *)
     centerLabelHorizontally(status);
 }
 
+bool JoinMenu::isPointerTarget(const HUDuiControl* control) const
+{
+    // the tank image next to the team name is not a control of its own:
+    // pointing at it (or the name) selects the team list, a click there
+    // changes the team
+    if (control == teamIcon)
+        return false;
+    return HUDDialog::isPointerTarget(control);
+}
+
 void JoinMenu::teamCallback(HUDuiControl*, const void* source)
 {
     ((const JoinMenu*)source)->updateTeamTexture();

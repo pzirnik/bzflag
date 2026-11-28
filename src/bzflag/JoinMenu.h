@@ -47,6 +47,8 @@ public:
     void        dismiss() override;
     void        resize(int width, int height) override;
     void        updateTeamTexture() const;
+    /** the team icon is part of the team row for the pointer */
+    bool        isPointerTarget(const HUDuiControl* control) const override;
 
 private:
     static void     teamCallback(HUDuiControl*, const void*);
