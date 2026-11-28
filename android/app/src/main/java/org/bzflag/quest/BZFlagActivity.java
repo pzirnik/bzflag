@@ -83,6 +83,17 @@ public class BZFlagActivity extends SDLActivity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();      // SDL ends the game thread
+        // BZFlag (and gl4es, OpenXR) can not start a second time in the same
+        // process: Android may keep the process and only create a new activity
+        // in it on the next launch, which then crashed (black screen). End the
+        // process, so that every launch starts from scratch.
+        Log.i(TAG, "activity destroyed, ending the process");
+        System.exit(0);
+    }
+
     /** Copies assets/data to files/data once per app version. */
     private void extractGameData(File files) {
         File marker = new File(files, "data/.version");
