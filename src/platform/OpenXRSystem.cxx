@@ -31,6 +31,7 @@
 #include <jni.h>
 #include <string.h>
 #include <vector>
+#include <algorithm>
 #include <string>
 
 #include <EGL/egl.h>
@@ -150,6 +151,18 @@ public:
         y = pointerY;
         return pointerValid;
     }
+    void    getKeyboardSize(int& w, int& h) const
+    {
+        w = kbChain.width;
+        h = kbChain.height;
+    }
+    void    bindKeyboard();
+    bool    getKeyboardPointer(int& x, int& y) const
+    {
+        x = kbPointerX;
+        y = kbPointerY;
+        return kbPointerValid;
+    }
     void    setUIPointerEnabled(bool enabled)
     {
         pointerEnabled = enabled;
@@ -215,6 +228,18 @@ private:
     std::vector<Swapchain> eyeChains;
     Swapchain uiChain;
     bool uiRendered = false;
+    Swapchain kbChain;          // on-screen keyboard panel
+    bool kbRendered = false;
+
+    // the panels the pointer can hit, from the last frame shown
+    struct PointerTarget
+    {
+        XrPosef pose;
+        XrExtent2Df size;
+        Rect rect;              // part of the image (origin bottom-left)
+        bool keyboard;          // kbChain instead of uiChain
+    };
+    std::vector<PointerTarget> pointerTargets;
 
     // UI panel in tracking space: centered in front of the start position
     float panelCenter[3] = { 0.0f, -0.1f, -1.4f };
@@ -247,6 +272,8 @@ private:
     bool pointerEnabled = true;
     bool pointerValid = false;
     int pointerX = 0, pointerY = 0;
+    bool kbPointerValid = false;
+    int kbPointerX = 0, kbPointerY = 0;
     int lastSentX = -1, lastSentY = -1;
 
     // thumbstick as arrow keys in menus (with auto repeat)
@@ -299,6 +326,8 @@ bool OpenXRSystem::init()
     if (!createSwapchain(uiChain, w, h, true))
         return false;
     LOGI("UI panel: %dx%d", w, h);
+    if (!createSwapchain(kbChain, w, (int)(0.3f * w), true))
+        return false;
 
     gl4es_bzSetMainFBO(0);
     return createActions();
@@ -616,6 +645,7 @@ bool OpenXRSystem::beginFrame()
         return false;
     frameStarted = true;
     uiRendered = false;
+    kbRendered = false;
 
     // eye poses at the time the frame will be displayed
     viewsValid = false;
@@ -727,8 +757,9 @@ void OpenXRSystem::updateInput()
             buttons |= 1ul << b;
     }
 
-    // controller ray -> UI panel (a plane facing +z at panelCenter)
+    // controller ray -> the nearest panel it hits
     pointerValid = false;
+    kbPointerValid = false;
     XrSpaceLocation loc = {XR_TYPE_SPACE_LOCATION};
     if (XR_SUCCEEDED(xrLocateSpace(aimSpace[activeHand], appSpace,
                                    frameState.predictedDisplayTime, &loc)) &&
@@ -738,20 +769,45 @@ void OpenXRSystem::updateInput()
         const float forward[3] = { 0.0f, 0.0f, -1.0f };
         float dir[3];
         rotate(loc.pose.orientation, forward, dir);
-        const XrVector3f& o = loc.pose.position;
-        if (dir[2] < -1e-4f)
+        float nearest = 1e9f;
+        for (size_t i = 0; i < pointerTargets.size(); i++)
         {
-            const float t = (panelCenter[2] - o.z) / dir[2];
-            if (t > 0.0f)
+            const PointerTarget& pt = pointerTargets[i];
+            // ray in the panel's frame (the panel is its x/y plane)
+            const XrQuaternionf inv = { -pt.pose.orientation.x, -pt.pose.orientation.y,
+                                        -pt.pose.orientation.z, pt.pose.orientation.w
+                                      };
+            const float rel[3] = { loc.pose.position.x - pt.pose.position.x,
+                                   loc.pose.position.y - pt.pose.position.y,
+                                   loc.pose.position.z - pt.pose.position.z
+                                 };
+            float o[3], d[3];
+            rotate(inv, rel, o);
+            rotate(inv, dir, d);
+            if (d[2] > -1e-4f)
+                continue;                   // parallel or from behind
+            const float t = -o[2] / d[2];
+            if (t <= 0.0f || t >= nearest)
+                continue;
+            const float u = (o[0] + t * d[0]) / pt.size.width + 0.5f;
+            const float v = (o[1] + t * d[1]) / pt.size.height + 0.5f;   // from the bottom
+            if (u < 0.0f || u >= 1.0f || v < 0.0f || v >= 1.0f)
+                continue;
+            nearest = t;
+            const Swapchain& chain = pt.keyboard ? kbChain : uiChain;
+            const int x = pt.rect.x + (int)(u * pt.rect.w);
+            const int y = chain.height - 1 - (pt.rect.y + (int)(v * pt.rect.h));
+            pointerValid = !pt.keyboard;
+            kbPointerValid = pt.keyboard;
+            if (pt.keyboard)
             {
-                const float u = (o.x + t * dir[0] - panelCenter[0]) / panelWidth + 0.5f;
-                const float v = 0.5f - (o.y + t * dir[1] - panelCenter[1]) / panelHeight;
-                if (u >= 0.0f && u < 1.0f && v >= 0.0f && v < 1.0f)
-                {
-                    pointerValid = true;
-                    pointerX = (int)(u * uiChain.width);
-                    pointerY = (int)(v * uiChain.height);
-                }
+                kbPointerX = x;
+                kbPointerY = y;
+            }
+            else
+            {
+                pointerX = x;
+                pointerY = y;
             }
         }
     }
@@ -767,7 +823,8 @@ void OpenXRSystem::updateInput()
     {
         selectDown = selectNow;
         if (selectNow)
-            selectIsEnter = pointerEnabled && !pointerValid;
+            // (not while chatting: that would send the message)
+            selectIsEnter = pointerEnabled && menuLayout && !pointerValid && !kbPointerValid;
         if (selectIsEnter)
             pushKey(SDLK_RETURN, SDL_SCANCODE_RETURN, selectNow);
         else
@@ -945,6 +1002,20 @@ void OpenXRSystem::bindUI()
 }
 
 
+void OpenXRSystem::bindKeyboard()
+{
+    acquire(kbChain);
+    if (kbChain.acquired < 0)
+        return;
+    bindFramebuffer(kbChain.fbos[kbChain.acquired]);
+    glViewport(0, 0, kbChain.width, kbChain.height);
+    glScissor(0, 0, kbChain.width, kbChain.height);
+    glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+    kbRendered = true;
+}
+
+
 // Debugging aid: if $HOME/capture.request exists, save the left eye image
 // and the UI image of this frame to $HOME/capture.ppm and capture-ui.ppm
 // (fetch them with adb, see android/README.md).
@@ -971,9 +1042,9 @@ void OpenXRSystem::captureIfRequested()
         return;
     unlink(request.c_str());
 
-    const Swapchain* chains[2] = { &eyeChains[0], &uiChain };
-    const char* names[2] = { "/capture.ppm", "/capture-ui.ppm" };
-    for (int i = 0; i < 2; i++)
+    const Swapchain* chains[3] = { &eyeChains[0], &uiChain, &kbChain };
+    const char* names[3] = { "/capture.ppm", "/capture-ui.ppm", "/capture-kb.ppm" };
+    for (int i = 0; i < 3; i++)
     {
         const Swapchain& sc = *chains[i];
         if (sc.acquired < 0)
@@ -1039,6 +1110,7 @@ void OpenXRSystem::endFrame()
     for (size_t i = 0; i < eyeChains.size(); i++)
         chains.push_back(&eyeChains[i]);
     chains.push_back(&uiChain);
+    chains.push_back(&kbChain);
     for (size_t i = 0; i < chains.size(); i++)
     {
         if (chains[i]->acquired >= 0)
@@ -1053,7 +1125,8 @@ void OpenXRSystem::endFrame()
             {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW});
     XrCompositionLayerProjection proj = {XR_TYPE_COMPOSITION_LAYER_PROJECTION};
     std::vector<XrCompositionLayerQuad> quads;
-    quads.reserve(3);
+    quads.reserve(4);
+    std::vector<PointerTarget> targets;
     std::vector<XrCompositionLayerBaseHeader*> layers;
 
     if (shouldRender() && eyesRendered)
@@ -1077,6 +1150,7 @@ void OpenXRSystem::endFrame()
             const Rect all = { 0, 0, uiChain.width, uiChain.height };
             addQuad(quads, all, {panelCenter[0], panelCenter[1], panelCenter[2]},
                     panelWidth, false);
+            targets.push_back({quads.back().pose, quads.back().size, all, false});
         }
         else if (uiRendered)
         {
@@ -1102,8 +1176,9 @@ void OpenXRSystem::endFrame()
             if (radarRect.w > 0)
             {
                 const float rw = radarRect.w * radarScale, rh = radarRect.h * radarScale;
-                addQuad(quads, radarRect, {-side * (0.17f + 0.5f * rw), -0.49f + 0.5f * rh, -0.62f},
-                        rw, true);
+                const float rx = -side * (0.17f + 0.5f * rw);
+                addQuad(quads, radarRect, {rx, -0.49f + 0.5f * rh, -0.62f}, rw, true);
+                targets.push_back({quads.back().pose, quads.back().size, radarRect, false});
             }
             if (messageRect.w > 0)
             {
@@ -1111,10 +1186,25 @@ void OpenXRSystem::endFrame()
                 // without a radar the messages are centered
                 const float mx = radarRect.w > 0 ? side * (0.10f + 0.5f * mw) : 0.0f;
                 addQuad(quads, messageRect, {mx, -0.47f + 0.5f * mh, -0.66f}, mw, true);
+                targets.push_back({quads.back().pose, quads.back().size, messageRect, false});
+            }
+            // keyboard: below them, straight ahead
+            if (kbRendered)
+            {
+                const Rect all = { 0, 0, kbChain.width, kbChain.height };
+                const float kw = 0.80f, kh = kw * kbChain.height / kbChain.width;
+                const size_t n = quads.size();
+                addQuad(quads, all, {0.0f, -0.52f - 0.5f * kh, -0.58f}, kw, true);
+                if (quads.size() > n)
+                {
+                    quads.back().subImage.swapchain = kbChain.handle;
+                    targets.push_back({quads.back().pose, quads.back().size, all, true});
+                }
             }
         }
         for (size_t i = 0; i < quads.size(); i++)
             layers.push_back((XrCompositionLayerBaseHeader*)&quads[i]);
+        pointerTargets = targets;
     }
 
     XrFrameEndInfo ei = {XR_TYPE_FRAME_END_INFO};

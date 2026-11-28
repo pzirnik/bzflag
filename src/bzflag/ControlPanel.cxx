@@ -855,6 +855,29 @@ void            ControlPanel::setMessagesMode(int _messageMode)
     invalidate();
 }
 
+int ControlPanel::getTabAt(int px, int py) const
+{
+    // the same geometry as the tabs drawn in render()
+    if (!tabs || BZDB.evalInt("showtabs") <= 0 || tabTextWidth.size() < tabs->size())
+        return -1;
+    const int ay = (RENDERER.getPanelOpacity() == 1.0f) ? 0 : int(lineHeight + 4);
+    const int y2 = messageAreaPixels[1] + messageAreaPixels[3] + ay;
+    const int y1 = y2 - int(lineHeight + 4);
+    if (py < y1 || py >= y2)
+        return -1;
+    int x1 = messageAreaPixels[0];
+    if (BZDB.evalInt("showtabs") == 2)
+        x1 = messageAreaPixels[0] + messageAreaPixels[2] - totalTabWidth;
+    for (unsigned int tab = 0; tab < tabs->size(); tab++)
+    {
+        const int x2 = x1 + int(tabTextWidth[tab]);
+        if (px >= x1 && px < x2)
+            return (int)tab;
+        x1 = x2;
+    }
+    return -1;
+}
+
 void ControlPanel::addMutexMessage(const std::string& msg)
 {
     LOCK_CONTROLPANEL_MUTEX

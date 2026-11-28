@@ -71,6 +71,14 @@ public:
     /** where the controller points at the UI panel, in window
         coordinates (y down); false if it does not point at it */
     virtual bool    getUIPointer(int& x, int& y) const = 0;
+    /** the on-screen keyboard panel while chatting: shown below radar and
+        messages in the frames it is drawn in (after bindKeyboard()); its
+        own image of getKeyboardSize() pixels */
+    virtual void    getKeyboardSize(int& w, int& h) const = 0;
+    virtual void    bindKeyboard() = 0;
+    /** where the controller points at the keyboard panel, in its pixels
+        (y down); false if it does not point at it */
+    virtual bool    getKeyboardPointer(int& x, int& y) const = 0;
     /** only send pointer motion to the game while this is enabled (in
         menus); otherwise moving the controller would steer the tank */
     virtual void    setUIPointerEnabled(bool enabled) = 0;

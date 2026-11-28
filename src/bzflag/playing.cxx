@@ -892,12 +892,25 @@ static void updateVRKeyboard()
     }
     if (focus != vrKeyboardFor)
         vrKeyboardOpen = false;
-    if (vrKeyboardOpen)
+    if (vrKeyboardOpen && HUDDialogStack::get()->isActive())
     {
-        // keep the text field visible: keyboard at the other half
+        // in a menu: keep the text field visible, keyboard at the other half
         const int h = mainWindow->getHeight();
         vrKeyboard.layout(mainWindow->getWidth(), h, focus->getY() < 0.5f * h);
     }
+    else if (vrKeyboardOpen && VRSystem::current())
+    {
+        // chatting: on its own panel below radar and messages
+        int w, h;
+        VRSystem::current()->getKeyboardSize(w, h);
+        vrKeyboard.layoutPanel(w, h);
+    }
+}
+
+// chatting with the keyboard: on its own panel, not in the window image
+static bool vrChatKeyboard()
+{
+    return vrKeyboardVisible() && !HUDDialogStack::get()->isActive();
 }
 #endif
 
@@ -984,10 +997,27 @@ static void doKey(const BzfKeyEvent& key, bool pressed);
 // a click while the keyboard is shown
 static void vrKeyboardClick()
 {
-    const int mx = lastPointerX, my = lastPointerY;
+    int mx = lastPointerX, my = lastPointerY;
+    VRSystem* vr = VRSystem::current();
+    if (vrChatKeyboard() && vr)
+    {
+        // the keyboard has its own panel; the pointer may also be on the
+        // message tabs (choose which messages are shown)
+        int ux, uy;
+        if (!vr->getKeyboardPointer(mx, my))
+        {
+            if (vr->getUIPointer(ux, uy) && controlPanel)
+            {
+                const int tab = controlPanel->getTabAt(ux, mainWindow->getHeight() - 1 - uy);
+                if (tab >= 0)
+                    controlPanel->setMessagesMode(tab);
+            }
+            return;                     // elsewhere: nothing (no fire)
+        }
+    }
     if (!vrKeyboard.contains(mx, my))
     {
-        // in a menu: e.g. another text field; while chatting: nothing (no fire)
+        // in a menu: e.g. another text field
         if (HUDDialogStack::get()->isActive())
             menuPointerClick();
         return;
@@ -6220,7 +6250,8 @@ static bool vrSplitPanels()
 
 static void setVRUILayout(VRSystem* vr, float fov)
 {
-    const bool menu = HUDDialogStack::get()->isActive() || vrKeyboardVisible();
+    // (the keyboard is in the menu panel in menus, on its own when chatting)
+    const bool menu = HUDDialogStack::get()->isActive();
     const int w = mainWindow->getWidth();
     const int h = mainWindow->getHeight();
     VRSystem::Rect radar = { 0, 0, 0, 0 }, messages = { 0, 0, 0, 0 };
@@ -6535,7 +6566,7 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         drawUI();
         int px, py;
         const bool pointerValid = vr->getUIPointer(px, py);
-        if (vrKeyboardVisible())
+        if (vrKeyboardVisible() && !vrChatKeyboard())
         {
             glMatrixMode(GL_PROJECTION);
             mainWindow->setProjectionPlay();
@@ -6547,6 +6578,33 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         }
         if ((HUDDialogStack::get()->isActive() || vrKeyboardVisible()) && pointerValid)
             drawPointerCursor(px, py);
+
+        if (vrChatKeyboard())
+        {
+            // the keyboard on its own panel (an image of its own size)
+            int kw, kh, kx, ky;
+            vr->getKeyboardSize(kw, kh);
+            const bool kbPointer = vr->getKeyboardPointer(kx, ky);
+            vr->bindKeyboard();
+            glMatrixMode(GL_PROJECTION);
+            glLoadIdentity();
+            glOrtho(0.0, kw, 0.0, kh, -1.0, 1.0);
+            glMatrixMode(GL_MODELVIEW);
+            glPushMatrix();
+            glLoadIdentity();
+            vrKeyboard.render(kx, ky, kbPointer);
+            if (kbPointer)
+            {
+                const int cy = kh - 1 - ky;
+                glColor4f(0.0f, 0.0f, 0.0f, 1.0f);
+                glRecti(kx - 16, cy - 4, kx + 16, cy + 4);
+                glRecti(kx - 4, cy - 16, kx + 4, cy + 16);
+                glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+                glRecti(kx - 14, cy - 2, kx + 14, cy + 2);
+                glRecti(kx - 2, cy - 14, kx + 2, cy + 14);
+            }
+            glPopMatrix();
+        }
     }
 
     vr->endFrame();

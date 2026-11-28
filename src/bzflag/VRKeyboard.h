@@ -33,6 +33,8 @@ public:
 
     /** place the keyboard at the top or bottom of a window of this size */
     void    layout(int windowWidth, int windowHeight, bool atTop);
+    /** fill a panel (an image of its own) of this size */
+    void    layoutPanel(int panelWidth, int panelHeight);
 
     bool    contains(int x, int y) const;
     /** a click at x, y; for Character, c is the character to type */

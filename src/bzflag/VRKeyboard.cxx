@@ -24,6 +24,7 @@
 #include "MainMenu.h"
 
 #include <string.h>
+#include <algorithm>
 
 VRKeyboard::VRKeyboard() : shift(false), left(0.0f), top(0.0f), unit(1.0f),
     windowHeight(0), columns(14.0f), rows(5.0f)
@@ -68,6 +69,17 @@ void VRKeyboard::layout(int windowWidth, int _windowHeight, bool atTop)
     const float height = rows * unit * 0.8f;
     left = 0.5f * ((float)windowWidth - columns * unit);
     top = atTop ? 0.03f * windowHeight : (float)windowHeight - height - 0.03f * windowHeight;
+}
+
+void VRKeyboard::layoutPanel(int panelWidth, int panelHeight)
+{
+    windowHeight = panelHeight;
+    // as big as fits, with the background padding (0.15 units) inside
+    const float byWidth = (float)panelWidth / (columns + 0.3f);
+    const float byHeight = (float)panelHeight / (rows * 0.8f + 0.3f);
+    unit = std::min(byWidth, byHeight);
+    left = 0.5f * ((float)panelWidth - columns * unit);
+    top = 0.5f * ((float)panelHeight - rows * unit * 0.8f);
 }
 
 void VRKeyboard::keyRect(const Key& key, float& x0, float& y0, float& x1, float& y1) const

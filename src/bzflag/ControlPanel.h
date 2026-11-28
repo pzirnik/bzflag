@@ -66,6 +66,8 @@ public:
     static void addMutexMessage(const std::string&);
     void        setMessagesOffset(int offset, int whence, bool paged);
     void        setMessagesMode(int _messageMode);
+    /** the message tab at window pixel x, y (from the bottom), -1 if none */
+    int         getTabAt(int x, int y) const;
     int     getMessagesMode()
     {
         return messageMode;
