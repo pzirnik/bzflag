@@ -13,6 +13,9 @@
 // interface header
 #include "RadarRenderer.h"
 
+#include <math.h>
+#include <string.h>
+
 // common implementation headers
 #include "SceneRenderer.h"
 #include "MainWindow.h"
@@ -54,7 +57,14 @@ RadarRenderer::RadarRenderer(const SceneRenderer&, World* _world)
       jammed(false),
       useTankModels(false),
       useTankDimensions(false),
-      triangleCount()
+      triangleCount(),
+      shapesWorld(NULL),
+      shapesObstacleCount(0),
+      shapesEnhanced(false),
+      shapesUseMesh(false),
+      shapesRadarStyle(-1),
+      shapesTankZ(0.0f),
+      shapeColorsValid(false)
 {
 
     setControlColor();
@@ -984,6 +994,147 @@ void RadarRenderer::renderBoxPyrMeshFast(float _range)
 }
 
 
+// collect the filled shapes of the radar as triangles (in world x, y);
+// they only change with the world (and a few settings), see
+// renderBoxPyrMesh()
+void RadarRenderer::buildShapes(bool enhanced)
+{
+    shapes.clear();
+    shapeVerts.clear();
+    shapeColors.clear();
+    shapeColorsValid = false;
+    shapesEnhanced = enhanced;
+
+    // a rectangle (box / pyramid) as two triangles, the same winding as the
+    // triangle strip it was drawn with
+    struct Local
+    {
+        static void addRect(std::vector<GLfloat>& v, const float* pos, float rot,
+                            float width, float breadth)
+        {
+            const float c = cosf(rot);
+            const float s = sinf(rot);
+            const float wx = c * width, wy = s * width;
+            const float hx = -s * breadth, hy = c * breadth;
+            const float p[4][2] =
+            {
+                { pos[0] - wx - hx, pos[1] - wy - hy },
+                { pos[0] + wx - hx, pos[1] + wy - hy },
+                { pos[0] - wx + hx, pos[1] - wy + hy },
+                { pos[0] + wx + hx, pos[1] + wy + hy }
+            };
+            static const int order[6] = { 0, 1, 2, 2, 1, 3 };
+            for (int i = 0; i < 6; i++)
+            {
+                v.push_back(p[order[i]][0]);
+                v.push_back(p[order[i]][1]);
+            }
+        }
+    };
+
+    const ObstacleList& boxes = OBSTACLEMGR.getBoxes();
+    for (int i = 0; i < (int)boxes.size(); i++)
+    {
+        const BoxBuilding& box = *((const BoxBuilding*) boxes[i]);
+        if (box.isInvisible())
+            continue;
+        RadarShape shape = { (int)(shapeVerts.size() / 2), 6,
+                             box.getPosition()[2], box.getHeight(), false
+                           };
+        Local::addRect(shapeVerts, box.getPosition(), box.getRotation(),
+                       box.getWidth(), box.getBreadth());
+        shapes.push_back(shape);
+    }
+
+    const ObstacleList& pyramids = OBSTACLEMGR.getPyrs();
+    for (int i = 0; i < (int)pyramids.size(); i++)
+    {
+        const PyramidBuilding& pyr = *((const PyramidBuilding*) pyramids[i]);
+        RadarShape shape = { (int)(shapeVerts.size() / 2), 6,
+                             pyr.getPosition()[2], pyr.getHeight(), false
+                           };
+        Local::addRect(shapeVerts, pyr.getPosition(), pyr.getRotation(),
+                       pyr.getWidth(), pyr.getBreadth());
+        shapes.push_back(shape);
+    }
+
+    const ObstacleList& meshes = OBSTACLEMGR.getMeshes();
+    for (int i = 0; i < (int)meshes.size(); i++)
+    {
+        const MeshObstacle* mesh = (const MeshObstacle*) meshes[i];
+        const int faces = mesh->getFaceCount();
+        for (int f = 0; f < faces; f++)
+        {
+            const MeshFace* face = mesh->getFace(f);
+            if (enhanced)
+            {
+                if (face->getPlane()[2] <= 0.0f)
+                    continue;
+                const BzMaterial* bzmat = face->getMaterial();
+                if ((bzmat != NULL) && bzmat->getNoRadar())
+                    continue;
+            }
+            const int vertexCount = face->getVertexCount();
+            if (vertexCount < 3)
+                continue;
+            RadarShape shape;
+            shape.first = (int)(shapeVerts.size() / 2);
+            shape.count = 3 * (vertexCount - 2);
+            shape.z = face->getPosition()[2];
+            shape.h = face->getSize()[2];
+            if (BZDBCache::useMeshForRadar)
+            {
+                shape.z = mesh->getPosition()[2];
+                shape.h = mesh->getSize()[2];
+            }
+            const PhysicsDriver* phydrv = PHYDRVMGR.getDriver(face->getPhysicsDriver());
+            shape.death = (phydrv != NULL) && phydrv->getIsDeath();
+            // the triangle fan as triangles
+            const float* v0 = face->getVertex(0);
+            for (int v = 1; v < vertexCount - 1; v++)
+            {
+                const float* v1 = face->getVertex(v);
+                const float* v2 = face->getVertex(v + 1);
+                shapeVerts.push_back(v0[0]);
+                shapeVerts.push_back(v0[1]);
+                shapeVerts.push_back(v1[0]);
+                shapeVerts.push_back(v1[1]);
+                shapeVerts.push_back(v2[0]);
+                shapeVerts.push_back(v2[1]);
+            }
+            shapes.push_back(shape);
+        }
+    }
+    shapeColors.resize(shapeVerts.size() * 2);
+}
+
+
+// the colors depend on the height of the tank: recompute them when it moved
+void RadarRenderer::updateShapeColors(float tankZ)
+{
+    if (shapeColorsValid && fabsf(tankZ - shapesTankZ) < 0.01f)
+        return;
+    shapeColorsValid = true;
+    shapesTankZ = tankZ;
+    for (size_t i = 0; i < shapes.size(); i++)
+    {
+        const RadarShape& shape = shapes[i];
+        const float cs = colorScale(shape.z, shape.h);
+        const float alpha = transScale(shape.z, shape.h);
+        const GLfloat color[4] =
+        {
+            (shape.death ? 0.75f : 0.25f) * cs,
+            (shape.death ? 0.25f : 0.5f) * cs,
+            (shape.death ? 0.25f : 0.5f) * cs,
+            alpha
+        };
+        GLfloat* out = &shapeColors[(size_t)shape.first * 4];
+        for (int v = 0; v < shape.count; v++, out += 4)
+            memcpy(out, color, sizeof(color));
+    }
+}
+
+
 void RadarRenderer::renderBoxPyrMesh()
 {
     int i;
@@ -1007,108 +1158,46 @@ void RadarRenderer::renderBoxPyrMesh()
         }
     }
 
-    // draw box buildings.
-    const ObstacleList& boxes = OBSTACLEMGR.getBoxes();
-    int count = boxes.size();
-    for (i = 0; i < count; i++)
-    {
-        const BoxBuilding& box = *((const BoxBuilding*) boxes[i]);
-        if (box.isInvisible())
-            continue;
-        const float z = box.getPosition()[2];
-        const float bh = box.getHeight();
-        const float cs = colorScale(z, bh);
-        glColor4f(0.25f * cs, 0.5f * cs, 0.5f * cs, transScale(z, bh));
-        const float c = cosf(box.getRotation());
-        const float s = sinf(box.getRotation());
-        const float wx = c * box.getWidth(), wy = s * box.getWidth();
-        const float hx = -s * box.getBreadth(), hy = c * box.getBreadth();
-        const float* pos = box.getPosition();
-        glBegin(GL_TRIANGLE_STRIP);
-        glVertex2f(pos[0] - wx - hx, pos[1] - wy - hy);
-        glVertex2f(pos[0] + wx - hx, pos[1] + wy - hy);
-        glVertex2f(pos[0] - wx + hx, pos[1] - wy + hy);
-        glVertex2f(pos[0] + wx + hx, pos[1] + wy + hy);
-        glEnd();
-    }
-
-    // draw pyramid buildings
-    const ObstacleList& pyramids = OBSTACLEMGR.getPyrs();
-    count = pyramids.size();
-    for (i = 0; i < count; i++)
-    {
-        const PyramidBuilding& pyr = *((const PyramidBuilding*) pyramids[i]);
-        const float z = pyr.getPosition()[2];
-        const float bh = pyr.getHeight();
-        const float cs = colorScale(z, bh);
-        glColor4f(0.25f * cs, 0.5f * cs, 0.5f * cs, transScale(z, bh));
-        const float c = cosf(pyr.getRotation());
-        const float s = sinf(pyr.getRotation());
-        const float wx = c * pyr.getWidth(), wy = s * pyr.getWidth();
-        const float hx = -s * pyr.getBreadth(), hy = c * pyr.getBreadth();
-        const float* pos = pyr.getPosition();
-        glBegin(GL_TRIANGLE_STRIP);
-        glVertex2f(pos[0] - wx - hx, pos[1] - wy - hy);
-        glVertex2f(pos[0] + wx - hx, pos[1] + wy - hy);
-        glVertex2f(pos[0] - wx + hx, pos[1] - wy + hy);
-        glVertex2f(pos[0] + wx + hx, pos[1] + wy + hy);
-        glEnd();
-    }
-
-    // draw mesh obstacles
+    // draw the boxes, pyramids and mesh faces (one triangle array, see
+    // buildShapes())
     if (smooth)
         glEnable(GL_POLYGON_SMOOTH);
     if (!enhanced)
         glDisable(GL_CULL_FACE);
-    const ObstacleList& meshes = OBSTACLEMGR.getMeshes();
-    count = meshes.size();
-    for (i = 0; i < count; i++)
+    const size_t obstacleCount = OBSTACLEMGR.getBoxes().size() +
+                                 OBSTACLEMGR.getPyrs().size() + OBSTACLEMGR.getMeshes().size();
+    if (shapesWorld != world || shapesObstacleCount != obstacleCount ||
+            shapesEnhanced != enhanced || shapesUseMesh != BZDBCache::useMeshForRadar ||
+            shapesRadarStyle != BZDBCache::radarStyle)
     {
-        const MeshObstacle* mesh = (const MeshObstacle*) meshes[i];
-        int faces = mesh->getFaceCount();
-
-        for (int f = 0; f < faces; f++)
-        {
-            const MeshFace* face = mesh->getFace(f);
-            if (enhanced)
-            {
-                if (face->getPlane()[2] <= 0.0f)
-                    continue;
-                const BzMaterial* bzmat = face->getMaterial();
-                if ((bzmat != NULL) && bzmat->getNoRadar())
-                    continue;
-            }
-            float z = face->getPosition()[2];
-            float bh = face->getSize()[2];
-
-            if (BZDBCache::useMeshForRadar)
-            {
-                z = mesh->getPosition()[2];
-                bh = mesh->getSize()[2];
-            }
-
-            const float cs = colorScale(z, bh);
-            // draw death faces with a soupcon of red
-            const PhysicsDriver* phydrv = PHYDRVMGR.getDriver(face->getPhysicsDriver());
-            if ((phydrv != NULL) && phydrv->getIsDeath())
-                glColor4f(0.75f * cs, 0.25f * cs, 0.25f * cs, transScale(z, bh));
-            else
-                glColor4f(0.25f * cs, 0.5f * cs, 0.5f * cs, transScale(z, bh));
-            // draw the face as a triangle fan
-            int vertexCount = face->getVertexCount();
-            glBegin(GL_TRIANGLE_FAN);
-            for (int v = 0; v < vertexCount; v++)
-            {
-                const float* pos = face->getVertex(v);
-                glVertex2f(pos[0], pos[1]);
-            }
-            glEnd();
-        }
+        shapesWorld = world;
+        shapesObstacleCount = obstacleCount;
+        shapesUseMesh = BZDBCache::useMeshForRadar;
+        shapesRadarStyle = BZDBCache::radarStyle;
+        buildShapes(enhanced);
+    }
+    const LocalPlayer* myTank = LocalPlayer::getMyTank();
+    if (myTank && !shapeVerts.empty())     // (the colors depend on the tank)
+    {
+        updateShapeColors(myTank->getPosition()[2]);
+        glDisableClientState(GL_NORMAL_ARRAY);
+        glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+        glEnableClientState(GL_COLOR_ARRAY);
+        glVertexPointer(2, GL_FLOAT, 0, &shapeVerts[0]);
+        glColorPointer(4, GL_FLOAT, 0, &shapeColors[0]);
+        glDrawArrays(GL_TRIANGLES, 0, (GLsizei)(shapeVerts.size() / 2));
+        glDisableClientState(GL_COLOR_ARRAY);
+        glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+        glEnableClientState(GL_NORMAL_ARRAY);
     }
     if (!enhanced)
         glEnable(GL_CULL_FACE);
     if (smooth)
         glDisable(GL_POLYGON_SMOOTH);
+
+    const ObstacleList& boxes = OBSTACLEMGR.getBoxes();
+    const ObstacleList& pyramids = OBSTACLEMGR.getPyrs();
+    int count;
 
     // NOTE: revert from the enhanced setting
     if (enhanced && !smooth)

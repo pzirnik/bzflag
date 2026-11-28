@@ -22,6 +22,8 @@
 #include "bzfgl.h"
 #include "Obstacle.h"
 
+#include <vector>
+
 
 class SceneRenderer;
 class World;
@@ -89,6 +91,28 @@ private:
     bool        useTankDimensions;
     int         triangleCount;
     static const float  colorFactor;
+
+    // the filled boxes, pyramids and mesh faces as one triangle array,
+    // built once per world (drawing them one by one with glBegin()/glEnd()
+    // was a large part of the frame time on OpenGL ES through gl4es)
+    struct RadarShape
+    {
+        int     first, count;   // vertices in shapeVerts
+        float   z, h;           // for colorScale() / transScale()
+        bool    death;          // drawn reddish
+    };
+    void        buildShapes(bool enhanced);
+    void        updateShapeColors(float tankZ);
+    std::vector<RadarShape> shapes;
+    std::vector<GLfloat> shapeVerts;    // x, y
+    std::vector<GLfloat> shapeColors;   // r, g, b, a
+    const World* shapesWorld;
+    size_t      shapesObstacleCount;
+    bool        shapesEnhanced;
+    bool        shapesUseMesh;
+    int         shapesRadarStyle;
+    float       shapesTankZ;
+    bool        shapeColorsValid;
 };
 
 //
