@@ -36,6 +36,9 @@ public:
     /** Deassociate an action to any key
      */
     void deassociate(std::string action);
+    /** Remove all actions from a key
+     */
+    void deassociateKey(std::string key);
 protected:
     friend class Singleton<ActionBinding>;
 private:

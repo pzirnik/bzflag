@@ -1807,8 +1807,8 @@ void            notifyBzfKeyMapChanged()
 
 #ifdef HAVE_OPENXR
     // VR build: the controllers are the input device
-    if (std::find(keys.begin(), keys.end(), "Joystick Button 3") != keys.end())
-        restartLabel = "Right Grip";
+    if (std::find(keys.begin(), keys.end(), "Joystick Button 5") != keys.end())
+        restartLabel = "Right Thumbstick";
 #endif
 
     hud->setRestartKeyLabel(restartLabel);

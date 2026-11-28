@@ -105,11 +105,47 @@ static std::string cmdAutoPilot(const std::string&,
 
 /** change radar scale
  */
+static std::string cmdRadarStep(const std::string&,
+                                const CommandManager::ArgList& args, bool*);
 static std::string cmdRadarZoom(const std::string&,
                                 const CommandManager::ArgList& args, bool*);
 
 /** change view angle
  */
+// the steps of the default keys 1, 2, 3 ("set displayRadarRange ..."),
+// one step at a time; used for the VR controller's thumbstick clicks
+static std::string cmdRadarStep(const std::string&,
+                                const CommandManager::ArgList& args, bool*)
+{
+    static const float levels[] = { 0.25f, 0.5f, 1.0f };
+    const int count = sizeof(levels) / sizeof(levels[0]);
+    if (args.size() != 1 || (args[0] != "down" && args[0] != "up"))
+        return "usage: radarStep {down|up}";
+    const float range = BZDB.eval("displayRadarRange");
+    float next = range;
+    if (args[0] == "up")
+    {
+        for (int i = 0; i < count; i++)
+            if (levels[i] > range * 1.01f)
+            {
+                next = levels[i];
+                break;
+            }
+    }
+    else
+    {
+        for (int i = count - 1; i >= 0; i--)
+            if (levels[i] < range * 0.99f)
+            {
+                next = levels[i];
+                break;
+            }
+    }
+    if (next != range)
+        BZDB.setFloat("displayRadarRange", next);
+    return std::string();
+}
+
 static std::string cmdViewZoom(const std::string&,
                                const CommandManager::ArgList& args, bool*);
 
@@ -214,6 +250,7 @@ const struct CommandListItem commandList[] =
     { "fullscreen",   &cmdToggleFS,       "fullscreen: toggle fullscreen mode" },
     { "autopilot",    &cmdAutoPilot,      "autopilot:  set/unset autopilot bot code" },
     { "radarZoom",    &cmdRadarZoom,      "radarZoom {in/out}: change maxRadar range"},
+    { "radarStep",    &cmdRadarStep,      "radarStep {down|up}: radar range one step (1/4, 1/2, full) down or up"},
     { "viewZoom",     &cmdViewZoom,       "viewZoom {in/out/toggle}: change view angle" },
     { "messagepanel", &cmdMessagePanel,   "messagepanel {all|chat|server|misc}:  set message tab" },
     { "toggleRadar",  &cmdToggleRadar,    "toggleRadar:  toggle radar visibility" },

@@ -73,6 +73,8 @@ ActionBinding::ActionBinding()
     wayToBindActions.insert(std::make_pair(std::string("scrollpanel bottom"), press));
     wayToBindActions.insert(std::make_pair(std::string("radarZoom in"), press));
     wayToBindActions.insert(std::make_pair(std::string("radarZoom out"), press));
+    wayToBindActions.insert(std::make_pair(std::string("radarStep down"), press));
+    wayToBindActions.insert(std::make_pair(std::string("radarStep up"), press));
     wayToBindActions.insert(std::make_pair(std::string("set displayRadarRange 0.25"), press));
     wayToBindActions.insert(std::make_pair(std::string("set displayRadarRange 0.5"), press));
     wayToBindActions.insert(std::make_pair(std::string("set displayRadarRange 1.0"), press));
@@ -98,11 +100,14 @@ ActionBinding::ActionBinding()
     defaultBinding.insert(BindingTable::value_type("I", "identify"));
     defaultBinding.insert(BindingTable::value_type("Tab", "jump"));
 #ifdef HAVE_OPENXR
-    // Quest controllers (see VRSystem::getButtons()): A, X, right grip
+    // Quest controllers (see VRSystem::getButtons()): A, X, right grip,
+    // left grip, right thumbstick click, left thumbstick click
     defaultBinding.insert(BindingTable::value_type("Joystick Button 1", "jump"));
     defaultBinding.insert(BindingTable::value_type("Joystick Button 2", "drop"));
-    defaultBinding.insert(BindingTable::value_type("Joystick Button 3", "identify"));
-    defaultBinding.insert(BindingTable::value_type("Joystick Button 4", "send all"));
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 3", "radarStep up"));
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 4", "radarStep down"));
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 5", "identify"));
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 6", "send all"));
 #endif
     defaultBinding.insert(BindingTable::value_type("N", "send all"));
     defaultBinding.insert(BindingTable::value_type("M", "send team"));
@@ -162,8 +167,8 @@ ActionBinding::ActionBinding()
     defaultBinding.insert(BindingTable::value_type("Right Mouse", "restart"));
     defaultBinding.insert(BindingTable::value_type("I", "restart"));
 #ifdef HAVE_OPENXR
-    // Quest: right grip enters the game, like the right mouse button
-    defaultBinding.insert(BindingTable::value_type("Joystick Button 3", "restart"));
+    // Quest: right thumbstick click enters the game, like the right mouse button
+    defaultBinding.insert(BindingTable::value_type("Joystick Button 5", "restart"));
 #endif
     defaultBinding.insert(BindingTable::value_type("9", "autopilot"));
 
@@ -258,6 +263,18 @@ void ActionBinding::deassociate(std::string action)
             unbind(action, index->first);
             bindingTable.erase(index);
         }
+    }
+}
+
+void ActionBinding::deassociateKey(std::string key)
+{
+    BindingTable::iterator index, next;
+    for (index = bindingTable.lower_bound(key); index != bindingTable.upper_bound(key); index = next)
+    {
+        next = index;
+        ++next;
+        unbind(index->second, key);
+        bindingTable.erase(index);
     }
 }
 

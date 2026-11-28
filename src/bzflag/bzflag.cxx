@@ -838,10 +838,42 @@ int         main(int argc, char** argv)
         {
             { "Joystick Button 1", "jump",     true },
             { "Joystick Button 2", "drop",     true },
-            { "Joystick Button 3", "identify", true },
-            { "Joystick Button 3", "restart",  false },
-            { "Joystick Button 4", "send all", true },
+            // grips: radar range (right: farther, left: closer)
+            { "Joystick Button 3", "radarStep up",   true },
+            { "Joystick Button 4", "radarStep down", true },
+            // right thumbstick click: identify, and (re)enter the game
+            { "Joystick Button 5", "identify", true },
+            { "Joystick Button 5", "restart",  false },
+            // left thumbstick click: chat (opens the keyboard)
+            { "Joystick Button 6", "send all", true },
         };
+
+        // configurations saved with the first button layout: free the
+        // buttons that still have their old actions, to get the new ones
+        static const struct
+        {
+            const char* key;
+            const char* press;
+            const char* release;
+        } oldBindings[] =
+        {
+            { "Joystick Button 3", "identify",       "restart" },
+            { "Joystick Button 4", "send all",       "" },
+            { "Joystick Button 5", "radarStep up",   "" },
+            { "Joystick Button 6", "radarStep down", "" },
+        };
+        if (!BZDB.isSet("vrButtonLayout") || BZDB.evalInt("vrButtonLayout") < 2)
+        {
+            for (size_t b = 0; b < sizeof(oldBindings) / sizeof(oldBindings[0]); b++)
+            {
+                BzfKeyEvent key;
+                if (KEYMGR.stringToKeyEvent(oldBindings[b].key, key) &&
+                        KEYMGR.get(key, true) == oldBindings[b].press &&
+                        KEYMGR.get(key, false) == oldBindings[b].release)
+                    ActionBinding::instance().deassociateKey(oldBindings[b].key);
+            }
+            BZDB.set("vrButtonLayout", "2");
+        }
         for (size_t b = 0; b < sizeof(vrBindings) / sizeof(vrBindings[0]); b++)
         {
             BzfKeyEvent key;
