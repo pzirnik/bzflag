@@ -6209,13 +6209,22 @@ static void drawPointerCursor(int mx, int my)
     glPopMatrix();
 }
 
+// vrPanelLayout: 0 = classic (the whole window, with radar and messages
+// inside it, as one panel like on the desktop; the GUI options for radar
+// size, panel height and opacity apply), 1 = radar and messages on their
+// own panels low in front
+static bool vrSplitPanels()
+{
+    return BZDB.isSet("vrPanelLayout") && BZDB.evalInt("vrPanelLayout") == 1;
+}
+
 static void setVRUILayout(VRSystem* vr, float fov)
 {
     const bool menu = HUDDialogStack::get()->isActive() || vrKeyboardVisible();
     const int w = mainWindow->getWidth();
     const int h = mainWindow->getHeight();
     VRSystem::Rect radar = { 0, 0, 0, 0 }, messages = { 0, 0, 0, 0 };
-    if (controlPanel)
+    if (controlPanel && vrSplitPanels())
     {
         const int* r = controlPanel->getRadarArea();
         const int* m = controlPanel->getMessageArea();
@@ -6224,7 +6233,7 @@ static void setVRUILayout(VRSystem* vr, float fov)
     }
     // with an opaque control panel the 3D view (and so the HUD) is the top
     // part of the window and radar and messages are below it
-    const int panelTop = h - mainWindow->getViewHeight();
+    const int panelTop = vrSplitPanels() ? h - mainWindow->getViewHeight() : 0;
     const VRSystem::Rect hud = { 0, panelTop, w, h - panelTop };
     const int viewCenterY = h - mainWindow->getViewHeight() / 2;
     // the HUD may be shown bigger than the 3D view it belongs to (scaled
@@ -6403,14 +6412,25 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
     // VR shows radar and messages on their own panels: use the classic
     // layout with an opaque control panel below the 3D view, so that they
     // do not overlap the HUD
-    static bool layoutSet = false;
-    if (!layoutSet)
+    static int layoutSet = -1;
+    const int layout = vrSplitPanels() ? 1 : 0;
+    if (layout != layoutSet)
     {
-        layoutSet = true;
-        RENDERER.setPanelOpacity(1.0f);
-        // ... with a see-through message background (not saved)
-        BZDB.set("vrPanelOpacity", "0.6");
-        BZDB.setPersistent("vrPanelOpacity", false);
+        layoutSet = layout;
+        if (layout == 1)
+        {
+            RENDERER.setPanelOpacity(1.0f);
+            // ... with a see-through message background (not saved)
+            BZDB.set("vrPanelOpacity", "0.6");
+            BZDB.setPersistent("vrPanelOpacity", false);
+        }
+        else
+        {
+            // classic: the panel opacity from the GUI options
+            BZDB.unset("vrPanelOpacity");
+            if (BZDB.isSet("panelopacity"))
+                RENDERER.setPanelOpacity(BZDB.eval("panelopacity"));
+        }
     }
 
     // the controller points at the UI only in menus / outside a game

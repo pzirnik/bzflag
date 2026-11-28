@@ -272,6 +272,17 @@ DisplayMenu::DisplayMenu() : formatMenu(NULL)
     options->push_back(std::string("45 Degree Steps"));
     option->update();
     listHUD.push_back(option);
+
+    // radar and messages inside the view (desktop layout) or on own panels
+    option = new HUDuiList;
+    option->setFontFace(fontFace);
+    option->setLabel("VR Panel Layout:");
+    option->setCallback(callback, "P");
+    options = &option->getList();
+    options->push_back(std::string("Classic"));
+    options->push_back(std::string("Separate Panels"));
+    option->update();
+    listHUD.push_back(option);
 #endif
 
     BzfDisplay* display = getDisplay();
@@ -440,6 +451,8 @@ void            DisplayMenu::resize(int _width, int _height)
             ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(level, 0), 2));
             const int snap = BZDB.isSet("vrSnapTurn") ? BZDB.evalInt("vrSnapTurn") : 0;
             ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));
+            const bool split = BZDB.isSet("vrPanelLayout") && BZDB.evalInt("vrPanelLayout") == 1;
+            ((HUDuiList*)listHUD[i++])->setIndex(split ? 1 : 0);
         }
 #endif
     }
@@ -506,6 +519,9 @@ void            DisplayMenu::callback(HUDuiControl* w, const void* data)
         BZDB.set("vrSnapTurn", steps[list->getIndex()]);
         break;
     }
+    case 'P':
+        BZDB.set("vrPanelLayout", TextUtils::format("%d", list->getIndex()));
+        break;
 #endif
     case 'R':
     {
