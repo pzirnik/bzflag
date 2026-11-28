@@ -6686,7 +6686,11 @@ void drawFrame(const float dt)
         cumTime += float(dt);
         if (cumTime >= 2.0)
         {
-            if (showFPS) hud->setFPS(float(frameCount) / cumTime);
+            // (vrShowFPS: the same from the menu, there is no T key in VR)
+            if (showFPS || BZDB.isTrue("vrShowFPS"))
+                hud->setFPS(float(frameCount) / cumTime);
+            else
+                hud->setFPS(-1.0);
             cumTime = 0.00000001f;
             frameCount = 0;
         }

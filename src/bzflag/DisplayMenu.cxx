@@ -283,6 +283,17 @@ DisplayMenu::DisplayMenu() : formatMenu(NULL)
     options->push_back(std::string("Separate Panels"));
     option->update();
     listHUD.push_back(option);
+
+    // frame rate on the HUD (the T key on a keyboard)
+    option = new HUDuiList;
+    option->setFontFace(fontFace);
+    option->setLabel("VR Show FPS:");
+    option->setCallback(callback, "f");
+    options = &option->getList();
+    options->push_back(std::string("Off"));
+    options->push_back(std::string("On"));
+    option->update();
+    listHUD.push_back(option);
 #endif
 
     BzfDisplay* display = getDisplay();
@@ -453,6 +464,7 @@ void            DisplayMenu::resize(int _width, int _height)
             ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));
             const bool split = !BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1;
             ((HUDuiList*)listHUD[i++])->setIndex(split ? 1 : 0);
+            ((HUDuiList*)listHUD[i++])->setIndex(BZDB.isTrue("vrShowFPS") ? 1 : 0);
         }
 #endif
     }
@@ -521,6 +533,9 @@ void            DisplayMenu::callback(HUDuiControl* w, const void* data)
     }
     case 'P':
         BZDB.set("vrPanelLayout", TextUtils::format("%d", list->getIndex()));
+        break;
+    case 'f':
+        BZDB.set("vrShowFPS", list->getIndex() ? "1" : "0");
         break;
 #endif
     case 'R':
