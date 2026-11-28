@@ -671,7 +671,7 @@ void            ControlPanel::resize()
         radarSpace = 0.0f;
 #ifdef HAVE_OPENXR
         // VR with separate panels: radar size and panel height apply
-        if (BZDB.isSet("vrPanelLayout") && BZDB.evalInt("vrPanelLayout") == 1)
+        if (!BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1)
         {
             radarSize = h * (14 + RENDERER.getRadarSize()) / 60.0f;
             panelHeight = h * (14 + RENDERER.getPanelHeight()) / 60.0f;

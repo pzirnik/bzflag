@@ -451,7 +451,7 @@ void            DisplayMenu::resize(int _width, int _height)
             ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(level, 0), 2));
             const int snap = BZDB.isSet("vrSnapTurn") ? BZDB.evalInt("vrSnapTurn") : 0;
             ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));
-            const bool split = BZDB.isSet("vrPanelLayout") && BZDB.evalInt("vrPanelLayout") == 1;
+            const bool split = !BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1;
             ((HUDuiList*)listHUD[i++])->setIndex(split ? 1 : 0);
         }
 #endif

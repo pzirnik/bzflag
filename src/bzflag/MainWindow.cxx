@@ -198,7 +198,7 @@ void            MainWindow::setQuadrant(Quadrant _quadrant)
 #ifdef HAVE_OPENXR
             // VR with separate radar / message panels: the message area
             // gets its own height (see ControlPanel::resize())
-            if (BZDB.isSet("vrPanelLayout") && BZDB.evalInt("vrPanelLayout") == 1)
+            if (!BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1)
                 panelSize = std::max(panelSize, RENDERER.getPanelHeight());
 #endif
             viewHeight = inHeight * (46 - panelSize) / 60;

@@ -6209,13 +6209,13 @@ static void drawPointerCursor(int mx, int my)
     glPopMatrix();
 }
 
-// vrPanelLayout: 0 = classic (the whole window, with radar and messages
+// vrPanelLayout (default 1): 0 = classic (the whole window, with radar and messages
 // inside it, as one panel like on the desktop; the GUI options for radar
 // size, panel height and opacity apply), 1 = radar and messages on their
 // own panels low in front
 static bool vrSplitPanels()
 {
-    return BZDB.isSet("vrPanelLayout") && BZDB.evalInt("vrPanelLayout") == 1;
+    return (!BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1);
 }
 
 static void setVRUILayout(VRSystem* vr, float fov)
