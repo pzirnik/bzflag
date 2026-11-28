@@ -64,7 +64,14 @@ void MeshFragSceneNode::Geometry::initDisplayList()
     if (list != INVALID_GL_LIST_ID)
         glDeleteLists(list, 1);
     list = INVALID_GL_LIST_ID;
-    if (BZDB.isTrue("meshLists"))
+#ifdef __ANDROID__
+    // gl4es (OpenGL on GLES) replays some of these display lists wrongly:
+    // e.g. meshes from group definitions were missing. Draw the arrays.
+    const bool useLists = false;
+#else
+    const bool useLists = BZDB.isTrue("meshLists");
+#endif
+    if (useLists)
     {
         list = glGenLists(1);
         glNewList(list, GL_COMPILE);
