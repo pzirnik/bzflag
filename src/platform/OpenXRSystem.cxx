@@ -263,6 +263,11 @@ private:
     XrAction moveAction = XR_NULL_HANDLE;
     enum { ButtonCount = 6 };
     XrAction buttonAction[ButtonCount] = {};
+    // button 6 (chat) is a gesture: both thumbs on the thumbrests for a moment
+    // (a thumbstick click happened too often by accident)
+    enum { ChatButton = 5 };
+    XrAction thumbrestAction = XR_NULL_HANDLE;
+    XrTime thumbrestSince = 0;      // both touched since, 0 = not both
     float stick[2][2] = { { 0.0f, 0.0f }, { 0.0f, 0.0f } };
     unsigned long buttons = 0;
     XrPath handPath[2] = { XR_NULL_PATH, XR_NULL_PATH };
@@ -520,7 +525,7 @@ bool OpenXRSystem::createActions()
         { "grip_right", "Right grip" },
         { "grip_left", "Left grip" },
         { "stick_right", "Right thumbstick click" },
-        { "stick_left", "Left thumbstick click" },
+        { "thumbrests", "Both thumbrests (chat)" },
     };
     aci.countSubactionPaths = 0;
     aci.subactionPaths = NULL;
@@ -531,9 +536,13 @@ bool OpenXRSystem::createActions()
         XR_CHECK(xrCreateAction(actionSet, &aci, &buttonAction[b]));
     }
 
-    aci.actionType = XR_ACTION_TYPE_VECTOR2F_INPUT;
     aci.countSubactionPaths = 2;
     aci.subactionPaths = handPath;
+    strcpy(aci.actionName, "thumbrest");
+    strcpy(aci.localizedActionName, "Thumbrest touch");
+    XR_CHECK(xrCreateAction(actionSet, &aci, &thumbrestAction));
+
+    aci.actionType = XR_ACTION_TYPE_VECTOR2F_INPUT;
     strcpy(aci.actionName, "move");
     strcpy(aci.localizedActionName, "Drive");
     XR_CHECK(xrCreateAction(actionSet, &aci, &moveAction));
@@ -558,7 +567,8 @@ bool OpenXRSystem::createActions()
         { buttonAction[2], "/user/hand/right/input/squeeze/value" },
         { buttonAction[3], "/user/hand/left/input/squeeze/value" },
         { buttonAction[4], "/user/hand/right/input/thumbstick/click" },
-        { buttonAction[5], "/user/hand/left/input/thumbstick/click" },
+        { thumbrestAction, "/user/hand/left/input/thumbrest/touch" },
+        { thumbrestAction, "/user/hand/right/input/thumbrest/touch" },
     };
     const int n = sizeof(bindings) / sizeof(bindings[0]);
     std::vector<XrActionSuggestedBinding> suggested(n);
@@ -751,12 +761,31 @@ void OpenXRSystem::updateInput()
     buttons = 0;
     for (int b = 0; b < ButtonCount; b++)
     {
+        if (b == ChatButton)
+            continue;
         XrActionStateGetInfo gi = {XR_TYPE_ACTION_STATE_GET_INFO};
         gi.action = buttonAction[b];
         XrActionStateBoolean st = {XR_TYPE_ACTION_STATE_BOOLEAN};
         if (XR_SUCCEEDED(xrGetActionStateBoolean(session, &gi, &st)) && st.isActive && st.currentState)
             buttons |= 1ul << b;
     }
+    bool bothRests = true;
+    for (int h = 0; h < 2; h++)
+    {
+        XrActionStateGetInfo gi = {XR_TYPE_ACTION_STATE_GET_INFO};
+        gi.action = thumbrestAction;
+        gi.subactionPath = handPath[h];
+        XrActionStateBoolean st = {XR_TYPE_ACTION_STATE_BOOLEAN};
+        if (!XR_SUCCEEDED(xrGetActionStateBoolean(session, &gi, &st)) || !st.isActive ||
+                !st.currentState)
+            bothRests = false;
+    }
+    if (!bothRests)
+        thumbrestSince = 0;
+    else if (thumbrestSince == 0)
+        thumbrestSince = frameState.predictedDisplayTime;
+    else if (frameState.predictedDisplayTime - thumbrestSince > 300000000)   // 0.3 s
+        buttons |= 1ul << ChatButton;
 
     // controller ray -> the nearest panel it hits
     pointerValid = false;

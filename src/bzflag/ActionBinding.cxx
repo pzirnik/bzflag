@@ -101,7 +101,7 @@ ActionBinding::ActionBinding()
     defaultBinding.insert(BindingTable::value_type("Tab", "jump"));
 #ifdef HAVE_OPENXR
     // Quest controllers (see VRSystem::getButtons()): A, X, right grip,
-    // left grip, right thumbstick click, left thumbstick click
+    // left grip, right thumbstick click, both thumbrests (chat)
     defaultBinding.insert(BindingTable::value_type("Joystick Button 1", "jump"));
     defaultBinding.insert(BindingTable::value_type("Joystick Button 2", "drop"));
     defaultBinding.insert(BindingTable::value_type("Joystick Button 3", "radarStep up"));

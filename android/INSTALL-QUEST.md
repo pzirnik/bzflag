@@ -72,7 +72,7 @@ Once you're in the game, press the **right thumbstick** to start (spawn).
 | A | jump |
 | X | drop flag |
 | Right thumbstick press | start / respawn, identify (lock on) |
-| Left thumbstick press | chat (opens a keyboard) |
+| Both thumbs on the thumbrests (briefly) | chat (opens a keyboard) |
 | Right grip | radar: zoom out |
 | Left grip | radar: zoom in |
 | B / Y / Menu | open the menu |

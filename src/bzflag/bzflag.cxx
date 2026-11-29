@@ -844,7 +844,7 @@ int         main(int argc, char** argv)
             // right thumbstick click: identify, and (re)enter the game
             { "Joystick Button 5", "identify", true },
             { "Joystick Button 5", "restart",  false },
-            // left thumbstick click: chat (opens the keyboard)
+            // both thumbs on the thumbrests: chat (opens the keyboard)
             { "Joystick Button 6", "send all", true },
         };
 
