@@ -725,6 +725,7 @@ void OpenXRSystem::updateInput()
         return;
 
     bool select[2] = { false, false }, back = false;
+    bool newPull = false;           // a trigger was pulled since the last sync
     for (int h = 0; h < 2; h++)
     {
         XrActionStateGetInfo gi = {XR_TYPE_ACTION_STATE_GET_INFO};
@@ -736,7 +737,10 @@ void OpenXRSystem::updateInput()
             select[h] = st.currentState;
             // the hand that last pulled its trigger owns the pointer
             if (st.changedSinceLastSync && st.currentState)
+            {
                 activeHand = h;
+                newPull = true;
+            }
         }
         gi.action = backAction;
         st = XrActionStateBoolean{XR_TYPE_ACTION_STATE_BOOLEAN};
@@ -849,7 +853,17 @@ void OpenXRSystem::updateInput()
     // trigger: a click where the controller points at the UI panel; in a
     // menu, pointing away from the panel it confirms the selected entry
     const bool selectNow = select[activeHand];
-    if (selectNow != selectDown)
+    if (newPull && selectDown)
+    {
+        // the other trigger while one is still held (left then right, fast):
+        // its own click, so it fires a second shot right away
+        if (!selectIsEnter)
+        {
+            pushMouseButton(false);
+            pushMouseButton(true);
+        }
+    }
+    else if (selectNow != selectDown)
     {
         selectDown = selectNow;
         if (selectNow)
