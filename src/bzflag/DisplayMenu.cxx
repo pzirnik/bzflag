@@ -273,6 +273,20 @@ DisplayMenu::DisplayMenu() : formatMenu(NULL)
     option->update();
     listHUD.push_back(option);
 
+    // against motion sickness from looking one way while the tank turns
+    // the other way (see vrLookLockRotation() in playing.cxx)
+    option = new HUDuiList;
+    option->setFontFace(fontFace);
+    option->setLabel("VR Look Lock:");
+    option->setCallback(callback, "L");
+    options = &option->getList();
+    options->push_back(std::string("Off"));
+    options->push_back(std::string("Tank Follows Look"));
+    options->push_back(std::string("No Turn Looking Away"));
+    options->push_back(std::string("Vignette Looking Away"));
+    option->update();
+    listHUD.push_back(option);
+
     // radar and messages inside the view (desktop layout) or on own panels
     option = new HUDuiList;
     option->setFontFace(fontFace);
@@ -462,6 +476,8 @@ void            DisplayMenu::resize(int _width, int _height)
             ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(level, 0), 2));
             const int snap = BZDB.isSet("vrSnapTurn") ? BZDB.evalInt("vrSnapTurn") : 0;
             ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));
+            const int lock = BZDB.isSet("vrLookLock") ? BZDB.evalInt("vrLookLock") : 0;
+            ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(lock, 0), 3));
             const bool split = !BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1;
             ((HUDuiList*)listHUD[i++])->setIndex(split ? 1 : 0);
             ((HUDuiList*)listHUD[i++])->setIndex(BZDB.isTrue("vrShowFPS") ? 1 : 0);
@@ -531,6 +547,9 @@ void            DisplayMenu::callback(HUDuiControl* w, const void* data)
         BZDB.set("vrSnapTurn", steps[list->getIndex()]);
         break;
     }
+    case 'L':
+        BZDB.set("vrLookLock", TextUtils::format("%d", list->getIndex()));
+        break;
     case 'P':
         BZDB.set("vrPanelLayout", TextUtils::format("%d", list->getIndex()));
         break;

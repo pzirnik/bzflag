@@ -1258,6 +1258,72 @@ void     applyJSModifiers(float& jsx, float& jsy)
 }
 
 
+#ifdef HAVE_OPENXR
+// VR look lock against motion sickness from looking one way while the tank
+// turns the other way. vrLookLock: 0 = off, 1 = the tank turns to where
+// the head looks (the world doesn't turn around the player for that),
+// 2 = no stick turning while looking away from the tank's front,
+// 3 = the comfort vignette also shows while turning and looking away.
+static int vrLookLock()
+{
+    return BZDB.isSet("vrLookLock") ? BZDB.evalInt("vrLookLock") : 0;
+}
+
+static float vrHeadYaw = 0.0f;      // head yaw from the view's front, left positive
+static float vrLookAnchor = 0.0f;   // mode 1: world heading of the view's front
+static bool vrLookAnchorValid = false;
+
+static float vrWrapAngle(float a)
+{
+    while (a > (float)M_PI) a -= 2.0f * (float)M_PI;
+    while (a < -(float)M_PI) a += 2.0f * (float)M_PI;
+    return a;
+}
+
+// the tank's rotation (-1..1, left positive) from the one the controls ask for
+static float vrLookLockRotation(float rotation)
+{
+    const int mode = vrLookLock();
+    if (!VRSystem::current() || !myTank)
+        return rotation;
+    if (mode == 2)
+    {
+        // full turning up to 20 degrees away, none from 40 degrees
+        const float away = fabsf(vrHeadYaw) * (float)(180.0 / M_PI);
+        return rotation * std::min(1.0f, std::max(0.0f, (40.0f - away) / 20.0f));
+    }
+    if (mode != 1)
+        return rotation;
+
+    static TimeKeeper last = TimeKeeper::getCurrent();
+    static float lastTankYaw = 0.0f;
+    const TimeKeeper now = TimeKeeper::getCurrent();
+    const float dt = std::min(0.1f, std::max(0.0f, (float)(now - last)));
+    last = now;
+    const float tankYaw = myTank->getAngle();
+    const float angVel = BZDB.eval(StateDatabase::BZDB_TANKANGVEL);
+    if (!vrLookAnchorValid || HUDDialogStack::get()->isActive() || vrKeyboardVisible())
+    {
+        // (re)start: the tank keeps its heading; in a menu or chatting the
+        // head looks around without turning the tank
+        vrLookAnchor = tankYaw - vrHeadYaw;
+        vrLookAnchorValid = true;
+        lastTankYaw = tankYaw;
+        return rotation;
+    }
+    // jumps of the heading (teleporters): the view turns with the tank
+    const float jumped = vrWrapAngle(tankYaw - lastTankYaw);
+    if (fabsf(jumped) > 2.0f * angVel * dt + 0.05f)
+        vrLookAnchor += jumped;
+    lastTankYaw = tankYaw;
+    // the stick still turns, the view and the tank together
+    vrLookAnchor = vrWrapAngle(vrLookAnchor + rotation * angVel * dt);
+    // turn the tank towards where the head looks
+    const float error = vrWrapAngle(vrLookAnchor + vrHeadYaw - tankYaw);
+    return std::min(1.0f, std::max(-1.0f, 3.0f * error));
+}
+#endif
+
 static void     doMotion()
 {
     float rotation = 0.0f, speed = 1.0f;
@@ -1426,6 +1492,10 @@ static void     doMotion()
             speed = 0.0f;
     }
 
+#ifdef HAVE_OPENXR
+    if (!myTank->isAutoPilot())
+        rotation = vrLookLockRotation(rotation);
+#endif
     myTank->setDesiredAngVel(rotation);
     myTank->setDesiredSpeed(speed);
 }
@@ -6341,6 +6411,8 @@ static float vrVignetteStrength(const float* eyePoint, const float* targetPoint,
     static float strength = 0.0f;
 
     const int level = vrVignetteLevel();
+    // look lock 3: also while turning and looking away (even if the vignette is off)
+    const bool lookingAway = vrLookLock() == 3 && fabsf(vrHeadYaw) > (float)(25.0 * M_PI / 180.0);
     const float yaw = atan2f(targetPoint[1] - eyePoint[1], targetPoint[0] - eyePoint[0]);
     float turnRate = 0.0f;
     if (haveYaw && dt > 0.0f)
@@ -6352,7 +6424,7 @@ static float vrVignetteStrength(const float* eyePoint, const float* targetPoint,
     }
     lastYaw = yaw;
     haveYaw = true;
-    if (level <= 0 || dt <= 0.0f)
+    if ((level <= 0 && vrLookLock() != 3) || dt <= 0.0f)
     {
         strength = 0.0f;
         return 0.0f;
@@ -6366,6 +6438,10 @@ static float vrVignetteStrength(const float* eyePoint, const float* targetPoint,
         const float speed = hypotf(v[0], v[1]) / BZDB.eval(StateDatabase::BZDB_TANKSPEED);
         target = std::max(target, 0.5f * (speed - 0.3f) / 0.7f);
     }
+    if (level <= 0)
+        target = 0.0f;              // only for looking away
+    if (lookingAway)
+        target = std::max(target, (turnRate - 0.05f) / 0.25f);
     target = std::min(std::max(target, 0.0f), 1.0f);
 
     // close quickly, open slowly
@@ -6378,7 +6454,7 @@ static float vrVignetteStrength(const float* eyePoint, const float* targetPoint,
 // normalized device coordinates
 static void drawVRVignette(float strength, float cx, float cy)
 {
-    const int level = vrVignetteLevel();
+    const int level = std::max(vrVignetteLevel(), vrLookLock() == 3 ? 1 : 0);
     if (strength < 0.01f || level <= 0)
         return;
     // light: a soft ring at the far edges; strong: a narrower, darker tunnel
@@ -6550,7 +6626,23 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         if (hypotf(dx, dy) < 1.0e-6f)
             dx = 1.0f;
         const float tankYaw = atan2f(dy, dx);
-        const float viewYaw = vrViewYaw(tankYaw, frameDt);
+        // head yaw from the front of the tracking space (= the view's front)
+        {
+            static const float back[3] = { 0.0f, 0.0f, 1.0f };
+            float b[3];
+            vrRotate(vr->getEye(0).orientation, back, b);
+            if (hypotf(b[0], b[2]) > 0.1f)
+                vrHeadYaw = atan2f(b[0], b[2]);
+        }
+        // look lock 1: the view's front is the anchor, not the tank's heading
+        float baseYaw = tankYaw;
+        const bool lookAnchored = vrLookLock() == 1 && myTank && myTank->isAlive() &&
+                                  !myTank->isPaused() && !ROAM.isRoaming();
+        if (!lookAnchored)
+            vrLookAnchorValid = false;
+        else if (vrLookAnchorValid)
+            baseYaw = vrLookAnchor;
+        const float viewYaw = vrViewYaw(baseYaw, frameDt);
         const bool viewOffset = fabsf(viewYaw - tankYaw) > 0.001f;
         float fwd[3] = { cosf(viewYaw), sinf(viewYaw), 0.0f };
         const float right[3] = { fwd[1], -fwd[0], 0.0f };

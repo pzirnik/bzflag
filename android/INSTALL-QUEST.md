@@ -89,6 +89,13 @@ Under **Options → Display Settings** there are:
   (default: Light; also Strong or Off).
 - **VR Turning View**: the view turns in steps of 30° or 45° instead of
   smoothly. Aiming takes a bit more getting used to.
+- **VR Look Lock**: helps when looking to one side while the tank turns
+  the other way makes you feel sick (default: Off).
+  - *Tank Follows Look*: the tank turns to where you look.
+  - *No Turn Looking Away*: the thumbstick doesn't turn the tank while you
+    look far to the side.
+  - *Vignette Looking Away*: the edges darken when you turn while looking
+    to the side.
 
 If you feel unwell, take a break. It usually gets better with practice.
 
