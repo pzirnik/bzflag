@@ -298,6 +298,18 @@ DisplayMenu::DisplayMenu() : formatMenu(NULL)
     option->update();
     listHUD.push_back(option);
 
+    // display refresh rate; higher is smoother but needs more frame time
+    option = new HUDuiList;
+    option->setFontFace(fontFace);
+    option->setLabel("VR Refresh Rate:");
+    option->setCallback(callback, "H");
+    options = &option->getList();
+    options->push_back(std::string("72 Hz"));
+    options->push_back(std::string("90 Hz"));
+    options->push_back(std::string("120 Hz"));
+    option->update();
+    listHUD.push_back(option);
+
     // frame rate on the HUD (the T key on a keyboard)
     option = new HUDuiList;
     option->setFontFace(fontFace);
@@ -480,6 +492,8 @@ void            DisplayMenu::resize(int _width, int _height)
             ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(lock, 0), 3));
             const bool split = !BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1;
             ((HUDuiList*)listHUD[i++])->setIndex(split ? 1 : 0);
+            const int hz = BZDB.isSet("vrRefreshRate") ? BZDB.evalInt("vrRefreshRate") : 72;
+            ((HUDuiList*)listHUD[i++])->setIndex(hz >= 120 ? 2 : (hz >= 90 ? 1 : 0));
             ((HUDuiList*)listHUD[i++])->setIndex(BZDB.isTrue("vrShowFPS") ? 1 : 0);
         }
 #endif
@@ -550,6 +564,12 @@ void            DisplayMenu::callback(HUDuiControl* w, const void* data)
     case 'L':
         BZDB.set("vrLookLock", TextUtils::format("%d", list->getIndex()));
         break;
+    case 'H':
+    {
+        static const char* rates[] = { "72", "90", "120" };
+        BZDB.set("vrRefreshRate", rates[list->getIndex()]);
+        break;
+    }
     case 'P':
         BZDB.set("vrPanelLayout", TextUtils::format("%d", list->getIndex()));
         break;

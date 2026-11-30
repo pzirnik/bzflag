@@ -128,6 +128,10 @@ public:
     bool init();
 
     bool    beginFrame();
+    void    setRefreshRate(float hz)
+    {
+        wantedRefreshRate = hz;
+    }
     bool    shouldRender() const
     {
         return frameState.shouldRender && viewsValid;
@@ -219,6 +223,14 @@ private:
     XrSpace appSpace = XR_NULL_HANDLE;
     XrSessionState state = XR_SESSION_STATE_UNKNOWN;
     bool running = false;
+
+    // display refresh rate (XR_FB_display_refresh_rate, if the runtime has it)
+    bool hasRefreshRate = false;
+    PFN_xrRequestDisplayRefreshRateFB requestRefreshRate = NULL;
+    std::vector<float> refreshRates;    // supported, from the runtime
+    float wantedRefreshRate = 0.0f;     // 0 = runtime default
+    float appliedRefreshRate = 0.0f;
+    void    applyRefreshRate();
 
     XrFrameState frameState = {XR_TYPE_FRAME_STATE};
     bool frameStarted = false;
@@ -359,9 +371,20 @@ bool OpenXRSystem::createInstance()
     loaderInfo.applicationContext = activity;
     XR_CHECK(initLoader((const XrLoaderInitInfoBaseHeaderKHR*)&loaderInfo));
 
-    const char* extensions[] = { XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME,
-                                 XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME
-                               };
+    std::vector<const char*> extensions;
+    extensions.push_back(XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME);
+    extensions.push_back(XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME);
+    {
+        uint32_t count = 0;
+        xrEnumerateInstanceExtensionProperties(NULL, 0, &count, NULL);
+        std::vector<XrExtensionProperties> available(count, {XR_TYPE_EXTENSION_PROPERTIES});
+        xrEnumerateInstanceExtensionProperties(NULL, count, &count, available.data());
+        for (uint32_t i = 0; i < count; i++)
+            if (strcmp(available[i].extensionName, XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME) == 0)
+                hasRefreshRate = true;
+        if (hasRefreshRate)
+            extensions.push_back(XR_FB_DISPLAY_REFRESH_RATE_EXTENSION_NAME);
+    }
     XrInstanceCreateInfoAndroidKHR androidInfo = {XR_TYPE_INSTANCE_CREATE_INFO_ANDROID_KHR};
     androidInfo.applicationVM = vm;
     androidInfo.applicationActivity = activity;
@@ -372,8 +395,8 @@ bool OpenXRSystem::createInstance()
     ci.applicationInfo.applicationVersion = 1;
     strncpy(ci.applicationInfo.engineName, "BZFlag", XR_MAX_ENGINE_NAME_SIZE);
     ci.applicationInfo.apiVersion = XR_API_VERSION_1_0;
-    ci.enabledExtensionCount = 2;
-    ci.enabledExtensionNames = extensions;
+    ci.enabledExtensionCount = (uint32_t)extensions.size();
+    ci.enabledExtensionNames = extensions.data();
     XR_CHECK(xrCreateInstance(&ci, &instance));
 
     XrInstanceProperties props = {XR_TYPE_INSTANCE_PROPERTIES};
@@ -415,6 +438,28 @@ bool OpenXRSystem::createSession()
     sci.next = &binding;
     sci.systemId = systemId;
     XR_CHECK(xrCreateSession(instance, &sci, &session));
+
+    if (hasRefreshRate)
+    {
+        PFN_xrEnumerateDisplayRefreshRatesFB enumRates = NULL;
+        xrGetInstanceProcAddr(instance, "xrEnumerateDisplayRefreshRatesFB",
+                              (PFN_xrVoidFunction*)&enumRates);
+        xrGetInstanceProcAddr(instance, "xrRequestDisplayRefreshRateFB",
+                              (PFN_xrVoidFunction*)&requestRefreshRate);
+        uint32_t count = 0;
+        if (enumRates && requestRefreshRate &&
+                XR_SUCCEEDED(enumRates(session, 0, &count, NULL)) && count > 0)
+        {
+            refreshRates.resize(count);
+            enumRates(session, count, &count, refreshRates.data());
+            std::string list;
+            for (uint32_t i = 0; i < count; i++)
+                list += " " + std::to_string((int)(refreshRates[i] + 0.5f));
+            LOGI("display refresh rates:%s", list.c_str());
+        }
+        else
+            hasRefreshRate = false;
+    }
 
     XrReferenceSpaceCreateInfo rsci = {XR_TYPE_REFERENCE_SPACE_CREATE_INFO};
     rsci.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL;
@@ -641,11 +686,27 @@ void OpenXRSystem::pollEvents()
 }
 
 
+void OpenXRSystem::applyRefreshRate()
+{
+    if (!hasRefreshRate || wantedRefreshRate <= 0.0f || wantedRefreshRate == appliedRefreshRate)
+        return;
+    // the supported rate nearest to the wanted one
+    float best = 0.0f;
+    for (size_t i = 0; i < refreshRates.size(); i++)
+        if (best == 0.0f || fabsf(refreshRates[i] - wantedRefreshRate) < fabsf(best - wantedRefreshRate))
+            best = refreshRates[i];
+    const XrResult r = requestRefreshRate(session, best);
+    LOGI("refresh rate %.0f Hz requested (wanted %.0f): %d", best, wantedRefreshRate, (int)r);
+    appliedRefreshRate = wantedRefreshRate;     // don't retry every frame
+}
+
+
 bool OpenXRSystem::beginFrame()
 {
     pollEvents();
     if (!running)
         return false;
+    applyRefreshRate();
 
     XrFrameWaitInfo wi = {XR_TYPE_FRAME_WAIT_INFO};
     frameState = XrFrameState{XR_TYPE_FRAME_STATE};

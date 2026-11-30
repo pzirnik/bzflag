@@ -104,6 +104,8 @@ If you feel unwell, take a break. It usually gets better with practice.
 - **VR Panel Layout**: radar and chat on separate panels in front of you
   (default) or classic inside the view.
 - **VR Show FPS**: shows the frame rate.
+- **VR Refresh Rate**: 72 Hz (default), 90 Hz or 120 Hz. Higher is smoother,
+  but on busy maps the game may not keep up; check with VR Show FPS.
 - Radar size, chat panel height and opacity: **Options → GUI Settings**.
 
 ## Updates

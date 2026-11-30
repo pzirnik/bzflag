@@ -105,8 +105,12 @@ public:
     virtual void    getThumbstick(Hand hand, float& x, float& y) const = 0;
     /** bit set of buttons, reported to the game as joystick buttons:
         bit 0 = A, 1 = X, 2 = right grip, 3 = left grip,
-        4 = right thumbstick click, 5 = left thumbstick click */
+        4 = right thumbstick click, 5 = both thumbrests touched (chat) */
     virtual unsigned long getButtons() const = 0;
+
+    /** display refresh rate in Hz (the nearest one the headset supports;
+        ignored if it can't be changed) */
+    virtual void    setRefreshRate(float hz) = 0;
 };
 
 #endif // BZF_VRSYSTEM_H
