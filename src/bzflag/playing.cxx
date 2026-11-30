@@ -1381,6 +1381,9 @@ static void     doMotion()
     {
         mx = -mx;
         my = -my;
+        // the joystick too (e.g. the VR controllers' thumbsticks)
+        jsx = -jsx;
+        jsy = -jsy;
     }
 
 #if defined(FREEZING)
@@ -6690,8 +6693,15 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
             for (int k = 0; k < 3; k++)
                 eyeForward[k] = -eyeBack[k];
 
+            // Wide Angle: the headset's field of view can't grow, so a
+            // wider view is squeezed into the same image (zoomed out), like
+            // the 120 degrees instead of 60 on a monitor
+            float wide = 1.0f;
+            if (myTank && myTank->isAlive() && myTank->getFlag() == Flags::WideAngle && !ROAM.isRoaming())
+                wide = BZDB.isSet("vrWideAngleZoom") ? BZDB.eval("vrWideAngleZoom") : 1.8f;
             viewFrustum.setVRView(pos, eyeRight, eyeUp, eyeForward,
-                                  e.tanLeft, e.tanRight, e.tanUp, e.tanDown,
+                                  wide * e.tanLeft, wide * e.tanRight,
+                                  wide * e.tanUp, wide * e.tanDown,
                                   nearPlane, FarPlane, FarDeepPlane, e.height);
             viewFrustum.setFarPlaneCull(FarPlaneCull);
 
