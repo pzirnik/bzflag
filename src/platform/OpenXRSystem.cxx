@@ -784,7 +784,9 @@ void OpenXRSystem::updateInput()
                 !st.currentState)
             bothRests = false;
     }
-    if (!bothRests)
+    // only while playing: in a menu (pointer on) the chat would open hidden
+    // behind it and take the arrow keys; with the keyboard open it's not needed
+    if (!bothRests || pointerEnabled)
         thumbrestSince = 0;
     else if (thumbrestSince == 0)
         thumbrestSince = frameState.predictedDisplayTime;
