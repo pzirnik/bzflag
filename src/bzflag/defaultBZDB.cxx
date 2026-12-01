@@ -90,7 +90,12 @@ DefaultDBItem defaultDBItems[] =
     { "userRainScale",        "1.0",          true,   StateDatabase::ReadWrite,   NULL },
     { "userMirror",       "1",            true,   StateDatabase::ReadWrite,   NULL },
     { "showTreads",       "0",            true,   StateDatabase::ReadWrite,   NULL },
+#ifdef HAVE_OPENXR
+    // VR (Quest): fewer draw calls per tank (5 parts instead of 15)
+    { "animatedTreads",       "0",            true,   StateDatabase::ReadWrite,   NULL },
+#else
     { "animatedTreads",       "1",            true,   StateDatabase::ReadWrite,   NULL },
+#endif
     { "shotLength",       "6",            true,   StateDatabase::ReadWrite,   NULL },
     { "treadStyle",       "1",            true,   StateDatabase::ReadWrite,   NULL },
     { "userTrackFade",        "1.0",          true,   StateDatabase::ReadWrite,   NULL },
@@ -125,7 +130,12 @@ DefaultDBItem defaultDBItems[] =
     { "lighting",      "1",            true,   StateDatabase::ReadWrite,   NULL },
     { "tesselation",      "1",            true,   StateDatabase::ReadWrite,   NULL },
     { "dither",      "0",            true,   StateDatabase::ReadWrite,   NULL },
+#ifdef HAVE_OPENXR
+    // VR (Quest): shadows cost a noticeable part of the frame time
+    { "shadows",      "0",            true,   StateDatabase::ReadWrite,   NULL },
+#else
     { "shadows",      "1",            true,   StateDatabase::ReadWrite,   NULL },
+#endif
     { "stencilShadows",      "1",            true,   StateDatabase::ReadWrite,   NULL },
 
     // roam smooth follow settings

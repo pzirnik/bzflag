@@ -107,6 +107,9 @@ If you feel unwell, take a break. It usually gets better with practice.
 - **VR Refresh Rate**: 72 Hz (default), 90 Hz or 120 Hz. Higher is smoother,
   but on busy maps the game may not keep up; check with VR Show FPS.
 - Radar size, chat panel height and opacity: **Options → GUI Settings**.
+- For a steady frame rate with many players, **Shadows** (Options → Display)
+  and **Animated Treads** (Options → Effects) are off by default on the Quest.
+  You can turn them on; check the frame rate with VR Show FPS.
 
 ## Updates
 
