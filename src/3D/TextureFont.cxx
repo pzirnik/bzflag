@@ -20,6 +20,7 @@
 // System headers
 #include <string>
 #include <string.h>
+#include <vector>
 
 // Common implementation headers
 #include "bzfgl.h"
@@ -77,52 +78,6 @@ void TextureFont::preLoadLists()
     // fonts are usually pixel aligned
     tm.setTextureFilter(textureID, OpenGLTexture::Nearest);
 
-    for (int i = 0; i < numberOfCharacters; i++)
-    {
-        if (listIDs[i] != INVALID_GL_LIST_ID)
-        {
-            glDeleteLists(listIDs[i], 1);
-            listIDs[i] = INVALID_GL_LIST_ID; // make it a habit
-        }
-        listIDs[i] = glGenLists(1);
-        glNewList(listIDs[i], GL_COMPILE);
-        {
-            const float initiX = (float)fontMetrics[i].initialDist;
-            const float fFontY = (float)(fontMetrics[i].endY
-                                         - fontMetrics[i].startY);
-            const float fFontX = (float)(fontMetrics[i].endX
-                                         - fontMetrics[i].startX);
-            const float startX = (float)fontMetrics[i].startX
-                                 / (float)textureXSize;
-            const float endX   = (float)fontMetrics[i].endX
-                                 / (float)textureXSize;
-            const float startY = (float)fontMetrics[i].startY
-                                 / (float)textureYSize;
-            const float endY   = (float)fontMetrics[i].endY
-                                 / (float)textureYSize;
-
-            glBegin(GL_TRIANGLE_STRIP);
-            glNormal3f(0.0f, 0.0f, 1.0f);
-            glTexCoord2f(startX, 1.0f - startY);
-            glVertex3f(initiX, fFontY, 0.0f);
-
-            glTexCoord2f(startX, 1.0f - endY);
-            glVertex3f(initiX, 0.0f, 0.0f);
-
-            glTexCoord2f(endX, 1.0f - startY);
-            glVertex3f(initiX + fFontX, fFontY, 0.0f);
-
-            glTexCoord2f(endX, 1.0f - endY);
-            glVertex3f(initiX + fFontX, 0.0f, 0.0f);
-            glEnd();
-
-            float fFontPostX = (float)(fontMetrics[i].fullWidth);
-
-            glTranslatef(fFontPostX, 0.0f, 0.0f);
-        }
-        glEndList();
-    }
-
     // create GState
     OpenGLGStateBuilder builder(gstate);
     builder.setTexture(textureID);
@@ -169,8 +124,23 @@ void TextureFont::drawString(float scale, GLfloat color[4], const char *str,
     if (color[0] >= 0)
         glColor4fv(color);
 
-    glPushMatrix();
-    glScalef(scale, scale, 1);
+    // All characters of the string are drawn with one glDrawArrays() call
+    // (two triangles per character) instead of a display list call and a
+    // glTranslatef() per character. Text was a large part of the frame time
+    // on the Quest (gl4es), with many players on the scoreboard and labels.
+    static std::vector<GLfloat> verts;
+    static std::vector<GLfloat> texcoords;
+    if (verts.size() < (size_t)len * 12)
+    {
+        verts.resize((size_t)len * 12);
+        texcoords.resize((size_t)len * 12);
+    }
+    // plain pointers: std::vector calls are slow in unoptimized builds
+    GLfloat* v = verts.data();
+    GLfloat* t = texcoords.data();
+    const float texXSize = (float)textureXSize;
+    const float texYSize = (float)textureYSize;
+    float penX = 0.0f;
 
     int charToUse = 0;
     for (int i = 0; i < len; i++)
@@ -185,12 +155,39 @@ void TextureFont::drawString(float scale, GLfloat color[4], const char *str,
 
         charToUse -= space;
 
-        if (charToUse == 0)
-            glTranslatef((float)(fontMetrics[charToUse].fullWidth), 0.0f, 0.0f);
-        else
-            glCallList(listIDs[charToUse]);
+        const FontMetrics& fm = fontMetrics[charToUse];
+        if (charToUse != 0)
+        {
+            const float x0 = scale * (penX + (float)fm.initialDist);
+            const float x1 = x0 + scale * (float)(fm.endX - fm.startX);
+            const float y1 = scale * (float)(fm.endY - fm.startY);
+            const float u0 = (float)fm.startX / texXSize;
+            const float u1 = (float)fm.endX / texXSize;
+            const float vTop = 1.0f - (float)fm.startY / texYSize;
+            const float vBottom = 1.0f - (float)fm.endY / texYSize;
+
+            v[0] = x0;  v[1] = y1;    t[0] = u0;  t[1] = vTop;
+            v[2] = x0;  v[3] = 0.0f;  t[2] = u0;  t[3] = vBottom;
+            v[4] = x1;  v[5] = y1;    t[4] = u1;  t[5] = vTop;
+            v[6] = x1;  v[7] = y1;    t[6] = u1;  t[7] = vTop;
+            v[8] = x0;  v[9] = 0.0f;  t[8] = u0;  t[9] = vBottom;
+            v[10] = x1; v[11] = 0.0f; t[10] = u1; t[11] = vBottom;
+            v += 12;
+            t += 12;
+        }
+        penX += (float)fm.fullWidth;
     }
-    glPopMatrix();
+
+    const GLsizei count = (GLsizei)((v - verts.data()) / 2);
+    if (count > 0)
+    {
+        glNormal3f(0.0f, 0.0f, 1.0f);
+        glDisableClientState(GL_NORMAL_ARRAY);
+        glVertexPointer(2, GL_FLOAT, 0, verts.data());
+        glTexCoordPointer(2, GL_FLOAT, 0, texcoords.data());
+        glDrawArrays(GL_TRIANGLES, 0, count);
+        glEnableClientState(GL_NORMAL_ARRAY);
+    }
     if (color[0] >= 0)
         glColor4f(1, 1, 1, 1);
 }
