@@ -967,6 +967,19 @@ void SceneRenderer::renderScene(bool UNUSED(_lastFrame), bool UNUSED(_sameFrame)
     {
         for (i = 0; i < dynamicLights; i++)
             lights[i]->execute(i + reservedLights, lightLists);
+#ifdef __ANDROID__
+        // pad with black lights, so the number of enabled lights stays the
+        // same (gl4es builds one shader program per light combination)
+        for (i = dynamicLights; i < maxLights; i++)
+        {
+            static const GLfloat black[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+            static const GLfloat origin[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+            const GLenum light = (GLenum)(GL_LIGHT0 + i + reservedLights);
+            glLightfv(light, GL_POSITION, origin);
+            glLightfv(light, GL_DIFFUSE, black);
+            glLightfv(light, GL_SPECULAR, black);
+        }
+#endif
     }
 
     // draw rest of background
@@ -979,7 +992,7 @@ void SceneRenderer::renderScene(bool UNUSED(_lastFrame), bool UNUSED(_sameFrame)
         if (BZDBCache::lighting)
         {
             // now turn on the remaining lights
-            for (i = 0; i < dynamicLights; i++)
+            for (i = 0; i < glLightCount(); i++)
                 OpenGLLight::enableLight(i + reservedLights, true);
         }
 
@@ -1020,7 +1033,7 @@ void SceneRenderer::renderScene(bool UNUSED(_lastFrame), bool UNUSED(_sameFrame)
         if (BZDBCache::lighting)
         {
             theSun.enableLight(SunLight, false);
-            for (i = 0; i < dynamicLights; i++)
+            for (i = 0; i < glLightCount(); i++)
                 OpenGLLight::enableLight(i + reservedLights, false);
         }
 
@@ -1280,6 +1293,14 @@ void SceneRenderer::getLights()
 }
 
 
+#ifdef __ANDROID__
+// gl4es (Android) builds a separate shader program for every combination of
+// enabled lights. Switching lights on and off per object made it compile and
+// link hundreds of programs during play (frame drops with many tanks and
+// shots), so here the lights stay enabled and are only darkened instead.
+static bool darkenedLights[8];
+#endif
+
 void SceneRenderer::disableLights(const float mins[3], const float maxs[3])
 {
     // temporarily turn off non-applicable lights for big meshes
@@ -1290,7 +1311,20 @@ void SceneRenderer::disableLights(const float mins[3], const float maxs[3])
         if ((pos[0] < (mins[0] - dist)) || (pos[0] > (maxs[0] + dist)) ||
                 (pos[1] < (mins[1] - dist)) || (pos[1] > (maxs[1] + dist)) ||
                 (pos[2] < (mins[2] - dist)) || (pos[2] > (maxs[2] + dist)))
+        {
+#ifdef __ANDROID__
+            if (i < 8)
+            {
+                static const GLfloat black[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+                const GLenum light = (GLenum)(GL_LIGHT0 + i + reservedLights);
+                glLightfv(light, GL_DIFFUSE, black);
+                glLightfv(light, GL_SPECULAR, black);
+                darkenedLights[i] = true;
+                continue;
+            }
+#endif
             lights[i]->enableLight(i + reservedLights, false);
+        }
     }
     return;
 }
@@ -1300,7 +1334,22 @@ void SceneRenderer::reenableLights()
 {
     // reenable the disabled lights
     for (int i = 0; i < dynamicLights; i++)
+    {
+#ifdef __ANDROID__
+        if (i < 8)
+        {
+            if (darkenedLights[i])
+            {
+                const GLenum light = (GLenum)(GL_LIGHT0 + i + reservedLights);
+                glLightfv(light, GL_DIFFUSE, lights[i]->getColor());
+                glLightfv(light, GL_SPECULAR, lights[i]->getColor());
+                darkenedLights[i] = false;
+            }
+            continue;
+        }
+#endif
         lights[i]->enableLight(i + reservedLights, true);
+    }
     return;
 }
 

@@ -114,6 +114,15 @@ public:
     ViewFrustum&  getViewFrustum();
 
     int       getNumLights() const;
+    // number of GL lights to enable for the dynamic lights
+    int       glLightCount() const
+    {
+#ifdef __ANDROID__
+        return maxLights; // fixed count, see SceneRenderer::render()
+#else
+        return dynamicLights;
+#endif
+    }
     int       getNumAllLights() const;
     const OpenGLLight&    getLight(int index) const;
     void      enableLight(int index, bool = true);
