@@ -29,6 +29,7 @@
 #include "ServerStartMenu.h"
 #include "TextureManager.h"
 #include "playing.h"
+#include "bzflag.h"
 #include "HUDui.h"
 
 JoinMenu* JoinMenu::activeMenu = NULL;
@@ -118,6 +119,25 @@ JoinMenu::JoinMenu() : serverStartMenu(NULL), serverMenu(NULL)
     motto->setMaxLength(MottoLen - 1);
     motto->setString(info->motto);
     listHUD.push_back(motto);
+
+#if defined(ROBOT) && defined(BZ_VR_DEVEL)
+    // development builds only: robot tanks of this client (like -solo), to
+    // test the frame rate with many players
+    robots = new HUDuiList;
+    robots->setFontFace(fontFace);
+    robots->setLabel("Robots:");
+    robots->setCallback(robotsCallback, this);
+    std::vector<std::string>& counts = robots->getList();
+    static const int robotCounts[] = { 0, 1, 2, 3, 4, 5, 6, 8, 10, 15 };
+    for (size_t i = 0; i < sizeof(robotCounts) / sizeof(robotCounts[0]); i++)
+    {
+        counts.push_back(std::to_string(robotCounts[i]));
+        if (robotCounts[i] <= numRobotTanks)
+            robots->setIndex((int)i);
+    }
+    robots->update();
+    listHUD.push_back(robots);
+#endif
 
     startServer = new HUDuiLabel;
     startServer->setFontFace(fontFace);
@@ -297,6 +317,14 @@ bool JoinMenu::isPointerTarget(const HUDuiControl* control) const
     return HUDDialog::isPointerTarget(control);
 }
 
+#if defined(ROBOT) && defined(BZ_VR_DEVEL)
+void JoinMenu::robotsCallback(HUDuiControl* w, const void*)
+{
+    HUDuiList* list = (HUDuiList*)w;
+    numRobotTanks = atoi(list->getList()[list->getIndex()].c_str());
+}
+#endif
+
 void JoinMenu::teamCallback(HUDuiControl*, const void* source)
 {
     ((const JoinMenu*)source)->updateTeamTexture();
@@ -361,7 +389,7 @@ void JoinMenu::resize(int _width, int _height)
         listHUD[i]->setPosition(x, y);
         if (i != 5)
             y -= 1.0f * h;
-        if (i <= 2 || i == 9) y -= 0.5f * h;
+        if (i <= 2 || (i + 1 < count && listHUD[i + 1] == startServer)) y -= 0.5f * h;
     }
 
     // these should be centered

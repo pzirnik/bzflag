@@ -48,7 +48,9 @@ target_compile_definitions(bzflag PRIVATE
     CURL_STATICLIB
     CARES_STATICLIB
     HAVE_CONFIG_H
-    HAVE_OPENXR)
+    HAVE_OPENXR
+    # development aids only in debug builds (e.g. robots in the join menu)
+    $<$<CONFIG:Debug>:BZ_VR_DEVEL>)
 
 target_compile_options(bzflag PRIVATE
     -fsigned-char

@@ -52,6 +52,9 @@ public:
 
 private:
     static void     teamCallback(HUDuiControl*, const void*);
+#if defined(ROBOT) && defined(BZ_VR_DEVEL)
+    static void     robotsCallback(HUDuiControl*, const void*);
+#endif
     TeamColor       getTeam() const;
     void        setTeam(TeamColor);
     void        setStatus(const char*, const std::vector<std::string> *parms = NULL);
@@ -65,6 +68,9 @@ private:
     HUDuiTypeIn*    password;
     HUDuiTypeIn*    motto;
     HUDuiList*      team;
+#if defined(ROBOT) && defined(BZ_VR_DEVEL)
+    HUDuiList*      robots;
+#endif
     HUDuiTextureLabel*  teamIcon;
     HUDuiTypeIn*    server;
     HUDuiTypeIn*    port;
