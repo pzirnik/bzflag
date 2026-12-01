@@ -14,6 +14,11 @@
 // Interface header
 #include "TrackMarks.h"
 
+// System headers
+#include <cmath>
+#include <cstring>
+#include <vector>
+
 // Common interface headers
 #include "StateDatabase.h"
 #include "BZDBCache.h"
@@ -219,6 +224,8 @@ static const float TextureHeightOffset = 0.0f;
 //
 
 static void setup();
+static void drawPuddles(TrackList& list);
+static void drawTreads(TrackList& list);
 static void drawPuddle(const TrackEntry& te);
 static void drawTreads(const TrackEntry& te);
 static bool onBuilding(const float pos[3]);
@@ -605,8 +612,6 @@ void TrackMarks::notifyStyleChange()
 
 void TrackMarks::renderGroundTracks()
 {
-    TrackEntry* ptr;
-
     // disable the zbuffer for drawing on the ground
     if (BZDBCache::zbuffer)
     {
@@ -616,13 +621,11 @@ void TrackMarks::renderGroundTracks()
 
     // draw ground treads
     treadsGState.setState();
-    for (ptr = TreadsGroundList.getStart(); ptr != NULL; ptr = ptr->getNext())
-        drawTreads(*ptr);
+    drawTreads(TreadsGroundList);
 
     // draw puddles
     puddleGState.setState();
-    for (ptr = PuddleList.getStart(); ptr != NULL; ptr = ptr->getNext())
-        drawPuddle(*ptr);
+    drawPuddles(PuddleList);
 
     // re-enable the zbuffer
     if (BZDBCache::zbuffer)
@@ -642,7 +645,6 @@ void TrackMarks::renderObstacleTracks()
         return; // this is not for the BSP rendering
     }
 
-    TrackEntry* ptr;
 
     // disable the zbuffer writing (these are the last things drawn)
     // this helps to avoid the zbuffer fighting/flickering effect
@@ -655,8 +657,7 @@ void TrackMarks::renderObstacleTracks()
     glPolygonOffset(-1.0f, -1.0f);
 #endif // FANCY_TREADMARKS
     treadsGState.setState();
-    for (ptr = TreadsObstacleList.getStart(); ptr != NULL; ptr = ptr->getNext())
-        drawTreads(*ptr);
+    drawTreads(TreadsObstacleList);
 #ifdef FANCY_TREADMARKS
     glDepthFunc(GL_LESS);
     glDisable(GL_POLYGON_OFFSET_FILL);
@@ -664,8 +665,7 @@ void TrackMarks::renderObstacleTracks()
 
     // draw smoke
     smokeGState.setState();
-    for (ptr = SmokeList.getStart(); ptr != NULL; ptr = ptr->getNext())
-        drawTreads(*ptr);
+    drawTreads(SmokeList);
 
     // re-enable the zbuffer writing
     glDepthMask(GL_TRUE);
@@ -674,62 +674,156 @@ void TrackMarks::renderObstacleTracks()
 }
 
 
-static void drawPuddle(const TrackEntry& te)
+// All marks of one list are drawn with a single glDrawArrays() call: the
+// vertices are transformed on the CPU instead of one glPushMatrix(),
+// glRotatef() and glBegin()/glRectf() per mark. With many tanks the per-mark
+// GL calls were a large part of the frame time (especially through gl4es).
+
+// the arrays only grow; trackCount is the number of vertices in use
+static std::vector<GLfloat> trackVerts;
+static std::vector<GLfloat> trackColors;
+static std::vector<GLfloat> trackTexCoords;
+static size_t trackCount = 0;
+
+// make room for the marks of a list (at most two quads of 6 vertices each)
+static void reserveTrackQuads(size_t marks)
+{
+    const size_t verts = trackCount + marks * 12;
+    if (trackVerts.size() < verts * 3)
+    {
+        trackVerts.resize(verts * 3);
+        trackColors.resize(verts * 4);
+        trackTexCoords.resize(verts * 2);
+    }
+}
+
+// add the quad (x0,y0)-(x1,y1) in the mark's local frame as two triangles
+static void addTrackQuad(const TrackEntry& te, float x0, float y0,
+                         float x1, float y1, const GLfloat color[4],
+                         bool texture)
+{
+    const float rad = te.angle * (float)(M_PI / 180.0);
+    const float c = cosf(rad);
+    const float s = sinf(rad);
+    const float lx[6] = { x0, x1, x0, x1, x1, x0 };
+    const float ly[6] = { y0, y0, y1, y0, y1, y1 };
+    static const float tex[12] = { 0.0f, 0.0f,  1.0f, 0.0f,  0.0f, 1.0f,
+                                   1.0f, 0.0f,  1.0f, 1.0f,  0.0f, 1.0f
+                                 };
+    // plain pointers: std::vector calls are slow in unoptimized builds
+    GLfloat* v = &trackVerts[trackCount * 3];
+    GLfloat* col = &trackColors[trackCount * 4];
+    for (int i = 0; i < 6; i++)
+    {
+        v[0] = te.pos[0] + c * lx[i] - s * ly[i];
+        v[1] = te.pos[1] + s * lx[i] + c * ly[i];
+        v[2] = te.pos[2];
+        v += 3;
+        col[0] = color[0];
+        col[1] = color[1];
+        col[2] = color[2];
+        col[3] = color[3];
+        col += 4;
+    }
+    if (texture)
+        memcpy(&trackTexCoords[trackCount * 2], tex, sizeof(tex));
+    trackCount += 6;
+}
+
+static void flushTrackQuads(bool texture)
+{
+    if (trackCount > 0)
+    {
+        glDisableClientState(GL_NORMAL_ARRAY);
+        if (!texture)
+            glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+        glEnableClientState(GL_COLOR_ARRAY);
+        glVertexPointer(3, GL_FLOAT, 0, trackVerts.data());
+        glColorPointer(4, GL_FLOAT, 0, trackColors.data());
+        if (texture)
+            glTexCoordPointer(2, GL_FLOAT, 0, trackTexCoords.data());
+        glDrawArrays(GL_TRIANGLES, 0, (GLsizei)trackCount);
+        glDisableClientState(GL_COLOR_ARRAY);
+        if (!texture)
+            glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+        glEnableClientState(GL_NORMAL_ARRAY);
+        // the current color is undefined after using a color array
+        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+    trackCount = 0;
+}
+
+
+static void addPuddle(const TrackEntry& te)
 {
     const float ratio = (te.lifeTime / TrackFadeTime);
     const float scale = 2.0f * ratio;
     const float offset = te.scale * TreadMiddle;
+    const GLfloat color[4] = { 1.0f, 1.0f, 1.0f, 1.0f - ratio };
 
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f - ratio);
-
-    glPushMatrix();
-    {
-        glTranslatef(te.pos[0], te.pos[1], te.pos[2]);
-        glRotatef(te.angle, 0.0f, 0.0f, 1.0f);
-        glTranslatef(0.0f, +offset, 0.0f);
-        glScalef(scale, scale, 1.0f);
-        glBegin(GL_TRIANGLE_STRIP);
-        {
-            glTexCoord2f(0.0f, 0.0f);
-            glVertex3f(-1.0f, -1.0f, 0.0f);
-            glTexCoord2f(1.0f, 0.0f);
-            glVertex3f(+1.0f, -1.0f, 0.0f);
-            glTexCoord2f(0.0f, 1.0f);
-            glVertex3f(-1.0f, +1.0f, 0.0f);
-            glTexCoord2f(1.0f, 1.0f);
-            glVertex3f(+1.0f, +1.0f, 0.0f);
-        }
-        glEnd();
-    }
-    glPopMatrix();
-
+    addTrackQuad(te, -scale, offset - scale, +scale, offset + scale,
+                 color, true);
     // Narrow tanks only need 1 puddle
     if (offset > 0.01f)
-    {
-        glPushMatrix();
-        {
-            glTranslatef(te.pos[0], te.pos[1], te.pos[2]);
-            glRotatef(te.angle, 0.0f, 0.0f, 1.0f);
-            glTranslatef(0.0f, -offset, 0.0f);
-            glScalef(scale, scale, 1.0f);
+        addTrackQuad(te, -scale, -offset - scale, +scale, -offset + scale,
+                     color, true);
+}
 
-            glBegin(GL_TRIANGLE_STRIP);
-            {
-                glTexCoord2f(0.0f, 0.0f);
-                glVertex3f(-1.0f, -1.0f, 0.0f);
-                glTexCoord2f(1.0f, 0.0f);
-                glVertex3f(+1.0f, -1.0f, 0.0f);
-                glTexCoord2f(0.0f, 1.0f);
-                glVertex3f(-1.0f, +1.0f, 0.0f);
-                glTexCoord2f(1.0f, 1.0f);
-                glVertex3f(+1.0f, +1.0f, 0.0f);
-            }
-            glEnd();
-        }
-        glPopMatrix();
-    }
 
-    return;
+static void addTreads(const TrackEntry& te)
+{
+    const float halfWidth = 0.5f * TreadMarkWidth;
+    const float ratio = (te.lifeTime / TrackFadeTime);
+    const GLfloat color[4] = { 0.0f, 0.0f, 0.0f, 1.0f - ratio };
+
+    if ((te.sides & LeftTread) != 0)
+        addTrackQuad(te, -halfWidth, +TreadInside * te.scale,
+                     +halfWidth, +TreadOutside * te.scale, color, false);
+    if ((te.sides & RightTread) != 0)
+        addTrackQuad(te, -halfWidth, -TreadOutside * te.scale,
+                     +halfWidth, -TreadInside * te.scale, color, false);
+}
+
+
+static size_t countTracks(TrackList& list)
+{
+    size_t count = 0;
+    for (TrackEntry* ptr = list.getStart(); ptr != NULL; ptr = ptr->getNext())
+        count++;
+    return count;
+}
+
+
+static void drawPuddles(TrackList& list)
+{
+    if (!TrackFadeTime)
+        return;
+    reserveTrackQuads(countTracks(list));
+    for (TrackEntry* ptr = list.getStart(); ptr != NULL; ptr = ptr->getNext())
+        addPuddle(*ptr);
+    flushTrackQuads(true);
+}
+
+
+static void drawTreads(TrackList& list)
+{
+    if (!TrackFadeTime)
+        return;
+    reserveTrackQuads(countTracks(list));
+    for (TrackEntry* ptr = list.getStart(); ptr != NULL; ptr = ptr->getNext())
+        addTreads(*ptr);
+    flushTrackQuads(false);
+}
+
+
+// single marks, for the scene node rendering without zbuffer
+static void drawPuddle(const TrackEntry& te)
+{
+    if (!TrackFadeTime)
+        return;
+    reserveTrackQuads(1);
+    addPuddle(te);
+    flushTrackQuads(true);
 }
 
 
@@ -737,27 +831,9 @@ static void drawTreads(const TrackEntry& te)
 {
     if (!TrackFadeTime)
         return;
-
-    const float ratio = (te.lifeTime / TrackFadeTime);
-
-    glColor4f(0.0f, 0.0f, 0.0f, 1.0f - ratio);
-
-    glPushMatrix();
-    {
-        glTranslatef(te.pos[0], te.pos[1], te.pos[2]);
-        glRotatef(te.angle, 0.0f, 0.0f, 1.0f);
-        glScalef(1.0f, te.scale, 1.0f);
-
-        const float halfWidth = 0.5f * TreadMarkWidth;
-
-        if ((te.sides & LeftTread) != 0)
-            glRectf(-halfWidth, +TreadInside, +halfWidth, +TreadOutside);
-        if ((te.sides & RightTread) != 0)
-            glRectf(-halfWidth, -TreadOutside, +halfWidth, -TreadInside);
-    }
-    glPopMatrix();
-
-    return;
+    reserveTrackQuads(1);
+    addTreads(te);
+    flushTrackQuads(false);
 }
 
 
