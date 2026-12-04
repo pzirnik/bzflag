@@ -107,7 +107,11 @@ const char*     getProtocolVersion()
 
 const char*     getServerVersion()
 {
-    static std::string serverVersion = std::string("BZFS") + getProtocolVersion();
+    // VR port: modified clients must not join public servers (see README,
+    // "modified clients"), so the VR build uses its own 4-character prefix
+    // instead of "BZFS" (suggested by upstream). The whole string must stay
+    // 8 characters. Servers for VR players must be built with the same prefix.
+    static std::string serverVersion = std::string("BZVR") + getProtocolVersion();
     return serverVersion.c_str();
 }
 

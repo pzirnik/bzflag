@@ -118,5 +118,9 @@ not necessary.
 
 ## Known limitations
 
+- Looking around freely in VR is an advantage over normal clients. To keep
+  public games fair, this version uses its own network protocol (`BZVR`): it
+  only shows and joins servers built for it, not the public BZFlag servers.
+  PC players need a client built with the same protocol to join.
 - Starting your own server on the headset is not possible yet.
 - Some maps with many decorative objects can lower the frame rate.
