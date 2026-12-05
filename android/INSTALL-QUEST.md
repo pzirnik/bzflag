@@ -81,6 +81,11 @@ Once you're in the game, press the **right thumbstick** to start (spawn).
 Look around freely: the tank keeps driving in its own direction. Turning is
 done with the thumbstick.
 
+**Tank steering:** under **Options → Display Settings → VR Steering** you can
+choose **Tank Treads**: then each thumbstick's up/down drives the tread on its
+side, like a real tank. Both forward: straight ahead; one stick only: a curve;
+both in opposite directions: turning on the spot (fastest).
+
 ### Against motion sickness
 
 Under **Options → Display Settings** there are:

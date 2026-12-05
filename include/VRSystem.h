@@ -103,6 +103,16 @@ public:
     /** game controls (state as of the last beginFrame()) */
     enum Hand { LeftHand = 0, RightHand = 1 };
     virtual void    getThumbstick(Hand hand, float& x, float& y) const = 0;
+    /** steering like a real tank: each thumbstick's up/down drives the
+        tread on its side (see VRJoystick in OpenXRSystem.cxx) */
+    void            setTankDrive(bool on)
+    {
+        tankDrive = on;
+    }
+    bool            getTankDrive() const
+    {
+        return tankDrive;
+    }
     /** bit set of buttons, reported to the game as joystick buttons:
         bit 0 = A, 1 = X, 2 = right grip, 3 = left grip,
         4 = right thumbstick click, 5 = both thumbrests touched (chat) */
@@ -111,6 +121,9 @@ public:
     /** display refresh rate in Hz (the nearest one the headset supports;
         ignored if it can't be changed) */
     virtual void    setRefreshRate(float hz) = 0;
+
+private:
+    bool            tankDrive = false;
 };
 
 #endif // BZF_VRSYSTEM_H

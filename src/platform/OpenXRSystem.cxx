@@ -1360,6 +1360,10 @@ VRSystem* VRSystem::get()
 /* The Quest controllers as a joystick for the game:
  *  x = turn (left or right thumbstick, whichever is pushed further),
  *  y = speed (left thumbstick), buttons as in VRSystem::getButtons().
+ * Tank drive (VRSystem::setTankDrive()): the left thumbstick's up/down
+ *  drives the left tread, the right one's the right tread: speed = their
+ *  average, turn = their difference (one tread: a curve; both opposite:
+ *  turning on the spot, fastest).
  * Axes follow the SDL convention: x right positive, y down positive. */
 class VRJoystick : public BzfJoystick
 {
@@ -1377,6 +1381,13 @@ public:
         float lx, ly, rx, ry;
         vr->getThumbstick(VRSystem::LeftHand, lx, ly);
         vr->getThumbstick(VRSystem::RightHand, rx, ry);
+        if (vr->getTankDrive())
+        {
+            // left tread forward, right one back: turn right
+            x = 0.5f * (ly - ry);
+            y = -0.5f * (ly + ry);
+            return;
+        }
         x = (fabsf(rx) > fabsf(lx)) ? rx : lx;
         y = -ly;
     }

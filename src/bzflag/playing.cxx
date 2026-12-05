@@ -6614,6 +6614,9 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
     vr->setUIPointerEnabled(pointerUI);
     setVRUILayout(vr, fov);
 
+    // steering: vrTankDrive (0 = thumbsticks, 1 = tank treads)
+    vr->setTankDrive(BZDB.isTrue("vrTankDrive"));
+
     // display refresh rate: vrRefreshRate (72 = Quest default, 90, 120)
     vr->setRefreshRate(BZDB.isSet("vrRefreshRate") ? BZDB.eval("vrRefreshRate") : 72.0f);
     if (!vr->beginFrame())
