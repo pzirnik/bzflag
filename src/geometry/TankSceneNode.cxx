@@ -157,6 +157,12 @@ void TankSceneNode::move(const GLfloat pos[3], const GLfloat forward[3])
 }
 
 
+void TankSceneNode::setTurretAngle(float radians)
+{
+    turretAngle = (float)(180.0 / M_PI) * radians;
+}
+
+
 void TankSceneNode::addTreadOffsets(float left, float right)
 {
     const float wheelScale = TankGeometryUtils::getWheelScale();
@@ -1211,6 +1217,15 @@ void TankSceneNode::TankRenderNode::renderPart(TankPart part)
             return;
     }
 
+    // VR port: the turret and barrel turn around the tank's center
+    const bool turretTurned = (part == Turret || part == Barrel) &&
+                              sceneNode->turretAngle != 0.0f;
+    if (turretTurned)
+    {
+        glPushMatrix();
+        glRotatef(sceneNode->turretAngle, 0.0f, 0.0f, 1.0f);
+    }
+
     // apply explosion transform
     TankDeathOverride::DeathParams params(explodeFraction,fvec4(color[0],color[1],color[2],color[3]));
 
@@ -1264,6 +1279,8 @@ void TankSceneNode::TankRenderNode::renderPart(TankPart part)
 
     // restore modelview transform
     if (isExploding)
+        glPopMatrix();
+    if (turretTurned)
         glPopMatrix();
 
     return;

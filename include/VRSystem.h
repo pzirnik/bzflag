@@ -113,6 +113,16 @@ public:
     {
         return tankDrive;
     }
+    /** turret steering: the left thumbstick drives and turns the tank,
+        the right one only turns the turret (read by the game itself) */
+    void            setTurretSteering(bool on)
+    {
+        turretSteering = on;
+    }
+    bool            getTurretSteering() const
+    {
+        return turretSteering;
+    }
     /** bit set of buttons, reported to the game as joystick buttons:
         bit 0 = A, 1 = X, 2 = right grip, 3 = left grip,
         4 = right thumbstick click, 5 = both thumbrests touched (chat) */
@@ -124,6 +134,7 @@ public:
 
 private:
     bool            tankDrive = false;
+    bool            turretSteering = false;
 };
 
 #endif // BZF_VRSYSTEM_H

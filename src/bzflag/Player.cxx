@@ -92,6 +92,7 @@ Player::Player(const PlayerId& _id, TeamColor _team,
 
     apparentVelocity[0] = apparentVelocity[1] = apparentVelocity[2] = 0.0f;
     inputTimestamp = 0.0f;
+    inputTurretAngle = 0.0f;
 
     reportedHits = 0;
     computedHits = 0;
@@ -232,8 +233,10 @@ void Player::getMuzzle(float* m) const
         front = front + (dimensionsRate[0] * 0.1f);
     front = front + 0.1f;
 
-    m[0] = state.pos[0] + (front * forward[0]);
-    m[1] = state.pos[1] + (front * forward[1]);
+    float aim[3];
+    getAimForward(aim);
+    m[0] = state.pos[0] + (front * aim[0]);
+    m[1] = state.pos[1] + (front * aim[1]);
     const float height = BZDB.eval(StateDatabase::BZDB_MUZZLEHEIGHT);
     m[2] = state.pos[2] + (height * dimensionsScale[2]);
     return;
@@ -880,6 +883,7 @@ void Player::addToScene(SceneDatabase* scene, TeamColor effectiveTeam,
 
     // place the tank
     tankNode->move(state.pos, forward);
+    tankNode->setTurretAngle(state.turretAngle);
 
     // only use dimensions if we aren't at steady state.
     // this is done because it's more expensive to use
@@ -1298,6 +1302,8 @@ bool Player::isDeadReckoningWrong() const
     }
 
     float angleTolerance = BZDB.eval(StateDatabase::BZDB_ANGLETOLERANCE);
+    if (fabsf(state.turretAngle - inputTurretAngle) > angleTolerance)
+        return true;
     if (fabsf(state.azimuth - predictedAzimuth) > angleTolerance)
     {
         logDebugMessage(4,"state.azimuth = %f, predictedAzimuth = %f\n",
@@ -1434,6 +1440,7 @@ void Player::setDeadReckoning()
     memcpy(inputPos, state.pos, sizeof(float[3]));
     memcpy(inputVel, state.velocity, sizeof(float[3]));
     inputPhyDrv = state.phydrv;
+    inputTurretAngle = state.turretAngle;
 
     //
     // pre-calculate some stuff for dead reckoning

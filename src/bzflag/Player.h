@@ -53,7 +53,8 @@ const int PlayerUpdatePLenMax =
     sizeof(int32_t)   + // physics driver     (conditional)
     sizeof(int16_t)   + // user speed         (conditional)
     sizeof(int16_t)   + // user angular velocity  (conditional)
-    sizeof(uint8_t);    // sounds         (conditional)
+    sizeof(uint8_t)   + // sounds         (conditional)
+    sizeof(int16_t);    // turret angle   (conditional, VR port)
 
 
 class Player
@@ -79,6 +80,11 @@ public:
     float     getAngle() const;
     const float*  getForward() const;
     const float*  getVelocity() const;
+    // VR port: the turret can turn against the tank (shots go its way)
+    float     getTurretAngle() const;
+    void      setTurretAngle(float angle);
+    float     getAimAngle() const;
+    void      getAimForward(float* dir) const;
 
     float     getAngularVelocity() const;
     int       getPhysicsDriver() const;
@@ -341,6 +347,7 @@ private:
     float inputTurnCenter[2]; // tank turn center
     float inputTurnVector[2]; // tank turn vector
     int   inputPhyDrv;        // physics driver
+    float inputTurretAngle;   // turret angle (VR port)
 
     // average difference between time source and time destination
     float         deltaTime;
@@ -426,6 +433,29 @@ inline const float* Player::getDimensions() const
 inline const float* Player::getForward() const
 {
     return forward;
+}
+
+inline float        Player::getTurretAngle() const
+{
+    return state.turretAngle;
+}
+
+inline void     Player::setTurretAngle(float angle)
+{
+    state.turretAngle = angle;
+}
+
+inline float        Player::getAimAngle() const
+{
+    return state.azimuth + state.turretAngle;
+}
+
+inline void     Player::getAimForward(float* dir) const
+{
+    const float a = getAimAngle();
+    dir[0] = cosf(a);
+    dir[1] = sinf(a);
+    dir[2] = 0.0f;
 }
 
 inline const float* Player::getVelocity() const

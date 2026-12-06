@@ -1244,7 +1244,8 @@ bool            LocalPlayer::fireShot()
         if (handicap > 0.0f)
         {
             const float speedAd = 1.0f + (handicap * (BZDB.eval(StateDatabase::BZDB_HANDICAPSHOTAD) - 1.0f));
-            const float* dir = getForward();
+            float dir[3];
+            getAimForward(dir);
             const float* tankVel = getVelocity();
             const float shotSpeed = speedAd * BZDB.eval(StateDatabase::BZDB_SHOTSPEED);
             firingInfo.shot.vel[0] = tankVel[0] + shotSpeed * dir[0];
@@ -1272,7 +1273,7 @@ bool            LocalPlayer::fireShot()
     server->sendBeginShot(firingInfo);
 
     if (BZDB.isTrue("enableLocalShotEffect") && SceneRenderer::instance().useQuality() >= 2)
-        EFFECTS.addShotEffect(getColor(), firingInfo.shot.pos, getAngle(), getVelocity());
+        EFFECTS.addShotEffect(getColor(), firingInfo.shot.pos, getAimAngle(), getVelocity());
 
     if (gettingSound)
     {
@@ -1303,7 +1304,9 @@ bool            LocalPlayer::fireShot()
         }
     }
 
-    shotStatistics.recordFire(firingInfo.flagType,getForward(),firingInfo.shot.vel);
+    float aimDir[3];
+    getAimForward(aimDir);
+    shotStatistics.recordFire(firingInfo.flagType,aimDir,firingInfo.shot.vel);
 
     if (getFlag() == Flags::TriggerHappy)
     {

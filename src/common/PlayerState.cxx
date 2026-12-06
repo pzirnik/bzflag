@@ -45,6 +45,7 @@ PlayerState::PlayerState()
     userAngVel = 0.0f;
     jumpJetsScale = 0.0f;
     sounds = NoSounds;
+    turretAngle = 0.0f;
 }
 
 
@@ -62,6 +63,13 @@ static float clampedValue(float input, float max)
 void*   PlayerState::pack(void* buf, uint16_t& code)
 {
     order++;
+
+    // VR port: a turned turret is sent at the end (an optional field the
+    // server relays unchanged)
+    if (fabsf(turretAngle) > 0.0001f)
+        status |= TurretAim;
+    else
+        status &= ~TurretAim;
 
     buf = nboPackInt(buf, int32_t(order));
     buf = nboPackShort(buf, int16_t(status));
@@ -139,6 +147,16 @@ void*   PlayerState::pack(void* buf, uint16_t& code)
 
     if ((status & PlaySound) != 0)
         buf = nboPackUByte(buf, sounds);
+
+    if ((status & TurretAim) != 0)
+    {
+        float angle = fmodf(turretAngle, (float)M_PI * 2.0f);
+        if (angle > M_PI)
+            angle -= (float)(M_PI * 2.0);
+        else if (angle < -M_PI)
+            angle += (float)(M_PI * 2.0);
+        buf = nboPackShort(buf, (int16_t)((angle * smallScale) / M_PI));
+    }
 
     return buf;
 }
@@ -218,6 +236,15 @@ const void* PlayerState::unpack(const void* buf, uint16_t code)
         buf = nboUnpackUByte(buf, sounds);
     else
         sounds = NoSounds;
+
+    if ((inStatus & TurretAim) != 0)
+    {
+        int16_t turretShort;
+        buf = nboUnpackShort(buf, turretShort);
+        turretAngle = (float)((turretShort * M_PI) / smallScale);
+    }
+    else
+        turretAngle = 0.0f;
 
     return buf;
 }

@@ -1364,6 +1364,8 @@ VRSystem* VRSystem::get()
  *  drives the left tread, the right one's the right tread: speed = their
  *  average, turn = their difference (one tread: a curve; both opposite:
  *  turning on the spot, fastest).
+ * Turret steering (VRSystem::setTurretSteering()): only the left thumbstick
+ *  drives and turns, the right one turns the turret (see playing.cxx).
  * Axes follow the SDL convention: x right positive, y down positive. */
 class VRJoystick : public BzfJoystick
 {
@@ -1386,6 +1388,12 @@ public:
             // left tread forward, right one back: turn right
             x = 0.5f * (ly - ry);
             y = -0.5f * (ly + ry);
+            return;
+        }
+        if (vr->getTurretSteering())
+        {
+            x = lx;
+            y = -ly;
             return;
         }
         x = (fabsf(rx) > fabsf(lx)) ? rx : lx;

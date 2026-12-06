@@ -178,7 +178,7 @@ void RadarRenderer::drawTank(const float pos[3], const Player* player, bool useS
         size = 0.5f;
 
     // NOTE: myTank was checked in render()
-    const float myAngle = LocalPlayer::getMyTank()->getAngle();
+    const float myAngle = LocalPlayer::getMyTank()->getAimAngle();
 
     // draw the tank
     if (useSquares || !useTankDimensions)
@@ -279,7 +279,7 @@ void RadarRenderer::drawFlagOnTank()
     glPushMatrix();
 
     // align it to the screen axes
-    const float angle = LocalPlayer::getMyTank()->getAngle();
+    const float angle = LocalPlayer::getMyTank()->getAimAngle();
     glRotatef(float(angle * 180.0 / M_PI), 0.0f, 0.0f, 1.0f);
 
     float tankRadius = BZDBCache::tankRadius;
@@ -551,7 +551,7 @@ void RadarRenderer::render(SceneRenderer& renderer, bool blank, bool observer)
 
         // relative to my tank
         const float* myPos = myTank->getPosition();
-        const float myAngle = myTank->getAngle();
+        const float myAngle = myTank->getAimAngle();
 
         // draw the view angle below stuff
         // view frustum edges

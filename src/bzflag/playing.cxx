@@ -1269,6 +1269,14 @@ static int vrLookLock()
     return BZDB.isSet("vrLookLock") ? BZDB.evalInt("vrLookLock") : 0;
 }
 
+// VR Steering "Turret" (vrTankDrive 2): the right thumbstick turns the
+// turret (and the view with it), the left one drives the tank
+static bool vrTurretMode()
+{
+    return VRSystem::current() && BZDB.isSet("vrTankDrive") &&
+           BZDB.evalInt("vrTankDrive") == 2;
+}
+
 static float vrHeadYaw = 0.0f;      // head yaw from the view's front, left positive
 static float vrLookAnchor = 0.0f;   // mode 1: world heading of the view's front
 static bool vrLookAnchorValid = false;
@@ -1292,7 +1300,7 @@ static float vrLookLockRotation(float rotation)
         const float away = fabsf(vrHeadYaw) * (float)(180.0 / M_PI);
         return rotation * std::min(1.0f, std::max(0.0f, (40.0f - away) / 20.0f));
     }
-    if (mode != 1)
+    if (mode != 1 || vrTurretMode())
         return rotation;
 
     static TimeKeeper last = TimeKeeper::getCurrent();
@@ -3317,7 +3325,7 @@ static void     handleServerMessage(bool human, uint16_t code,
                             || BZDB.isTrue("enableLocalShotEffect"))
                     {
                         EFFECTS.addShotEffect(shooter->getColor(), shotPos,
-                                              shooter->getAngle(),
+                                              shooter->getAimAngle(),
                                               shooter->getVelocity());
                     }
                 }
@@ -4665,8 +4673,8 @@ static bool isFriendly(const Player *target)
 void setLookAtMarker(void)
 {
     // get info about my tank
-    const float c = cosf(- myTank->getAngle());
-    const float s = sinf(- myTank->getAngle());
+    const float c = cosf(- myTank->getAimAngle());
+    const float s = sinf(- myTank->getAimAngle());
     const float *p = myTank->getPosition();
     const fvec3 myPos(p[0],p[1],p[2]);
 
@@ -4774,8 +4782,8 @@ static inline bool tankHasShotType(const Player* tank, const FlagType* ft)
 void setTarget()
 {
     // get info about my tank
-    const float c = cosf(-myTank->getAngle());
-    const float s = sinf(-myTank->getAngle());
+    const float c = cosf(-myTank->getAimAngle());
+    const float s = sinf(-myTank->getAimAngle());
     const float x0 = myTank->getPosition()[0];
     const float y0 = myTank->getPosition()[1];
 
@@ -4892,8 +4900,8 @@ static void setHuntTarget()
         return;
 
     // get info about my tank
-    const float c = cosf(-myTank->getAngle());
-    const float s = sinf(-myTank->getAngle());
+    const float c = cosf(-myTank->getAimAngle());
+    const float s = sinf(-myTank->getAimAngle());
     const float x0 = myTank->getPosition()[0];
     const float y0 = myTank->getPosition()[1];
 
@@ -5507,7 +5515,7 @@ static void enteringServer(const void *buf)
     // initialize some other stuff
     updateFlag(Flags::Null);
     updateHighScores();
-    hud->setHeading(myTank->getAngle());
+    hud->setHeading(myTank->getAimAngle());
     hud->setAltitude(myTank->getPosition()[2]);
     hud->setTimeLeft((uint32_t)~0);
     fireButton = false;
@@ -6224,11 +6232,22 @@ static bool trackPlayerShot(Player* target,
     return false;
 }
 
+// the own tank's treads (Display Treads); always with VR turret steering,
+// they show where the tank drives while the turret is turned
+static bool showMyTreads()
+{
+#ifdef HAVE_OPENXR
+    if (vrTurretMode())
+        return true;
+#endif
+    return BZDB.isTrue("showTreads");
+}
+
 static void setupNearPlane()
 {
     NearPlane = NearPlaneNormal;
 
-    const bool showTreads = BZDB.isTrue("showTreads");
+    const bool showTreads = showMyTreads();
     if (!showTreads || !myTank)
         return;
 
@@ -6569,6 +6588,47 @@ static void drawVRAimMarker(const float* eyePoint, float tankYaw)
     glPopMatrix();
 }
 
+// turret steering: the right thumbstick turns the turret (vrTurretSpeed,
+// degrees per second, default 90); straight ahead again outside it
+static void vrUpdateTurret(VRSystem* vr)
+{
+    static TimeKeeper last = TimeKeeper::getCurrent();
+    const TimeKeeper now = TimeKeeper::getCurrent();
+    const float dt = std::min(0.1f, std::max(0.0f, (float)(now - last)));
+    last = now;
+    if (!myTank)
+        return;
+    if (!vrTurretMode() || !myTank->isAlive() || myTank->isPaused())
+    {
+        myTank->setTurretAngle(0.0f);
+        return;
+    }
+    if (HUDDialogStack::get()->isActive() || vrKeyboardVisible())
+        return;
+    float x, y;
+    vr->getThumbstick(VRSystem::RightHand, x, y);
+    const float deadZone = 0.15f;
+    const float speed = (BZDB.isSet("vrTurretSpeed") ? BZDB.eval("vrTurretSpeed") : 90.0f) *
+                        (float)(M_PI / 180.0);
+    const float angle = myTank->getTurretAngle();
+    if (fabsf(x) >= deadZone && fabsf(x) >= y)
+    {
+        x = (x > 0.0f ? x - deadZone : x + deadZone) / (1.0f - deadZone);
+        // stick right: turn right (angles are left positive)
+        myTank->setTurretAngle(vrWrapAngle(angle - x * speed * dt));
+    }
+    else if (y >= deadZone)
+    {
+        // stick up: turn back to the front, the short way, at turret speed
+        const float step = (y - deadZone) / (1.0f - deadZone) * speed * dt;
+        if (fabsf(angle) <= step)
+            myTank->setTurretAngle(0.0f);
+        else
+            myTank->setTurretAngle(angle > 0.0f ? angle - step : angle + step);
+    }
+}
+
+
 static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* targetPoint,
                         float fov, float dt)
 {
@@ -6614,8 +6674,11 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
     vr->setUIPointerEnabled(pointerUI);
     setVRUILayout(vr, fov);
 
-    // steering: vrTankDrive (0 = thumbsticks, 1 = tank treads)
-    vr->setTankDrive(BZDB.isTrue("vrTankDrive"));
+    // steering: vrTankDrive (0 = thumbsticks, 1 = tank treads, 2 = turret)
+    const int steering = BZDB.isSet("vrTankDrive") ? BZDB.evalInt("vrTankDrive") : 0;
+    vr->setTankDrive(steering == 1);
+    vr->setTurretSteering(steering == 2);
+    vrUpdateTurret(vr);
 
     // display refresh rate: vrRefreshRate (72 = Quest default, 90, 120)
     vr->setRefreshRate(BZDB.isSet("vrRefreshRate") ? BZDB.eval("vrRefreshRate") : 72.0f);
@@ -6644,7 +6707,7 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         }
         // look lock 1: the view's front is the anchor, not the tank's heading
         float baseYaw = tankYaw;
-        const bool lookAnchored = vrLookLock() == 1 && myTank && myTank->isAlive() &&
+        const bool lookAnchored = vrLookLock() == 1 && !vrTurretMode() && myTank && myTank->isAlive() &&
                                   !myTank->isPaused() && !ROAM.isRoaming();
         if (!lookAnchored)
             vrLookAnchorValid = false;
@@ -6835,8 +6898,11 @@ void drawFrame(const float dt)
         else
         {
             myTankPos = myTank->getPosition();
-            myTankDir = myTank->getForward();
-            myTankAngle = myTank->getAngle();
+            // the view looks along the turret (VR turret steering)
+            static float aimDir[3];
+            myTank->getAimForward(aimDir);
+            myTankDir = aimDir;
+            myTankAngle = myTank->getAimAngle();
             muzzleHeight = myTank->getMuzzleHeight();
 
             if (myTank->getFlag() == Flags::WideAngle)
@@ -6869,7 +6935,8 @@ void drawFrame(const float dt)
                     target = ROAM.getTargetTank();
                 else
                     target = myTank;
-                const float *targetTankDir = target->getForward();
+                static float targetTankDir[3];
+                target->getAimForward(targetTankDir);   // along the turret
                 // fixed camera tracking target
                 if (ROAM.getMode() == Roaming::roamViewTrack)
                 {
@@ -6995,7 +7062,7 @@ void drawFrame(const float dt)
 
             int i;
             const bool seerView = (myTank->getFlag() == Flags::Seer);
-            const bool showTreads = BZDB.isTrue("showTreads");
+            const bool showTreads = showMyTreads();
 
             // add my tank if required
             const bool inCockpit = (!devDriving || (ROAM.getMode() == Roaming::roamViewFP));

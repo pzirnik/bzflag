@@ -32,7 +32,8 @@ public:
         OnDriver =    (1 << 7),   // tank is on a physics driver
         UserInputs =  (1 << 8),   // user speed and angvel are sent
         JumpJets =    (1 << 9),   // tank has jump jets on
-        PlaySound =   (1 << 10)   // play one or more sounds
+        PlaySound =   (1 << 10),  // play one or more sounds
+        TurretAim =   (1 << 11)   // VR port: turretAngle is sent
     };
 
     enum PStatusSounds
@@ -60,6 +61,10 @@ public:
     float   userSpeed;  // user's desired angular velocity
     float   userAngVel; // angular velocity of tank
     float   jumpJetsScale;  // angular velocity of tank
+
+    // VR port: the turret's angle from the tank's front (radians, left
+    // positive); shots and the barrel point this way
+    float   turretAngle;
 
     // used to avoid awkward remote bouncy sounds
     uint8_t sounds;     // for playing sounds

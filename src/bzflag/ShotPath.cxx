@@ -31,7 +31,8 @@ FiringInfo::FiringInfo(const BaseLocalPlayer& tank, int id)
     shot.player = tank.getId();
     shot.id = uint16_t(id);
     tank.getMuzzle(shot.pos);
-    const float* dir = tank.getForward();
+    float dir[3];
+    tank.getAimForward(dir);    // the turret's direction (VR port)
     const float* tankVel = tank.getVelocity();
     float shotSpeed = BZDB.eval(StateDatabase::BZDB_SHOTSPEED);
     shot.vel[0] = tankVel[0] + shotSpeed * dir[0];

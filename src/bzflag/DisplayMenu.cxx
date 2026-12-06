@@ -296,6 +296,7 @@ DisplayMenu::DisplayMenu() : formatMenu(NULL)
     options = &option->getList();
     options->push_back(std::string("Thumbsticks"));
     options->push_back(std::string("Tank Treads"));
+    options->push_back(std::string("Turret"));
     option->update();
     listHUD.push_back(option);
 
@@ -502,7 +503,9 @@ void            DisplayMenu::resize(int _width, int _height)
             ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));
             const int lock = BZDB.isSet("vrLookLock") ? BZDB.evalInt("vrLookLock") : 0;
             ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(lock, 0), 3));
-            ((HUDuiList*)listHUD[i++])->setIndex(BZDB.isTrue("vrTankDrive") ? 1 : 0);
+            ((HUDuiList*)listHUD[i++])->setIndex(BZDB.isSet("vrTankDrive") &&
+                    BZDB.evalInt("vrTankDrive") == 2 ? 2 :
+                    BZDB.isTrue("vrTankDrive") ? 1 : 0);
             const bool split = !BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1;
             ((HUDuiList*)listHUD[i++])->setIndex(split ? 1 : 0);
             const int hz = BZDB.isSet("vrRefreshRate") ? BZDB.evalInt("vrRefreshRate") : 72;
@@ -584,7 +587,7 @@ void            DisplayMenu::callback(HUDuiControl* w, const void* data)
         break;
     }
     case 'D':
-        BZDB.set("vrTankDrive", list->getIndex() == 1 ? "1" : "0");
+        BZDB.set("vrTankDrive", TextUtils::format("%d", list->getIndex()));
         break;
     case 'P':
         BZDB.set("vrPanelLayout", TextUtils::format("%d", list->getIndex()));

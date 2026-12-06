@@ -107,6 +107,8 @@ public:
     ~TankSceneNode();
 
     void        move(const GLfloat pos[3], const GLfloat forward[3]);
+    // VR port: turret and barrel turned against the body (radians, left +)
+    void        setTurretAngle(float radians);
 
     void        setColor(GLfloat r, GLfloat g,
                          GLfloat b, GLfloat a = 1.0f);
@@ -206,6 +208,7 @@ protected:
 
 private:
     GLfloat     azimuth, elevation;
+    GLfloat     turretAngle = 0.0f;   // degrees
     GLfloat     baseRadius;
     float       dimensions[3]; // tank dimensions
     float       leftTreadOffset;

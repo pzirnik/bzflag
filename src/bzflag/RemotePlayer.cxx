@@ -38,7 +38,8 @@ RemotePlayer::~RemotePlayer()
 void            RemotePlayer::addShot(const FiringInfo& info)
 {
     float newpos[3];
-    const float *f = getForward();
+    float f[3];
+    getAimForward(f);   // the muzzle is on the turret (VR port)
     RemoteShotPath* newShot = new RemoteShotPath(info);
     int shotNum = int(newShot->getShotId() & 255);
 
