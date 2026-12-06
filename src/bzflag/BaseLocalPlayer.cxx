@@ -107,6 +107,7 @@ void BaseLocalPlayer::update(float inputDT)
         bbox[0][1] -= size;
         bbox[1][1] += size;
         bbox[1][2] += BZDBCache::tankHeight;
+        bbox[0][2] -= size;   // tilted on a slope it reaches lower (VR port)
 
         // do remaining update stuff
         doUpdate(dt);

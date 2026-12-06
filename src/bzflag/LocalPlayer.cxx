@@ -385,6 +385,7 @@ void            LocalPlayer::doUpdateMotion(float dt)
         {
             newVelocity[2] = oldVelocity[2];
             if ((lastObstacle != NULL) && !lastObstacle->isFlatTop()
+                    && !isDrivableSlope(lastObstacle, oldPosition)
                     && BZDB.isTrue(StateDatabase::BZDB_NOCLIMB))
             {
                 newVelocity[0] = 0.0f;
@@ -495,6 +496,17 @@ void            LocalPlayer::doUpdateMotion(float dt)
         = newVelocity[0] * newVelocity[0]
           + newVelocity[1] * newVelocity[1];
 
+    // VR port: slope driving.  a grounded tank that runs into a surface no
+    // steeper than _maxSlope is lifted onto it; going downhill it is kept
+    // on it instead of hopping down
+    const float slopeMinNz = getSlopeMinNormalZ();
+    const bool slopes = (slopeMinNz <= 1.0f) &&
+                        (location != Dead) && (location != Exploding) &&
+                        ((oldLocation == OnGround) || (oldLocation == OnBuilding));
+    const float slopeTan = slopes ?
+                           sqrtf(1.0f - slopeMinNz * slopeMinNz) / slopeMinNz : 0.0f;
+    const float halfDiag = hypotf(getDimensions()[0], getDimensions()[1]);
+
     for (int numSteps = 0; numSteps < MaxSteps; numSteps++)
     {
         // record position at beginning of time step
@@ -522,6 +534,9 @@ void            LocalPlayer::doUpdateMotion(float dt)
             }
         }
 
+        // the step's end (the bump code below may overwrite newPos)
+        const float stepPos[3] = { newPos[0], newPos[1], newPos[2] };
+
         // see if we hit anything.  if not then we're done.
         obstacle = getHitBuilding(tmpPos, tmpAzimuth, newPos, newAzimuth,
                                   phased, expelled);
@@ -547,6 +562,48 @@ void            LocalPlayer::doUpdateMotion(float dt)
                 newPos[0] += newVelocity[0] * (dt * 0.5f);
                 newPos[1] += newVelocity[1] * (dt * 0.5f);
                 break;
+            }
+        }
+
+        // drive up a slope
+        if (slopes && (newVelocity[2] <= 0.0f))
+        {
+            float n[3];
+            if (!getHitNormal(obstacle, tmpPos, tmpAzimuth, stepPos, newAzimuth, n))
+                obstacle->getNormal(stepPos, n);
+            const float dist = hypotf(stepPos[0] - tmpPos[0], stepPos[1] - tmpPos[1]);
+            const float turn = fabsf(newAzimuth - tmpAzimuth) * halfDiag;
+            const float maxLift = (dist + turn) * slopeTan + 0.02f;
+            const float baseZ = stepPos[2];
+            // a face that doesn't reach above the tank's bottom, like the
+            // hidden back of a ramp against a block, is no wall
+            const bool belowTank = obstacle->getExtents().maxs[2] <= baseZ + maxLift;
+            if (((n[2] >= slopeMinNz) && (n[2] < 0.999f)) || belowTank)
+            {
+                float liftPos[3] = { stepPos[0], stepPos[1], baseZ + maxLift };
+                bool liftExpelled;
+                const Obstacle* liftObs = slopeProbe(liftPos, newAzimuth, phased, liftExpelled);
+                if (!liftObs || !liftExpelled)
+                {
+                    // find the lowest free height
+                    float lo = 0.0f, hi = maxLift;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        const float mid = 0.5f * (lo + hi);
+                        liftPos[2] = baseZ + mid;
+                        liftObs = slopeProbe(liftPos, newAzimuth, phased, liftExpelled);
+                        if (liftObs && liftExpelled)
+                            lo = mid;
+                        else
+                            hi = mid;
+                    }
+                    newPos[0] = stepPos[0];
+                    newPos[1] = stepPos[1];
+                    newPos[2] = baseZ + hi;
+                    location = OnBuilding;
+                    lastObstacle = obstacle;
+                    break;
+                }
             }
         }
 
@@ -663,6 +720,41 @@ void            LocalPlayer::doUpdateMotion(float dt)
                 newAngVel = 0.0f;
             }
         }
+    }
+
+    // follow a slope down instead of driving off into the air
+    if (slopes && (location == OnGround) && (oldLocation == OnBuilding) &&
+            (newVelocity[2] <= 0.0f) && (newPos[2] > groundLimit))
+    {
+        const float dist = hypotf(newPos[0] - oldPosition[0], newPos[1] - oldPosition[1]);
+        const float turn = fabsf(newAzimuth - oldAzimuth) * halfDiag;
+        const float maxDrop = (dist + turn) * slopeTan + 0.05f;
+        const float topZ = newPos[2];
+        float probePos[3] = { newPos[0], newPos[1], std::max(topZ - maxDrop, groundLimit) };
+        bool probeExpelled;
+        const Obstacle* below = slopeProbe(probePos, newAzimuth, phased, probeExpelled);
+        if (below && probeExpelled)
+        {
+            if (isDrivableSlope(below, probePos) || below->isFlatTop())
+            {
+                // find the lowest free height
+                float lo = probePos[2], hi = topZ;
+                for (int i = 0; i < 8; i++)
+                {
+                    probePos[2] = 0.5f * (lo + hi);
+                    const Obstacle* o = slopeProbe(probePos, newAzimuth, phased, probeExpelled);
+                    if (o && probeExpelled)
+                        lo = probePos[2];
+                    else
+                        hi = probePos[2];
+                }
+                newPos[2] = hi;
+                location = OnBuilding;
+                lastObstacle = below;
+            }
+        }
+        else if (probePos[2] <= groundLimit)
+            newPos[2] = groundLimit; // reached the ground
     }
 
     // pick new location if we haven't already done so
@@ -937,6 +1029,27 @@ const Obstacle* LocalPlayer::getHitBuilding(const float* oldP, float oldA,
     }
 
     return obstacle;
+}
+
+
+const Obstacle* LocalPlayer::slopeProbe(const float* pos, float azimuth,
+        bool phased, bool& expelled)
+{
+    // a tiny downward sweep: sloped mesh faces only count as hit when the
+    // tank moves into them
+    const float above[3] = { pos[0], pos[1], pos[2] + 0.001f };
+    return getHitBuilding(above, azimuth, pos, azimuth, phased, expelled);
+}
+
+
+bool LocalPlayer::isDrivableSlope(const Obstacle* o, const float* pos) const
+{
+    const float minNz = getSlopeMinNormalZ();
+    if (minNz > 1.0f)
+        return false;
+    float n[3];
+    o->getNormal(pos, n);
+    return (n[2] >= minNz) && (n[2] < 0.999f);
 }
 
 
@@ -1255,7 +1368,9 @@ bool            LocalPlayer::fireShot()
         // Set _shotsKeepVerticalVelocity on the server if you want shots
         // to have the same vertical velocity as the tank when fired.
         // keeping shots moving horizontally makes the game more playable.
-        if (!BZDB.isTrue(StateDatabase::BZDB_SHOTSKEEPVERTICALV)) firingInfo.shot.vel[2] = 0.0f;
+        // VR port: shots still go up or down with the barrel on a slope
+        if (!BZDB.isTrue(StateDatabase::BZDB_SHOTSKEEPVERTICALV))
+            firingInfo.shot.vel[2] -= getVelocity()[2];
     }
 
     // make shot and put it in the table

@@ -129,6 +129,13 @@ Player::Player(const PlayerId& _id, TeamColor _team,
     }
     useDimensions = false;
 
+    tiltNormal[0] = tiltNormal[1] = 0.0f;
+    tiltNormal[2] = 1.0f;
+    tiltMid[0] = tiltMid[1] = 0.0f;
+    tiltMid[2] = 1.0f;
+    tiltDrop = 0.0f;
+    lastTiltTime = TimeKeeper::getTick();
+
     // setup alpha properties
     alpha = 1.0f;
     alphaRate = 0.0f;
@@ -233,13 +240,53 @@ void Player::getMuzzle(float* m) const
         front = front + (dimensionsRate[0] * 0.1f);
     front = front + 0.1f;
 
-    float aim[3];
-    getAimForward(aim);
-    m[0] = state.pos[0] + (front * aim[0]);
-    m[1] = state.pos[1] + (front * aim[1]);
+    const float a = getAimAngle();
     const float height = BZDB.eval(StateDatabase::BZDB_MUZZLEHEIGHT);
-    m[2] = state.pos[2] + (height * dimensionsScale[2]);
+    // on a slope the muzzle turns with the tank around the slope under it
+    float off[3] = { front * cosf(a), front * sinf(a), height * dimensionsScale[2] };
+    applyTilt(off);
+    m[0] = state.pos[0] + off[0];
+    m[1] = state.pos[1] + off[1];
+    m[2] = state.pos[2] - tiltDrop + off[2];
     return;
+}
+
+
+void Player::applyTilt(float* v) const
+{
+    // the smallest rotation from straight up to the slope's normal
+    const float* n = tiltNormal;
+    const float s2 = n[0] * n[0] + n[1] * n[1];
+    if (s2 < 1.0e-10f)
+        return;
+    const float u[3] = { -n[1], n[0], 0.0f };  // axis * sin
+    const float c = n[2];
+    const float uxv[3] = { u[1] * v[2] - u[2] * v[1],
+                           u[2] * v[0] - u[0] * v[2],
+                           u[0] * v[1] - u[1] * v[0]
+                         };
+    const float k = (u[0] * v[0] + u[1] * v[1]) * (1.0f - c) / s2;
+    for (int i = 0; i < 3; i++)
+        v[i] = v[i] * c + uxv[i] + u[i] * k;
+}
+
+
+void Player::getTiltedOffset(float height, float* off) const
+{
+    off[0] = off[1] = 0.0f;
+    off[2] = height;
+    applyTilt(off);
+    off[2] -= tiltDrop;
+}
+
+
+void Player::getEyePoint(float* eye) const
+{
+    float off[3] = { 0.0f, 0.0f, getMuzzleHeight() };
+    applyTilt(off);
+    eye[0] = state.pos[0] + off[0];
+    eye[1] = state.pos[1] + off[1];
+    eye[2] = state.pos[2] - tiltDrop + off[2];
 }
 
 
@@ -870,6 +917,136 @@ void Player::addRemoteSound(int sound)
 }
 
 
+float Player::getSlopeMinNormalZ()
+{
+    const float maxSlope = BZDB.eval("_maxSlope");
+    if (!(maxSlope > 0.0f) || (maxSlope >= 89.0f))
+        return 2.0f; // off
+    return cosf(maxSlope * (float)(M_PI / 180.0));
+}
+
+
+// VR port: height of the ground or the highest surface below a point
+static float groundHeightBelow(float x, float y, float top, float depth)
+{
+    const float origin[3] = { x, y, top };
+    const float dir[3] = { 0.0f, 0.0f, -1.0f };
+    const Ray ray(origin, dir);
+    float t = std::min(top, depth);   // the ground at 0
+    const ObsList* olist = COLLISIONMGR.rayTest(&ray, t);
+    for (int i = 0; i < olist->count; i++)
+    {
+        const Obstacle* obs = olist->list[i];
+        if (obs->isDriveThrough())
+            continue;
+        const float ti = obs->intersect(ray);
+        if ((ti >= 0.0f) && (ti < t))
+            t = ti;
+    }
+    return top - t;
+}
+
+
+void Player::updateTilt()
+{
+    // find the slope the tank stands on; every client does this itself
+    // from the map, so the tilt needs nothing on the network
+    float target[3] = { 0.0f, 0.0f, 1.0f };
+    const float minNz = getSlopeMinNormalZ();
+    const World* world = World::getWorld();
+    if ((world != NULL) && (minNz <= 1.0f) && isAlive() && !isFalling() &&
+            (state.pos[2] > 0.0f))
+    {
+        const float* p = state.pos;
+        const float up[3] = { p[0], p[1], p[2] + 0.05f };
+        const float down[3] = { p[0], p[1], p[2] - 0.3f };
+        const Obstacle* obs = world->hitBuilding(up, state.azimuth,
+                              down, state.azimuth,
+                              dimensions[0], dimensions[1], 0.35f, true);
+        if (obs != NULL)
+        {
+            float n[3];
+            if (!obs->getHitNormal(up, state.azimuth, down, state.azimuth,
+                                   dimensions[0], dimensions[1], 0.35f, n))
+                obs->getNormal(p, n);
+            if ((n[2] >= minNz) && (n[2] < 0.9999f))
+                memcpy(target, n, sizeof(target));
+        }
+    }
+
+    // ease in and out of the new slope (two smoothing stages, so it doesn't
+    // start abruptly either); vrTiltSmooth: seconds, default 0.3
+    const TimeKeeper now = TimeKeeper::getTick();
+    float dt = (float)(now - lastTiltTime);
+    lastTiltTime = now;
+    if (dt < 0.0f) dt = 0.0f;
+    if (dt > 0.5f) dt = 0.5f;
+    const float smooth = BZDB.isSet("vrTiltSmooth") ? BZDB.eval("vrTiltSmooth") : 0.3f;
+    const float k = (smooth > 0.001f) ? 1.0f - expf(-dt / (0.5f * smooth)) : 1.0f;
+    float* stages[2] = { tiltMid, tiltNormal };
+    const float* from = target;
+    for (int st = 0; st < 2; st++)
+    {
+        float* v = stages[st];
+        float len = 0.0f;
+        for (int i = 0; i < 3; i++)
+        {
+            v[i] += (from[i] - v[i]) * k;
+            len += v[i] * v[i];
+        }
+        len = sqrtf(len);
+        if (len < 0.001f)
+        {
+            v[0] = v[1] = 0.0f;
+            v[2] = 1.0f;
+        }
+        else
+            for (int i = 0; i < 3; i++)
+                v[i] /= len;
+        from = v;
+    }
+
+    if ((tiltNormal[2] > 0.99999f) && (tiltMid[2] > 0.99999f))
+    {
+        tiltNormal[0] = tiltNormal[1] = 0.0f;
+        tiltNormal[2] = 1.0f;
+        tiltDrop = 0.0f;
+        tankNode->setTilt(0.0f, 0.0f, 0.0f, 0.0f);
+        return;
+    }
+    // normal in the tank's frame: a forward, b left, c up
+    const float ca = cosf(state.azimuth), sa = sinf(state.azimuth);
+    const float a = tiltNormal[0] * ca + tiltNormal[1] * sa;
+    const float b = -tiltNormal[0] * sa + tiltNormal[1] * ca;
+    const float c = tiltNormal[2];
+    const float rad2deg = (float)(180.0 / M_PI);
+    const float angle = rad2deg * acosf(std::min(1.0f, c));
+    // the level collision box touches the slope at its uphill corner; on an
+    // even slope the slope under the tank's center is lower by this much
+    const float evenDrop = (fabsf(a) * dimensions[0] + fabsf(b) * dimensions[1]) / c;
+    // where the ground changes (top or bottom of a ramp, or while the tilt
+    // eases in) lift the model so no part of its bottom is under the ground
+    const float* p = state.pos;
+    float pivotZ = p[2] - evenDrop;
+    for (int ix = -1; ix <= 1; ix++)
+    {
+        for (int iy = -1; iy <= 1; iy++)
+        {
+            const float lx = (float)ix * dimensions[0];
+            const float ly = (float)iy * dimensions[1];
+            float off[3] = { lx * ca - ly * sa, lx * sa + ly * ca, 0.0f };
+            applyTilt(off);
+            const float top = p[2] + 0.5f;
+            const float g = groundHeightBelow(p[0] + off[0], p[1] + off[1], top, top + 1.0f);
+            pivotZ = std::max(pivotZ, g - off[2]);
+        }
+    }
+    tiltDrop = std::max(-1.0f, p[2] - pivotZ);
+    // the same rotation as applyTilt(), in the tank's frame
+    tankNode->setTilt(angle, -b, a, tiltDrop);
+}
+
+
 void Player::addToScene(SceneDatabase* scene, TeamColor effectiveTeam,
                         bool inCockpit, bool seerView,
                         bool showTreads, bool showIDL)
@@ -884,6 +1061,7 @@ void Player::addToScene(SceneDatabase* scene, TeamColor effectiveTeam,
     // place the tank
     tankNode->move(state.pos, forward);
     tankNode->setTurretAngle(state.turretAngle);
+    updateTilt();
 
     // only use dimensions if we aren't at steady state.
     // this is done because it's more expensive to use

@@ -118,6 +118,9 @@ public:
     const Obstacle*   getHitBuilding(const float* oldPos, float oldAngle,
                                      const float* pos, float angle,
                                      bool phased, bool& expel);
+    const Obstacle*   slopeProbe(const float* pos, float azimuth,
+                                 bool phased, bool& expelled);
+    bool      isDrivableSlope(const Obstacle* o, const float* pos) const;
     bool      getHitNormal(const Obstacle* o,
                            const float* pos1, float azimuth1,
                            const float* pos2, float azimuth2,

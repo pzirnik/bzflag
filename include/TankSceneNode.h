@@ -109,6 +109,9 @@ public:
     void        move(const GLfloat pos[3], const GLfloat forward[3]);
     // VR port: turret and barrel turned against the body (radians, left +)
     void        setTurretAngle(float radians);
+    // VR port: tilt on slopes (degrees around a level axis in the tank's
+    // frame), and how far to lower the model
+    void        setTilt(float angle, float axisX, float axisY, float drop);
 
     void        setColor(GLfloat r, GLfloat g,
                          GLfloat b, GLfloat a = 1.0f);
@@ -209,6 +212,9 @@ protected:
 private:
     GLfloat     azimuth, elevation;
     GLfloat     turretAngle = 0.0f;   // degrees
+    GLfloat     tiltAngle = 0.0f;     // degrees
+    GLfloat     tiltAxis[2] = { 0.0f, 1.0f };
+    GLfloat     tiltDrop = 0.0f;
     GLfloat     baseRadius;
     float       dimensions[3]; // tank dimensions
     float       leftTreadOffset;

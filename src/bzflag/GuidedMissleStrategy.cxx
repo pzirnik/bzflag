@@ -330,9 +330,13 @@ float GuidedMissileStrategy::checkHit(const BaseLocalPlayer* tank, float positio
     const float tankHeight = tank->getDimensions()[2];
     Ray tankLastMotionRaw = tank->getLastMotion();
     float lastTankPositionRaw[3];
-    lastTankPositionRaw[0] = tankLastMotionRaw.getOrigin()[0];
-    lastTankPositionRaw[1] = tankLastMotionRaw.getOrigin()[1];
-    lastTankPositionRaw[2] = tankLastMotionRaw.getOrigin()[2] + 0.5f * tankHeight;
+    // the hit sphere sits on the tank, which tilts on a slope (VR port);
+    // otherwise its own shots start inside it
+    float center[3];
+    tank->getTiltedOffset(0.5f * tankHeight, center);
+    lastTankPositionRaw[0] = tankLastMotionRaw.getOrigin()[0] + center[0];
+    lastTankPositionRaw[1] = tankLastMotionRaw.getOrigin()[1] + center[1];
+    lastTankPositionRaw[2] = tankLastMotionRaw.getOrigin()[2] + center[2];
     Ray tankLastMotion(lastTankPositionRaw, tankLastMotionRaw.getDirection());
 
     // check each segment

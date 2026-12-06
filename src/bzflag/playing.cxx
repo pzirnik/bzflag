@@ -6582,8 +6582,12 @@ static float vrViewYaw(float tankYaw, float dt)
 static void drawVRAimMarker(const float* eyePoint, float tankYaw)
 {
     const float d = 20.0f, r = 0.35f;
-    const float c[3] = { eyePoint[0] + d * cosf(tankYaw), eyePoint[1] + d * sinf(tankYaw),
-                         eyePoint[2] };
+    // along the barrel, which tilts on a slope
+    float aim[3] = { cosf(tankYaw), sinf(tankYaw), 0.0f };
+    if (myTank && myTank->isAlive())
+        myTank->getAimForward(aim);
+    const float c[3] = { eyePoint[0] + d * aim[0], eyePoint[1] + d * aim[1],
+                         eyePoint[2] + d * aim[2] };
     const float side[2] = { -sinf(tankYaw) * r, cosf(tankYaw) * r };
 
     sceneRenderer->getViewFrustum().executeProjection();
@@ -6745,6 +6749,9 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         const float nearPlane = std::min(NearPlane, vrNear);
 
         const float vignette = vrVignetteStrength(eyePoint, targetPoint, frameDt);
+        // on a slope the view tilts with the tank, so you aim up or down it
+        const LocalPlayer* tiltTank = (myTank && myTank->isAlive() && !ROAM.isRoaming()) ?
+                                      myTank : NULL;
         ViewFrustum& viewFrustum = sceneRenderer->getViewFrustum();
         const int eyeCount = vr->getEyeCount();
         for (int i = 0; i < eyeCount; i++)
@@ -6753,6 +6760,8 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
 
             float offset[3], pos[3];
             vrToWorld(right, fwd, e.position, offset);
+            if (tiltTank)
+                tiltTank->applyTilt(offset);
             for (int k = 0; k < 3; k++)
                 pos[k] = eyePoint[k] + scale * offset[k];
             // burrowed: the desktop view covers the ground with a dark band
@@ -6777,6 +6786,12 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
             vrToWorld(right, fwd, a, eyeUp);
             vrRotate(e.orientation, zAxis, a);
             vrToWorld(right, fwd, a, eyeBack);
+            if (tiltTank)
+            {
+                tiltTank->applyTilt(eyeRight);
+                tiltTank->applyTilt(eyeUp);
+                tiltTank->applyTilt(eyeBack);
+            }
             for (int k = 0; k < 3; k++)
                 eyeForward[k] = -eyeBack[k];
 
@@ -6939,6 +6954,8 @@ void drawFrame(const float dt)
         eyePoint[0] = myTankPos[0];
         eyePoint[1] = myTankPos[1];
         eyePoint[2] = myTankPos[2] + muzzleHeight;
+        if (myTank)
+            myTank->getEyePoint(eyePoint);  // tilted on a slope (VR port)
         targetPoint[0] = eyePoint[0] + myTankDir[0];
         targetPoint[1] = eyePoint[1] + myTankDir[1];
         targetPoint[2] = eyePoint[2] + myTankDir[2];

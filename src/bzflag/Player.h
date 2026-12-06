@@ -85,6 +85,15 @@ public:
     void      setTurretAngle(float angle);
     float     getAimAngle() const;
     void      getAimForward(float* dir) const;
+    // VR port: slope driving.  cos(_maxSlope), or 2 when slopes are off
+    static float  getSlopeMinNormalZ();
+    // VR port: turn a vector with the tank's tilt on a slope
+    void      applyTilt(float* v) const;
+    // VR port: the eye point, on the tilted tank
+    void      getEyePoint(float* eye) const;
+    // VR port: a point this high up on the tilted tank, from its position
+    void      getTiltedOffset(float height, float* off) const;
+    void      updateTilt();
 
     float     getAngularVelocity() const;
     int       getPhysicsDriver() const;
@@ -283,6 +292,11 @@ private:
     static int        tankOverideTexture;
     TeamColor     lastVisualTeam;
     TimeKeeper        lastTrackDraw;
+    // VR port: smoothed ground normal for tilting the tank on slopes
+    float         tiltNormal[3];
+    float         tiltMid[3];     // first smoothing stage
+    float         tiltDrop;
+    TimeKeeper        lastTiltTime;
 
     // permanent data
     TeamColor     team;           // my team
@@ -456,6 +470,7 @@ inline void     Player::getAimForward(float* dir) const
     dir[0] = cosf(a);
     dir[1] = sinf(a);
     dir[2] = 0.0f;
+    applyTilt(dir);     // up or down a slope (VR port)
 }
 
 inline const float* Player::getVelocity() const

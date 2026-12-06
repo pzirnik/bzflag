@@ -163,6 +163,15 @@ void TankSceneNode::setTurretAngle(float radians)
 }
 
 
+void TankSceneNode::setTilt(float angle, float axisX, float axisY, float drop)
+{
+    tiltAngle = angle;
+    tiltAxis[0] = axisX;
+    tiltAxis[1] = axisY;
+    tiltDrop = drop;
+}
+
+
 void TankSceneNode::addTreadOffsets(float left, float right)
 {
     const float wheelScale = TankGeometryUtils::getWheelScale();
@@ -962,9 +971,14 @@ void TankSceneNode::TankRenderNode::render()
     // save the MODELVIEW matrix
     glPushMatrix();
 
-    glTranslatef(sphere[0], sphere[1], sphere[2]);
+    glTranslatef(sphere[0], sphere[1], sphere[2] - sceneNode->tiltDrop);
     glRotatef(sceneNode->azimuth, 0.0f, 0.0f, 1.0f);
     glRotatef(sceneNode->elevation, 0.0f, 1.0f, 0.0f);
+    if (sceneNode->tiltAngle != 0.0f)
+    {
+        // VR port: lie flat on a slope
+        glRotatef(sceneNode->tiltAngle, sceneNode->tiltAxis[0], sceneNode->tiltAxis[1], 0.0f);
+    }
     if (sceneNode->useDimensions)
     {
         const float* dims = sceneNode->dimensions;
