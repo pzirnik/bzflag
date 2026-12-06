@@ -83,6 +83,16 @@ public:
     /** only send pointer motion to the game while this is enabled (in
         menus); otherwise moving the controller would steer the tank */
     virtual void    setUIPointerEnabled(bool enabled) = 0;
+    /** chatting with the keyboard panel: the pointer is for the keyboard,
+        but thumbsticks and buttons still control the tank */
+    void            setChatInput(bool on)
+    {
+        chatInput = on;
+    }
+    bool            getChatInput() const
+    {
+        return chatInput;
+    }
 
     /** a rectangle of the game window in pixels, origin bottom-left */
     struct Rect
@@ -135,6 +145,7 @@ public:
 private:
     bool            tankDrive = false;
     bool            turretSteering = false;
+    bool            chatInput = false;
 };
 
 #endif // BZF_VRSYSTEM_H

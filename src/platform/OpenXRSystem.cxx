@@ -172,11 +172,18 @@ public:
         pointerEnabled = enabled;
     }
 
+    // the sticks and A belong to the UI (menus), not the game; while
+    // chatting they still control the tank
+    bool    uiInput() const
+    {
+        return pointerEnabled && !getChatInput();
+    }
+
     void    getThumbstick(Hand hand, float& x, float& y) const
     {
         // in menus the sticks navigate (arrow keys) instead of driving
-        x = pointerEnabled ? 0.0f : stick[hand][0];
-        y = pointerEnabled ? 0.0f : stick[hand][1];
+        x = uiInput() ? 0.0f : stick[hand][0];
+        y = uiInput() ? 0.0f : stick[hand][1];
     }
     void    setUILayout(bool menu, const Rect& hud, float hudFovX, int viewCenterY,
                         float distance, const Rect& radar, const Rect& messages)
@@ -193,7 +200,7 @@ public:
     unsigned long getButtons() const
     {
         // in menus A is Enter (see updateInput()), not a game button
-        return pointerEnabled ? (buttons & ~1ul) : buttons;
+        return uiInput() ? (buttons & ~1ul) : buttons;
     }
 
 private:
@@ -939,7 +946,7 @@ void OpenXRSystem::updateInput()
     }
 
     // A in a menu: confirm the selected entry
-    const bool acceptNow = pointerEnabled && (buttons & 1ul);
+    const bool acceptNow = uiInput() && (buttons & 1ul);
     if (acceptNow != menuAccept)
     {
         menuAccept = acceptNow;

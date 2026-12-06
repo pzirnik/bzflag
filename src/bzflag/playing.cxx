@@ -1009,6 +1009,20 @@ static void menuPointerClick()
 #ifdef HAVE_OPENXR
 static void doKey(const BzfKeyEvent& key, bool pressed);
 
+// chatting: the trigger pointed away from the keyboard and the message
+// tabs fires (see doKey())
+static bool vrChatFiring = false;
+
+static bool vrChatPointerOnPanels()
+{
+    VRSystem* vr = VRSystem::current();
+    int x, y;
+    if (!vr || vr->getKeyboardPointer(x, y))
+        return true;
+    return vr->getUIPointer(x, y) && controlPanel &&
+           controlPanel->getTabAt(x, mainWindow->getHeight() - 1 - y) >= 0;
+}
+
 // a click while the keyboard is shown
 static void vrKeyboardClick()
 {
@@ -1143,7 +1157,12 @@ static void doKey(const BzfKeyEvent& key, bool pressed)
     }
 
 #ifdef HAVE_OPENXR
-    if (key.button == BzfKeyEvent::LeftMouse && vrKeyboardVisible())
+    if (key.button == BzfKeyEvent::LeftMouse && vrChatFiring && !pressed)
+        vrChatFiring = false;           // the release of a chat shot: fire
+    else if (key.button == BzfKeyEvent::LeftMouse && pressed && myTank &&
+             vrChatKeyboard() && !vrChatPointerOnPanels())
+        vrChatFiring = true;            // chatting, pointing away: fire
+    else if (key.button == BzfKeyEvent::LeftMouse && vrKeyboardVisible())
     {
         if (pressed)
             vrKeyboardClick();
@@ -6603,7 +6622,7 @@ static void vrUpdateTurret(VRSystem* vr)
         myTank->setTurretAngle(0.0f);
         return;
     }
-    if (HUDDialogStack::get()->isActive() || vrKeyboardVisible())
+    if (HUDDialogStack::get()->isActive())
         return;
     float x, y;
     vr->getThumbstick(VRSystem::RightHand, x, y);
@@ -6672,6 +6691,8 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
     updateVRKeyboard();
     const bool pointerUI = HUDDialogStack::get()->isActive() || !myTank || vrKeyboardVisible();
     vr->setUIPointerEnabled(pointerUI);
+    // chatting: the sticks and buttons still drive (only the trigger types)
+    vr->setChatInput(vrChatKeyboard() && myTank != NULL);
     setVRUILayout(vr, fov);
 
     // steering: vrTankDrive (0 = thumbsticks, 1 = tank treads, 2 = turret)
