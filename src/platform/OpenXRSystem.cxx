@@ -85,6 +85,10 @@ struct RawGL
     void (*Disable)(GLenum);
     const GLubyte* (*GetString)(GLenum);
     void (*ReadPixels)(GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, void*);
+    void (*BindTexture)(GLenum, GLuint);
+    void (*TexSubImage2D)(GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum,
+                          const void*);
+    void (*GetIntegerv)(GLenum, GLint*);
 
     bool load()
     {
@@ -103,6 +107,9 @@ struct RawGL
         LOAD(Disable);
         LOAD(GetString);
         LOAD(ReadPixels);
+        LOAD(BindTexture);
+        LOAD(TexSubImage2D);
+        LOAD(GetIntegerv);
 #undef LOAD
         return true;
     }
@@ -250,6 +257,20 @@ private:
     bool uiHasImage = false;    // an image was drawn before: shown again
     Swapchain kbChain;          // on-screen keyboard panel
     bool kbRendered = false;
+    // pointer ray from the controller and a dot where it hits a panel (in
+    // menus and while typing), like the Quest's own menus; drawn as layers
+    // on top of the panels (in the 3D view the panels would cover it)
+    Swapchain rayChain;         // ray texture below, dot above (see fillRayImage())
+    bool rayImageDone = false;
+    bool rayValid = false;
+    bool rayHit = false;
+    XrVector3f rayStart = {0.0f, 0.0f, 0.0f};
+    float rayDir[3] = { 0.0f, 0.0f, -1.0f };
+    float rayLength = 0.0f;
+    XrQuaternionf rayHitOrientation = {0.0f, 0.0f, 0.0f, 1.0f};
+    enum { RayTexWidth = 32, RayTexLength = 128, RayDotSize = 32 };
+    void    fillRayImage();
+    void    addRayQuads(std::vector<XrCompositionLayerQuad>& quads) const;
 
     // the panels the pointer can hit, from the last frame shown
     struct PointerTarget
@@ -352,6 +373,8 @@ bool OpenXRSystem::init()
         return false;
     LOGI("UI panel: %dx%d", w, h);
     if (!createSwapchain(kbChain, w, (int)(0.36f * w), true))
+        return false;
+    if (!createSwapchain(rayChain, RayTexWidth, RayTexLength + RayDotSize, false))
         return false;
 
     gl4es_bzSetMainFBO(0);
@@ -864,6 +887,8 @@ void OpenXRSystem::updateInput()
     // controller ray -> the nearest panel it hits
     pointerValid = false;
     kbPointerValid = false;
+    rayValid = false;
+    rayHit = false;
     XrSpaceLocation loc = {XR_TYPE_SPACE_LOCATION};
     if (XR_SUCCEEDED(xrLocateSpace(aimSpace[activeHand], appSpace,
                                    frameState.predictedDisplayTime, &loc)) &&
@@ -873,6 +898,11 @@ void OpenXRSystem::updateInput()
         const float forward[3] = { 0.0f, 0.0f, -1.0f };
         float dir[3];
         rotate(loc.pose.orientation, forward, dir);
+        rayValid = true;
+        rayStart = loc.pose.position;
+        for (int k = 0; k < 3; k++)
+            rayDir[k] = dir[k];
+        rayLength = 1.5f;               // pointing at no panel
         float nearest = 1e9f;
         for (size_t i = 0; i < pointerTargets.size(); i++)
         {
@@ -898,6 +928,9 @@ void OpenXRSystem::updateInput()
             if (u < 0.0f || u >= 1.0f || v < 0.0f || v >= 1.0f)
                 continue;
             nearest = t;
+            rayHit = true;
+            rayLength = t;
+            rayHitOrientation = pt.pose.orientation;
             const Swapchain& chain = pt.keyboard ? kbChain : uiChain;
             const int x = pt.rect.x + (int)(u * pt.rect.w);
             const int y = chain.height - 1 - (pt.rect.y + (int)(v * pt.rect.h));
@@ -1205,6 +1238,148 @@ void OpenXRSystem::addQuad(std::vector<XrCompositionLayerQuad>& quads, const Rec
 }
 
 
+// the ray image (once): the ray along y (the controller at the bottom,
+// bright there and fading towards the tip, soft edges), above it the dot
+void OpenXRSystem::fillRayImage()
+{
+    acquire(rayChain);
+    if (rayChain.acquired < 0)
+        return;
+    const int w = RayTexWidth, h = RayTexLength + RayDotSize;
+    std::vector<unsigned char> pixels((size_t)w * h * 4, 0);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            unsigned char* p = &pixels[((size_t)y * w + x) * 4];
+            float a;
+            if (y < RayTexLength)
+            {
+                const float t = (y + 0.5f) / RayTexLength;
+                const float across = fabsf((x + 0.5f) / w - 0.5f) * 2.0f;
+                a = (1.0f - across * across) * 0.85f * (1.0f - 0.65f * t);
+                a *= std::min(1.0f, t / 0.04f);    // fade in at the controller
+            }
+            else
+            {
+                const float dx = (x + 0.5f) - 0.5f * w;
+                const float dy = (y - RayTexLength + 0.5f) - 0.5f * RayDotSize;
+                const float r = sqrtf(dx * dx + dy * dy) / (0.5f * RayDotSize);
+                a = std::min(1.0f, std::max(0.0f, (1.0f - r) * 6.0f));
+            }
+            p[0] = p[1] = p[2] = 255;
+            p[3] = (unsigned char)(255.0f * a + 0.5f);
+        }
+    GLint old = 0;
+    gl.GetIntegerv(GL_TEXTURE_BINDING_2D, &old);
+    gl.BindTexture(GL_TEXTURE_2D, rayChain.images[rayChain.acquired].image);
+    gl.TexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+    gl.BindTexture(GL_TEXTURE_2D, (GLuint)old);
+    rayImageDone = true;
+}
+
+
+// the rotation whose x, y and z axes are the given (orthonormal) vectors
+static XrQuaternionf basisToQuat(const float x[3], const float y[3], const float z[3])
+{
+    XrQuaternionf q;
+    const float tr = x[0] + y[1] + z[2];
+    if (tr > 0.0f)
+    {
+        const float s = 2.0f * sqrtf(tr + 1.0f);
+        q.w = 0.25f * s;
+        q.x = (y[2] - z[1]) / s;
+        q.y = (z[0] - x[2]) / s;
+        q.z = (x[1] - y[0]) / s;
+    }
+    else if (x[0] > y[1] && x[0] > z[2])
+    {
+        const float s = 2.0f * sqrtf(1.0f + x[0] - y[1] - z[2]);
+        q.w = (y[2] - z[1]) / s;
+        q.x = 0.25f * s;
+        q.y = (y[0] + x[1]) / s;
+        q.z = (z[0] + x[2]) / s;
+    }
+    else if (y[1] > z[2])
+    {
+        const float s = 2.0f * sqrtf(1.0f + y[1] - x[0] - z[2]);
+        q.w = (z[0] - x[2]) / s;
+        q.x = (y[0] + x[1]) / s;
+        q.y = 0.25f * s;
+        q.z = (z[1] + y[2]) / s;
+    }
+    else
+    {
+        const float s = 2.0f * sqrtf(1.0f + z[2] - x[0] - y[1]);
+        q.w = (x[1] - y[0]) / s;
+        q.x = (z[0] + x[2]) / s;
+        q.y = (z[1] + y[2]) / s;
+        q.z = 0.25f * s;
+    }
+    return q;
+}
+
+
+void OpenXRSystem::addRayQuads(std::vector<XrCompositionLayerQuad>& quads) const
+{
+    if (!pointerEnabled || !rayValid || !rayImageDone || views.empty() || rayLength < 0.05f)
+        return;
+    XrCompositionLayerQuad quad = {XR_TYPE_COMPOSITION_LAYER_QUAD};
+    quad.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT |
+                      XR_COMPOSITION_LAYER_UNPREMULTIPLIED_ALPHA_BIT;
+    quad.space = appSpace;
+    quad.eyeVisibility = XR_EYE_VISIBILITY_BOTH;
+    quad.subImage.swapchain = rayChain.handle;
+
+    // the ray: a thin strip along it, turned around it to face the head
+    float head[3] = { 0.0f, 0.0f, 0.0f };
+    for (size_t i = 0; i < views.size(); i++)
+    {
+        head[0] += views[i].pose.position.x / views.size();
+        head[1] += views[i].pose.position.y / views.size();
+        head[2] += views[i].pose.position.z / views.size();
+    }
+    const float c[3] = { rayStart.x + 0.5f * rayLength * rayDir[0],
+                         rayStart.y + 0.5f * rayLength * rayDir[1],
+                         rayStart.z + 0.5f * rayLength * rayDir[2]
+                       };
+    float z[3] = { head[0] - c[0], head[1] - c[1], head[2] - c[2] };
+    const float along = z[0] * rayDir[0] + z[1] * rayDir[1] + z[2] * rayDir[2];
+    for (int k = 0; k < 3; k++)
+        z[k] -= along * rayDir[k];
+    const float zl = sqrtf(z[0] * z[0] + z[1] * z[1] + z[2] * z[2]);
+    if (zl < 1e-4f)
+        return;                         // looking straight along the ray
+    for (int k = 0; k < 3; k++)
+        z[k] /= zl;
+    const float* y = rayDir;
+    const float x[3] = { y[1] * z[2] - y[2] * z[1],
+                         y[2] * z[0] - y[0] * z[2],
+                         y[0] * z[1] - y[1] * z[0]
+                       };
+    quad.pose.orientation = basisToQuat(x, y, z);
+    quad.pose.position = { c[0], c[1], c[2] };
+    quad.size = { 0.006f, rayLength };
+    quad.subImage.imageRect.offset = {0, 0};
+    quad.subImage.imageRect.extent = {RayTexWidth, RayTexLength};
+    quads.push_back(quad);
+
+    // the dot on the panel
+    if (rayHit)
+    {
+        const float d = 0.012f + 0.006f * rayLength;
+        quad.pose.orientation = rayHitOrientation;
+        quad.pose.position = { rayStart.x + rayLength * rayDir[0],
+                               rayStart.y + rayLength * rayDir[1],
+                               rayStart.z + rayLength * rayDir[2]
+                             };
+        quad.size = { d, d };
+        quad.subImage.imageRect.offset = {0, RayTexLength};
+        quad.subImage.imageRect.extent = {RayTexWidth, RayDotSize};
+        quads.push_back(quad);
+    }
+}
+
+
 void OpenXRSystem::endFrame()
 {
     if (!frameStarted)
@@ -1227,6 +1402,9 @@ void OpenXRSystem::endFrame()
         uiHasImage = true;
     chains.push_back(&uiChain);
     chains.push_back(&kbChain);
+    if (!rayImageDone)
+        fillRayImage();
+    chains.push_back(&rayChain);
     for (size_t i = 0; i < chains.size(); i++)
     {
         if (chains[i]->acquired >= 0)
@@ -1241,7 +1419,7 @@ void OpenXRSystem::endFrame()
             {XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW});
     XrCompositionLayerProjection proj = {XR_TYPE_COMPOSITION_LAYER_PROJECTION};
     std::vector<XrCompositionLayerQuad> quads;
-    quads.reserve(4);
+    quads.reserve(6);
     std::vector<PointerTarget> targets;
     std::vector<XrCompositionLayerBaseHeader*> layers;
 
@@ -1320,6 +1498,7 @@ void OpenXRSystem::endFrame()
                 }
             }
         }
+        addRayQuads(quads);             // last: on top of the panels
         for (size_t i = 0; i < quads.size(); i++)
             layers.push_back((XrCompositionLayerBaseHeader*)&quads[i]);
         pointerTargets = targets;
