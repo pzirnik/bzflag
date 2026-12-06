@@ -50,8 +50,8 @@ On the first start the game unpacks its data, which takes a few seconds.
 
 ## Playing
 
-The menu floats in front of you. Point at it with the controller and press
-the trigger to select. **B** (or Y) goes back. The thumbsticks move through
+The menu floats in front of you. Point at it with the controller (a ray
+and a dot show where you point) and press the trigger to select. **B** (or Y) goes back. The thumbsticks move through
 menus too, and **A** confirms.
 
 Join a game with **Join Game**:
@@ -67,7 +67,7 @@ Once you're in the game, press the **right thumbstick** to start (spawn).
 | Button | Action |
 |---|---|
 | Left thumbstick | drive and turn |
-| Right thumbstick left/right | turn |
+| Right thumbstick left/right | turn (with *Turret* steering: turn the turret) |
 | Trigger (either hand) | fire |
 | A | jump |
 | X | drop flag |
@@ -85,6 +85,25 @@ done with the thumbstick.
 choose **Tank Treads**: then each thumbstick's up/down drives the tread on its
 side, like a real tank. Both forward: straight ahead; one stick only: a curve;
 both in opposite directions: turning on the spot (fastest).
+
+**Turret steering:** with **VR Steering → Turret**, the left thumbstick drives
+and turns the tank, and the right one turns only the turret, like a real
+tank: you can drive one way and shoot another. You sit in the turret, so the
+view, crosshair and radar turn with it; your own treads stay visible and show
+where the tank is driving. **Right thumbstick up** turns the turret back to the
+front. Other players see your turret turn if they also have version 0.7 or
+newer.
+
+### Chatting
+
+Rest both thumbs on the thumbrests for a moment: a keyboard opens below the
+radar and chat panel. Point at the keys and press the trigger to type, choose
+who gets the message with the buttons on the keyboard, and send it with the
+keyboard's **Enter** key. **B** (or Y) closes the keyboard.
+
+While the keyboard is open you can keep driving: the thumbsticks, A (jump),
+X (drop flag) and the grips work as usual, and the trigger fires when you
+point away from the keyboard.
 
 ### Against motion sickness
 
