@@ -927,7 +927,8 @@ float Player::getSlopeMinNormalZ()
 
 
 // VR port: height of the ground or the highest surface below a point
-static float groundHeightBelow(float x, float y, float top, float depth)
+static float groundHeightBelow(float x, float y, float top, float depth,
+                               const Obstacle** hit = NULL)
 {
     const float origin[3] = { x, y, top };
     const float dir[3] = { 0.0f, 0.0f, -1.0f };
@@ -941,47 +942,142 @@ static float groundHeightBelow(float x, float y, float top, float depth)
             continue;
         const float ti = obs->intersect(ray);
         if ((ti >= 0.0f) && (ti < t))
+        {
             t = ti;
+            if (hit != NULL)
+                *hit = obs;
+        }
     }
     return top - t;
 }
 
 
+// VR port: the slope (rise per unit) a rigid bottom with its weight at
+// x = 0 rests at on the heights h at the sorted positions x (x[center] = 0):
+// the upper hull of the points carries it.  balanced on a point under the
+// center it keeps its current slope, as far as the neighbours allow
+static float restingSlope(const float* x, const float* h, int n, int center,
+                          float current)
+{
+    int hull[8];
+    int m = 0;
+    for (int i = 0; i < n; i++)
+    {
+        while (m >= 2)
+        {
+            const int o = hull[m - 2], a = hull[m - 1];
+            const float cr = (x[a] - x[o]) * (h[i] - h[o]) - (h[a] - h[o]) * (x[i] - x[o]);
+            if (cr < 0.0f)
+                break;
+            m--;
+        }
+        hull[m++] = i;
+    }
+    for (int k = 0; k + 1 < m; k++)
+    {
+        const int a = hull[k], b = hull[k + 1];
+        if (b == center && k + 2 < m)
+        {
+            const int c = hull[k + 2];
+            const float left = (h[b] - h[a]) / (x[b] - x[a]);
+            const float right = (h[c] - h[b]) / (x[c] - x[b]);
+            return std::min(left, std::max(right, current));
+        }
+        if ((x[a] < 0.0f) && (x[b] > 0.0f))
+            return (h[b] - h[a]) / (x[b] - x[a]);
+    }
+    return 0.0f;
+}
+
+
 void Player::updateTilt()
 {
-    // find the slope the tank stands on; every client does this itself
-    // from the map, so the tilt needs nothing on the network
+    // the tank rests on the ground under it like a rigid body with its
+    // weight in the middle: driving onto a ramp the nose rises as it gets
+    // onto it, corners hanging over an edge don't tilt it, and over a crest
+    // it tips once its middle is past the edge.  every client does this
+    // itself from the map, so the tilt needs nothing on the network
     float target[3] = { 0.0f, 0.0f, 1.0f };
     const float minNz = getSlopeMinNormalZ();
     const World* world = World::getWorld();
+    const float ca = cosf(state.azimuth), sa = sinf(state.azimuth);
     if ((world != NULL) && (minNz <= 1.0f) && isAlive() && !isFalling() &&
             (state.pos[2] > 0.0f))
     {
         const float* p = state.pos;
-        const float up[3] = { p[0], p[1], p[2] + 0.05f };
-        const float down[3] = { p[0], p[1], p[2] - 0.3f };
-        const Obstacle* obs = world->hitBuilding(up, state.azimuth,
-                              down, state.azimuth,
-                              dimensions[0], dimensions[1], 0.35f, true);
-        if (obs != NULL)
+        const float top = p[2] + 1.0f;
+        // ground heights on a grid under the tank: 5 along, 3 across
+        static const int NX = 5, NY = 3;
+        float xs[NX], ys[NY], g[NX][NY];
+        for (int i = 0; i < NX; i++)
+            xs[i] = dimensions[0] * (float)(2 * i - (NX - 1)) / (float)(NX - 1);
+        for (int j = 0; j < NY; j++)
+            ys[j] = dimensions[1] * (float)(2 * j - (NY - 1)) / (float)(NY - 1);
+        bool onSlope = false;   // only tilt with a slope under the tank
+        for (int i = 0; i < NX; i++)
         {
-            float n[3];
-            if (!obs->getHitNormal(up, state.azimuth, down, state.azimuth,
-                                   dimensions[0], dimensions[1], 0.35f, n))
-                obs->getNormal(p, n);
-            if ((n[2] >= minNz) && (n[2] < 0.9999f))
-                memcpy(target, n, sizeof(target));
+            for (int j = 0; j < NY; j++)
+            {
+                const float x = p[0] + xs[i] * ca - ys[j] * sa;
+                const float y = p[1] + xs[i] * sa + ys[j] * ca;
+                const Obstacle* hit = NULL;
+                g[i][j] = groundHeightBelow(x, y, top, top, &hit);
+                if (hit != NULL)
+                {
+                    const float at[3] = { x, y, g[i][j] };
+                    float n[3];
+                    hit->getNormal(at, n);
+                    if ((n[2] >= minNz) && (n[2] < 0.999f))
+                        onSlope = true;
+                }
+            }
+        }
+        if (onSlope)
+        {
+            // what the tank rests on along its length and across it
+            float hx[NX], hy[NY];
+            for (int i = 0; i < NX; i++)
+            {
+                hx[i] = g[i][0];
+                for (int j = 1; j < NY; j++)
+                    hx[i] = std::max(hx[i], g[i][j]);
+            }
+            for (int j = 0; j < NY; j++)
+            {
+                hy[j] = g[0][j];
+                for (int i = 1; i < NX; i++)
+                    hy[j] = std::max(hy[j], g[i][j]);
+            }
+            // current rise forward and to the left
+            const float cn = std::max(0.1f, tiltNormal[2]);
+            const float curX = -(tiltNormal[0] * ca + tiltNormal[1] * sa) / cn;
+            const float curY = -(-tiltNormal[0] * sa + tiltNormal[1] * ca) / cn;
+            float px = restingSlope(xs, hx, NX, NX / 2, curX);
+            float py = restingSlope(ys, hy, NY, NY / 2, curY);
+            // never steeper than a drivable slope
+            const float maxRise = sqrtf(1.0f - minNz * minNz) / minNz;
+            const float rise = sqrtf(px * px + py * py);
+            if (rise > maxRise)
+            {
+                px *= maxRise / rise;
+                py *= maxRise / rise;
+            }
+            const float len = sqrtf(px * px + py * py + 1.0f);
+            const float na = -px / len, nb = -py / len, nc = 1.0f / len;
+            target[0] = na * ca - nb * sa;
+            target[1] = na * sa + nb * ca;
+            target[2] = nc;
         }
     }
 
-    // ease in and out of the new slope (two smoothing stages, so it doesn't
-    // start abruptly either); vrTiltSmooth: seconds, default 0.3
+    // smooth out jitter (two stages, so it doesn't start abruptly either);
+    // vrTiltSmooth: seconds, default 0.1
     const TimeKeeper now = TimeKeeper::getTick();
     float dt = (float)(now - lastTiltTime);
     lastTiltTime = now;
     if (dt < 0.0f) dt = 0.0f;
     if (dt > 0.5f) dt = 0.5f;
-    const float smooth = BZDB.isSet("vrTiltSmooth") ? BZDB.eval("vrTiltSmooth") : 0.3f;
+    const float smooth = BZDB.isSet("vrTiltSmooth") ? BZDB.eval("vrTiltSmooth") : 0.1f;
     const float k = (smooth > 0.001f) ? 1.0f - expf(-dt / (0.5f * smooth)) : 1.0f;
     float* stages[2] = { tiltMid, tiltNormal };
     const float* from = target;
@@ -1015,19 +1111,15 @@ void Player::updateTilt()
         return;
     }
     // normal in the tank's frame: a forward, b left, c up
-    const float ca = cosf(state.azimuth), sa = sinf(state.azimuth);
     const float a = tiltNormal[0] * ca + tiltNormal[1] * sa;
     const float b = -tiltNormal[0] * sa + tiltNormal[1] * ca;
     const float c = tiltNormal[2];
     const float rad2deg = (float)(180.0 / M_PI);
     const float angle = rad2deg * acosf(std::min(1.0f, c));
-    // the level collision box touches the slope at its uphill corner; on an
-    // even slope the slope under the tank's center is lower by this much
-    const float evenDrop = (fabsf(a) * dimensions[0] + fabsf(b) * dimensions[1]) / c;
-    // where the ground changes (top or bottom of a ramp, or while the tilt
-    // eases in) lift the model so no part of its bottom is under the ground
+    // the model rests on the ground: as low as it goes without any part of
+    // its bottom under the ground
     const float* p = state.pos;
-    float pivotZ = p[2] - evenDrop;
+    float pivotZ = -1.0e30f;
     for (int ix = -1; ix <= 1; ix++)
     {
         for (int iy = -1; iy <= 1; iy++)
@@ -1036,12 +1128,12 @@ void Player::updateTilt()
             const float ly = (float)iy * dimensions[1];
             float off[3] = { lx * ca - ly * sa, lx * sa + ly * ca, 0.0f };
             applyTilt(off);
-            const float top = p[2] + 0.5f;
-            const float g = groundHeightBelow(p[0] + off[0], p[1] + off[1], top, top + 1.0f);
+            const float top = p[2] + 1.0f;
+            const float g = groundHeightBelow(p[0] + off[0], p[1] + off[1], top, top);
             pivotZ = std::max(pivotZ, g - off[2]);
         }
     }
-    tiltDrop = std::max(-1.0f, p[2] - pivotZ);
+    tiltDrop = std::min(5.0f, std::max(-3.0f, p[2] - pivotZ));
     // the same rotation as applyTilt(), in the tank's frame
     tankNode->setTilt(angle, -b, a, tiltDrop);
 }
