@@ -1,0 +1,9465 @@
+# BZFlag client: saved world on Tue Mar 27 20:22:30 2007
+
+options
+  -j
+  +r
+  -a 50 38
+  -ms 3
+  -set _drawClouds 0
+  -set _drawMountains 0
+  -set _radarLimit 400
+  -set _tankSpeed 35
+  -set _wingsJumpCount 3
+end
+
+dynamicColor
+  name conveyer_green
+  red limits 0.1 0.1
+  green limits 0.3 0.3
+  blue limits 0.1 0.1
+  alpha limits 0.5 0.7
+  alpha sinusoid 1 1 1
+end
+
+dynamicColor
+  name conveyer_red
+  red limits 0.3 0.3
+  green limits 0.1 0.1
+  blue limits 0.1 0.1
+  alpha limits 0.5 0.7
+  alpha sinusoid 1 1 1
+end
+
+dynamicColor
+  name strobe_light
+  red limits 1 1
+  green limits 0.2 0.2
+  blue limits 0.2 0.2
+  alpha sinusoid 2 0.5 4
+end
+
+dynamicColor
+  name LinkMaterial
+  red limits 0 0.25
+  red sinusoid 2 0 1
+  green limits 0 0.25
+  green sinusoid 2 0.666667 1
+  blue limits 0 0.25
+  blue sinusoid 2 1.33333 1
+  alpha limits 0.75 0.75
+end
+
+textureMatrix
+  name ground
+  fixedscale 4 4
+end
+
+textureMatrix
+  name shiftup
+  shift 0 5
+end
+
+textureMatrix
+  name water_move
+  shift 0 -0.05
+end
+
+textureMatrix
+  name LinkMaterial
+  shift 0 -0.05
+end
+
+material
+  name GroundMaterial
+  diffuse 0.4 0.233 0.2 1
+  addtexture mesh
+    texmat ground
+end
+
+material
+  name boxwall
+  noradar
+  addtexture boxwall
+end
+
+material
+  name boxwall_passable
+  diffuse 1 1 1 0.85
+  noradar
+  addtexture boxwall
+end
+
+material
+  name conveyer_green
+  dyncol conveyer_green
+  noshadow
+end
+
+material
+  name conveyer_red
+  dyncol conveyer_red
+  noshadow
+end
+
+material
+  name coolingtower
+  diffuse 0.25 0.25 0.3 1
+  noradar
+  noshadow
+end
+
+material
+  name copper
+  diffuse 0.3 0.2 0.1 1
+  specular 0.45 0.45 0.35 1
+  shininess 8
+  addtexture mesh
+end
+
+material
+  name glass
+  diffuse 0.2 0.3 0.4 0.3
+  specular 0.45 0.45 0.35 1
+  shininess 96
+  noshadow
+  addtexture mesh
+end
+
+material
+  name glass_dark
+  diffuse 0.2 0.3 0.4 0.7
+  specular 0.45 0.45 0.35 1
+  shininess 96
+  addtexture mesh
+end
+
+material
+  name gold
+  diffuse 0.7 0.5 0.2 1
+  specular 0.45 0.45 0.35 1
+  shininess 16
+  noradar
+end
+
+material
+  name gold_glass
+  diffuse 0.7 0.5 0.2 0.85
+  specular 0.45 0.45 0.35 1
+  shininess 16
+  groupAlpha
+  noradar
+end
+
+material
+  name grey
+  diffuse 0.5 0.5 0.6 1
+  addtexture roof
+end
+
+material
+  name grey_dark
+  diffuse 0.25 0.25 0.3 1
+  addtexture roof
+end
+
+material
+  name ground
+  diffuse 0.4 0.233 0.2 1
+  addtexture mesh
+end
+
+material
+  name metal
+  diffuse 0.25 0.25 0.3 1
+  specular 0.45 0.45 0.35 1
+  shininess 16
+end
+
+material
+  name null
+  diffuse 0 0 0 0
+  noradar
+  noshadow
+end
+
+material
+  name pyrborder
+  diffuse 0.7 0.5 0.2 1
+  specular 0.45 0.45 0.35 1
+  shininess 16
+end
+
+material
+  name pyrwall
+  addtexture pyrwall
+end
+
+material
+  name roof
+  addtexture roof
+end
+
+material
+  name shiftup
+  diffuse 1 0.25 1 0.5
+  addtexture telelink
+    texmat shiftup
+end
+
+material
+  name strobe_light
+  dyncol strobe_light
+  noradar
+  noshadow
+  nolighting
+end
+
+material
+  name tele_inner
+  diffuse 0.25 0.6 0.4 1
+  addtexture mesh
+end
+
+material
+  name tele_outer
+  diffuse 0.25 0.6 0.4 0.5
+  groupAlpha
+  noshadow
+  addtexture mesh
+end
+
+material
+  name water
+  diffuse 0.3 0.3 0.5 0.85
+  noradar
+  noshadow
+  addtexture water
+    texmat water_move
+end
+
+material
+  noradar
+  addtexture roof
+end
+
+material
+  diffuse 0.25 0.25 0.3 1
+  noradar
+  addtexture roof
+end
+
+material
+  diffuse 0.5 0.5 0.6 1
+  noradar
+  addtexture roof
+end
+
+material
+  diffuse 0.25 0.25 0.3 1
+  specular 0.45 0.45 0.35 1
+  shininess 16
+  noradar
+end
+
+material
+  name LinkMaterial
+  dyncol LinkMaterial
+  diffuse 0 0 0 0.5
+  nolighting
+  addtexture telelink
+    texmat LinkMaterial
+end
+
+physics
+  name launcher
+  linear 120 0 0
+end
+
+physics
+  name conveyer_west
+  linear -50 0 0
+end
+
+physics
+  name conveyer_east
+  linear 50 0 0
+end
+
+define well
+  arc
+    position 0 0 0
+    size 20 20 6
+    rotation 0
+    angle 360
+    ratio 0.4
+    divisions 24
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 20 20 4
+    rotation 0
+    angle 360
+    ratio 0.4
+    divisions 24
+    shift 0 0 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 12 12 0.01
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 24
+    shift 0 0 4
+    texsize -8 -8 -8 -8
+    top matref water
+    bottom matref water
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    driveThrough
+    shootThrough
+    flatshading
+  end
+enddef
+
+define mosque_stairs
+  arc
+    position 0 0 0
+    size 30 30 11
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    shift 20 20 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 30 30 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    shift 20 20 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 15 15 11
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    shift 20 20 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 15 15 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    shift 20 20 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+enddef
+
+define mosque_corner
+  arc
+    position 0 0 0
+    size 42.4264 42.4264 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 50 50 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 42.4264 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 50 50 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 35 35 15
+    texsize -8 -8 -8 -8
+    top matref boxwall_passable
+    bottom matref boxwall_passable
+    inside matref boxwall_passable
+    outside matref boxwall_passable
+    startside matref boxwall_passable
+    endside matref boxwall_passable
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 35 35 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 17.6777 17.6777 36
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 55 55 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 17.6777 17.6777 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 55 55 51
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.5 7.5 21
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 55 55 55
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 7.5 7.5 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 55 55 76
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  cone
+    position 0 0 0
+    size 2.5 2.5 10
+    rotation 0
+    angle 360
+    divisions 4
+    shift 55 55 92
+    texsize -8 -8
+    edge matref gold
+    bottom matref null
+    startside matref gold
+    endside matref gold
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  sphere
+    position 0 0 10
+    size 10 10 7.5
+    rotation 0
+    divisions 6
+    shift 55 55 75
+    texsize -4 -4
+    edge matref gold
+    bottom matref gold
+  end
+enddef
+
+define mosque_gate
+  arc
+    position 0 0 0
+    size 4.24264 28.9914 18
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -10 40 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.24264 28.9914 18
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 10 40 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 13 13 41
+    rotation 0
+    angle 180
+    ratio 0.4615
+    divisions 12
+    spin 90 1 0 0
+    shift 0 60.5 18
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    driveThrough
+    shootThrough
+  end
+  arc
+    position 0 0 0
+    size 8.83883 28.2843 36
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -13.75 40 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 8.83883 28.2843 36
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 13.75 40 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10.6066 28.2843 10
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 40 26
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+enddef
+
+define talltower
+  arc
+    position 0 0 0
+    size 24.7487 24.7487 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 22.5 22.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 24.7487 24.7487 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 22.5 -22.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 24.7487 24.7487 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -22.5 -22.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 35.3553 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 30 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 10.6066 15
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 47.5 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10.6066 24.7487 15
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -47.5 22.5 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 15 15 51
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 24
+    shift -55 55 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 20 20 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 24
+    shift -55 55 56
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 30 30 6
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 24
+    shift -100 100 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+  end
+  arc
+    position 0 0 0
+    size 30 30 4
+    rotation 0
+    angle 360
+    ratio 0.4
+    divisions 24
+    shift -100 100 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 18 18 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 24
+    shift -100 100 6
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref null
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+  end
+  arc
+    position 0 0 0
+    size 35.3553 35.3553 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 30 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 56.5685 56.5685 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 77.7817 10.6066 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift -72.5 -72.5 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.82843 2.82843 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift -52.5 -52.5 0
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.82843 2.82843 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift -72.5 -72.5 0
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.82843 2.82843 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift -92.5 -92.5 0
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 35.3553 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 35.3553 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 45
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 71
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10 10 41
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 75
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 1.41421 1.41421 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -24 -24 45
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 12.0208 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -24 -14.5 45
+    texsize -8 -8 -8 -8
+    top matref glass
+    bottom matref null
+    inside matref glass
+    outside matref glass
+    startside matref glass
+    endside matref glass
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 12.0208 1.41421 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -14.5 -24 45
+    texsize -8 -8 -8 -8
+    top matref glass
+    bottom matref null
+    inside matref glass
+    outside matref glass
+    startside matref glass
+    endside matref glass
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 1.41421 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -24 -5 45
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 1.41421 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -5 -24 45
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  cone
+    position 0 0 0
+    size 20 20 20
+    rotation 0
+    angle 360
+    divisions 24
+    spin 180 1 0 0
+    shift -55 55 56
+    texsize -8 -8
+    edge matref roof
+    bottom matref null
+    startside matref roof
+    endside matref roof
+  end
+  sphere
+    position 0 0 10
+    size 10 10 10
+    rotation 0
+    divisions 4
+    hemisphere
+    shift 0 0 106
+    texsize -4 -4
+    edge matref roof
+    bottom matref null
+  end
+enddef
+
+define canon
+  arc
+    position 0 0 0
+    size 13 13 30
+    rotation 0
+    angle 360
+    ratio 0.4615
+    divisions 24
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift -15 0 30
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 13 13 5
+    rotation 0
+    angle 360
+    ratio 0.4615
+    divisions 24
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift 25 0 30
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    driveThrough
+  end
+  arc
+    position 0 0 0
+    size 10.6066 3.53553 22.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0 -0.5 0
+    shift 0 16.5 0
+    texsize -8 -8 -8 -8
+    top matref grey
+    bottom matref grey
+    inside matref grey
+    outside matref grey
+    startside matref grey
+    endside matref grey
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10.6066 3.53553 22.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0 0.5 0
+    shift 0 -16.5 0
+    texsize -8 -8 -8 -8
+    top matref grey
+    bottom matref grey
+    inside matref grey
+    outside matref grey
+    startside matref grey
+    endside matref grey
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 33.234 10.6066 3
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -28 0 22
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref metal
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 1.41421 0.1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -5.8 25
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 1.41421 0.1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 5.8 25
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.12132 3.53553 45
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -50 -10 0
+    texsize -8 -8 -8 -8
+    top matref tele_inner
+    bottom matref tele_inner
+    inside matref tele_inner
+    outside matref tele_inner
+    startside matref tele_inner
+    endside matref tele_inner
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.12132 3.53553 45
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -50 10 0
+    texsize -8 -8 -8 -8
+    top matref tele_inner
+    bottom matref tele_inner
+    inside matref tele_inner
+    outside matref tele_inner
+    startside matref tele_inner
+    endside matref tele_inner
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 3.53553 47.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -50 -12.5 0
+    texsize -8 -8 -8 -8
+    top matref tele_outer
+    bottom matref tele_outer
+    inside matref tele_outer
+    outside matref tele_outer
+    startside matref tele_outer
+    endside matref tele_outer
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 3.53553 47.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -50 12.5 0
+    texsize -8 -8 -8 -8
+    top matref tele_outer
+    bottom matref tele_outer
+    inside matref tele_outer
+    outside matref tele_outer
+    startside matref tele_outer
+    endside matref tele_outer
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1 1 10
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift 15 7 37
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1 1 10
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift 15 -7 37
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1 1 10
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift 15 7 23
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1 1 10
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift 15 -7 23
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+enddef
+
+define lower_mountains
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 95 -65 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 95 -65 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 10.6066 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 130 -65 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 165 -65 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 165 -65 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10.6066 31.8198 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift 190 -90 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 215 -115 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 215 -115 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 230 -130 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 230 -130 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 21.2132 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 230 -165 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 230 -165 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 56
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 190 -175 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 190 -175 56
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 270 -175 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 270 -175 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 40
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 170 -175 0
+    shear 0.25 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10 40 6
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 16
+    spin 180 0 0 1
+    shift 95 -80 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 40 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 16
+    spin 180 0 0 1
+    shift 95 -80 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 15 15 11
+    rotation 0
+    angle 270
+    ratio 1
+    divisions 12
+    spin 180 0 0 1
+    shift 285 -190 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 15 15 4
+    rotation 0
+    angle 270
+    ratio 1
+    divisions 12
+    spin 180 0 0 1
+    shift 285 -190 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 41
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 4
+    spin 90 0 0 1
+    shift 195 -160 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 4
+    spin 90 0 0 1
+    shift 195 -160 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+enddef
+
+define middle_mountains
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 165 -295 56
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 56
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 190 -285 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 190 -285 56
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 28.2843 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 170 -310 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 28.2843 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 170 -310 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 56
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 140 -305 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 140 -305 56
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 21.2132 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 225 -295 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 225 -295 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 250 -330 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35.3553 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 250 -330 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 225 -370 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 225 -370 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 305 -320 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 305 -320 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 285 -325 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 30
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0 -0.3333 0
+    shift 175 -325 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 175 -335 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 15 35 41
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    spin 90 0 0 1
+    shift 175 -290 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 15 35 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    spin 90 0 0 1
+    shift 175 -290 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+enddef
+
+define outer_mountains
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 56
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 -305 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 -305 56
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 40
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 -285 0
+    shear 0 -0.25 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 21.2132 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 -335 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 -335 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 7.07107 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 10 -345 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 10 -345 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 5 -310 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 5 -310 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 12.7279 24
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -330 16
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 0.707107 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -339.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 0.707107 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -320.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 12.7279 1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -330 40
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref metal
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 12.7279 1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -330 15
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -330 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -15 -310 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -15 -310 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -15 -345 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -15 -345 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -360 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -360 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 20 20 11
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    spin 270 0 0 1
+    shift -15 -350 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 20 20 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    spin 270 0 0 1
+    shift -15 -350 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 35 35 11
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    spin 0 0 0 1
+    shift -25 -300 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 35 35 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    spin 0 0 0 1
+    shift -25 -300 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 20 20 11
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    spin 0 0 0 1
+    shift -25 -300 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 20 20 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 6
+    spin 0 0 0 1
+    shift -25 -300 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+enddef
+
+define dam
+  arc
+    position 0 0 0
+    size 21.2132 42.4264 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -40 -270 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 42.4264 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -40 -270 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 21.2132 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -125 -355 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -125 -355 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 14.1421 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -40 -310 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 -310 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -25 -330 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 12.7279 24
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -330 16
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 0.707107 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -339.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 0.707107 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -320.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 12.7279 1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -330 40
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref metal
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 12.7279 1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -330 15
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 15
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -310 26
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 28.2843 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 -320 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 7.07107 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -40 -345 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -40 -345 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -50 -360 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -50 -360 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -65 -350 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -65 -350 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 26
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -85 -350 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -85 -350 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 7.07107 41
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -75 -365 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -75 -365 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 7.07107 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -95 -375 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 7.07107 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -95 -395 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -95 -385 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -15 -345 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 90 90 41
+    rotation 0
+    angle 90
+    ratio 0.1667
+    divisions 12
+    spin 90 0 0 1
+    shift -55 -340 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref grey
+    inside matref grey
+    outside matref grey
+    startside matref grey
+    endside matref grey
+  end
+  arc
+    position 0 0 0
+    size 90 90 4
+    rotation 0
+    angle 90
+    ratio 0.1667
+    divisions 12
+    spin 90 0 0 1
+    shift -55 -340 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 75 75 5.5
+    rotation 0
+    angle 90
+    ratio 0.1333
+    divisions 12
+    spin 90 0 0 1
+    shift -55 -340 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref grey_dark
+    inside matref grey_dark
+    outside matref grey_dark
+    startside matref grey_dark
+    endside matref grey_dark
+  end
+  arc
+    position 0 0 0
+    size 75 75 2
+    rotation 0
+    angle 90
+    ratio 0.1333
+    divisions 12
+    spin 90 0 0 1
+    shift -55 -340 5.5
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+  end
+  arc
+    position 0 0 0
+    size 20 20 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    spin 90 0 0 1
+    shift -55 -340 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 20 20 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    spin 270 0 0 1
+    shift -45 -350 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 110 110 0.01
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 12
+    spin 90 0 0 1
+    shift -35 -360 42
+    texsize -8 -8 -8 -8
+    top matref water
+    bottom matref water
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 0.01
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 15 -330 44
+    texsize -8 -8 -8 -8
+    top matref water
+    bottom matref water
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    driveThrough
+    shootThrough
+    flatshading
+  end
+enddef
+
+define dam_support
+  arc
+    position 0 0 0
+    size 2.82843 3.88909 5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 92.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.82843 3.88909 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0 -0.15 0
+    shift 0 92.5 5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+enddef
+
+define dam_pipes
+  arc
+    position 0 0 0
+    size 2 2 50
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    shift -2.5 -12.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2 2 50
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    shift 2.5 -12.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 8.48528 3.53553 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -10 12
+    texsize -8 -8 -8 -8
+    top matref copper
+    bottom matref copper
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 8.48528 3.53553 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -65 12
+    texsize -8 -8 -8 -8
+    top matref copper
+    bottom matref copper
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 35.3553 0.01
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -37.5 16.75
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    flatshading
+  end
+enddef
+
+define dam_pipe_towers
+  arc
+    position 0 0 0
+    size 10 10 20.5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 20.5
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 11
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 24.5
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 35.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 20.5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 -75 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 -75 20.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+enddef
+
+define mountain_tower
+  arc
+    position 0 0 0
+    size 24.7487 24.7487 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 29
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 29
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 8.75 8.75 14
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 33
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 12.5 12.5 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 47
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 7.5 7.5 16
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 51
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 7.5 7.5 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 67
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  cone
+    position 0 0 0
+    size 3 3 20
+    rotation 0
+    angle 360
+    divisions 4
+    shift 0 0 82.7
+    texsize -8 -8
+    edge matref gold
+    bottom matref null
+    startside matref gold
+    endside matref gold
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  sphere
+    position 0 0 10
+    size 10 10 7.5
+    rotation 0
+    divisions 4
+    shift 0 0 65.9
+    texsize -4 -4
+    edge matref gold
+    bottom matref gold
+  end
+  sphere
+    position 0 0 10
+    size 6 6 4.5
+    rotation 0
+    divisions 3
+    shift 0 0 79.9
+    texsize -4 -4
+    edge matref gold
+    bottom matref gold
+    driveThrough
+    shootThrough
+  end
+enddef
+
+define bow_bridge
+  arc
+    position 0 0 0
+    size 7.07107 3.53553 56
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 25 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 3.53553 56
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -25 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 5.65685 1.76777 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 21.25 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref 24
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 5.65685 1.76777 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -21.25 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref 24
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 1.41421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 45
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 1.41421 16
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 12.5 40
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 1.41421 16
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -12.5 40
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 25 25 8
+    rotation 0
+    angle 180
+    ratio 0.2
+    divisions 16
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift -4 0 20
+    texsize -8 -8 -8 -8
+    top matref 24
+    bottom matref 24
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+  end
+enddef
+
+define glass_wall
+  arc
+    position 0 0 0
+    size 47 47 11
+    rotation 0
+    angle 90
+    ratio 0.0426
+    divisions 12
+    spin 270 0 0 1
+    shift -250 -75 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref glass
+    inside matref glass
+    outside matref glass
+    startside matref glass
+    endside matref glass
+  end
+  arc
+    position 0 0 0
+    size 47 47 11
+    rotation 0
+    angle 90
+    ratio 0.0426
+    divisions 12
+    spin 270 0 0 1
+    shift -250 -75 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref glass
+    outside matref glass
+    startside matref glass
+    endside matref glass
+  end
+  arc
+    position 0 0 0
+    size 47 47 4
+    rotation 0
+    angle 90
+    ratio 0.0426
+    divisions 12
+    spin 270 0 0 1
+    shift -250 -75 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 47 47 4
+    rotation 0
+    angle 90
+    ratio 0.0426
+    divisions 12
+    spin 270 0 0 1
+    shift -250 -75 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 3.53553 31.8198 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -300 -97.5 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -200 -65 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -200 -65 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -200 -65 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 56.5685 7.07107 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -290 -125 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 56.5685 7.07107 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -290 -125 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 7.07107 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -260 -125 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+enddef
+
+define glass_tunnel
+  arc
+    position 0 0 0
+    size 1.41421 77.7817 0.1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -306.6 -200 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 77.7817 0.1
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -293.4 -200 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10 10 90
+    rotation 0
+    angle 270
+    ratio 0.2
+    divisions 16
+    spin 90 1 0 0
+    spin 45 0 1 0
+    shift -300 -155 20.657
+    texsize -8 -8 -8 -8
+    top matref glass
+    bottom matref glass
+    inside matref glass
+    outside matref glass
+    startside matref glass
+    endside matref glass
+  end
+  arc
+    position 0 0 0
+    size 13.7 13.7 10
+    rotation 0
+    angle 270
+    ratio 0.4161
+    divisions 16
+    spin 90 1 0 0
+    spin 45 0 1 0
+    shift -300 -245 20.657
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 13.7179 7.07107 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -300 -250 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 10.6066 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -300 -262.5 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 13.7 13.7 10
+    rotation 0
+    angle 270
+    ratio 0.4161
+    divisions 16
+    spin 90 1 0 0
+    spin 45 0 1 0
+    shift -300 -145 20.657
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 13.7179 7.07107 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -300 -150 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 10.6066 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -300 -137.5 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+enddef
+
+define glass_tunnel_road
+  mesh
+  # faces = 6
+  # checks = 0
+  # vertices = 8
+  # normals = 0
+  # texcoords = 4
+  # mins = -307.071 -245 13.5859
+  # maxs = -292.929 -155 15
+    vertex -305.65686035 -155.00000000 15.00000000
+    vertex -305.65686035 -245.00000000 15.00000000
+    vertex -307.07107544 -155.00000000 13.58593273
+    vertex -307.07107544 -245.00000000 13.58593559
+    vertex -294.34313965 -155.00000000 15.00000000
+    vertex -294.34313965 -245.00000000 15.00000000
+    vertex -292.92892456 -155.00000000 13.58593178
+    vertex -292.92892456 -245.00000000 13.58593559
+    texcoord 0.00000000 0.00000000
+    texcoord 0.00000000 11.25000000
+    texcoord 8.00000000 0.00000000
+    texcoord 8.00000000 11.25000000
+    face
+      vertices 0 2 3 1
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 0 4 6 2
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 1 5 4 0
+      texcoords 3 1 0 2
+      matref roof
+    endface
+    face
+      vertices 2 6 7 3
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 3 7 5 1
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 5 7 6 4
+      texcoords 3 1 0 2
+      matref roof
+    endface
+  end
+  mesh
+  # faces = 6
+  # checks = 0
+  # vertices = 8
+  # normals = 0
+  # texcoords = 4
+  # mins = -309.687 -155 10.9696
+  # maxs = -290.313 -145 15
+    vertex -305.65646362 -145.00000000 15.00000000
+    vertex -305.65646362 -155.00000000 15.00000000
+    vertex -309.68734741 -145.00000000 10.96963787
+    vertex -309.68734741 -155.00000000 10.96963787
+    vertex -294.34353638 -145.00000000 15.00000000
+    vertex -294.34353638 -155.00000000 15.00000000
+    vertex -290.31262207 -145.00000000 10.96963692
+    vertex -290.31262207 -155.00000000 10.96963692
+    texcoord 0.00000000 0.00000000
+    texcoord 0.00000000 1.25000000
+    texcoord 11.00000000 0.00000000
+    texcoord 11.00000000 1.25000000
+    face
+      vertices 0 2 3 1
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 0 4 6 2
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 1 5 4 0
+      texcoords 3 1 0 2
+      matref roof
+    endface
+    face
+      vertices 2 6 7 3
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 3 7 5 1
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 5 7 6 4
+      texcoords 3 1 0 2
+      matref roof
+    endface
+  end
+  mesh
+  # faces = 6
+  # checks = 0
+  # vertices = 8
+  # normals = 0
+  # texcoords = 4
+  # mins = -309.687 -255 10.9696
+  # maxs = -290.313 -245 15
+    vertex -305.65646362 -245.00000000 15.00000000
+    vertex -305.65646362 -255.00000000 15.00000000
+    vertex -309.68734741 -245.00000000 10.96963787
+    vertex -309.68734741 -255.00000000 10.96963787
+    vertex -294.34353638 -245.00000000 15.00000000
+    vertex -294.34353638 -255.00000000 15.00000000
+    vertex -290.31262207 -245.00000000 10.96963692
+    vertex -290.31262207 -255.00000000 10.96963692
+    texcoord 0.00000000 0.00000000
+    texcoord 0.00000000 1.25000000
+    texcoord 11.00000000 0.00000000
+    texcoord 11.00000000 1.25000000
+    face
+      vertices 0 2 3 1
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 0 4 6 2
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 1 5 4 0
+      texcoords 3 1 0 2
+      matref roof
+    endface
+    face
+      vertices 2 6 7 3
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 3 7 5 1
+      texcoords 0 2 3 1
+      matref roof
+    endface
+    face
+      vertices 5 7 6 4
+      texcoords 3 1 0 2
+      matref roof
+    endface
+  end
+enddef
+
+define furnace
+  arc
+    position 0 0 0
+    size 56.5685 42.4264 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 10 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 56.5685 42.4264 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 10 0 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10 10 6
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 30
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 36
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 6 6 60
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 60
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref grey
+    outside matref grey
+    startside matref grey
+    endside matref grey
+  end
+  arc
+    position 0 0 0
+    size 7.5 7.5 15
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 120
+    texsize -8 -8 -8 -8
+    top matref 25
+    bottom matref 25
+    inside matref 25
+    outside matref 25
+    startside matref 25
+    endside matref 25
+    driveThrough
+    shootThrough
+  end
+  arc
+    position 0 0 0
+    size 6 6 5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 135
+    texsize -8 -8 -8 -8
+    top matref 26
+    bottom matref null
+    inside matref 26
+    outside matref 26
+    startside matref 26
+    endside matref 26
+    driveThrough
+    shootThrough
+  end
+  arc
+    position 0 0 0
+    size 1.41421 1.41421 5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 2 2 140
+    texsize -8 -8 -8 -8
+    top matref 25
+    bottom matref null
+    inside matref 25
+    outside matref 25
+    startside matref 25
+    endside matref 25
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 1.41421 5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -2 2 140
+    texsize -8 -8 -8 -8
+    top matref 25
+    bottom matref null
+    inside matref 25
+    outside matref 25
+    startside matref 25
+    endside matref 25
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 1.41421 5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 2 -2 140
+    texsize -8 -8 -8 -8
+    top matref 25
+    bottom matref null
+    inside matref 25
+    outside matref 25
+    startside matref 25
+    endside matref 25
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 1.41421 5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -2 -2 140
+    texsize -8 -8 -8 -8
+    top matref 25
+    bottom matref null
+    inside matref 25
+    outside matref 25
+    startside matref 25
+    endside matref 25
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 0.353553 0.353553 7
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 140
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 25
+    outside matref 25
+    startside matref 25
+    endside matref 25
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.06066 1.06066 1.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 147
+    texsize -8 -8 -8 -8
+    top matref strobe_light
+    bottom matref strobe_light
+    inside matref strobe_light
+    outside matref strobe_light
+    startside matref strobe_light
+    endside matref strobe_light
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  cone
+    position 0 0 0
+    size 10 10 50
+    rotation 0
+    angle 360
+    divisions 16
+    shift 0 0 40
+    texsize -8 -8
+    edge matref grey
+    bottom matref null
+    startside matref grey
+    endside matref grey
+  end
+enddef
+
+define office
+  arc
+    position 0 0 0
+    size 24.7487 45.9619 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -32.5 17.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 45.9619 24.7487 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 17.5 -32.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 21.2132 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 37.5 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall_passable
+    inside matref boxwall_passable
+    outside matref boxwall_passable
+    startside matref boxwall_passable
+    endside matref boxwall_passable
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 3.53553 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 37.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall_passable
+    inside matref boxwall_passable
+    outside matref boxwall_passable
+    startside matref boxwall_passable
+    endside matref boxwall_passable
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 25 25 11
+    rotation 0
+    angle 90
+    ratio 0.2
+    divisions 8
+    spin 0 0 0 1
+    shift 15 15 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 35 35 11
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    spin 180 0 0 1
+    shift -15 -15 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 45.9619 24.7487 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -17.5 32.5 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 45.9619 24.7487 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 17.5 -32.5 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 70.7107 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 35 35 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    spin 0 0 0 1
+    shift 15 15 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 35 35 4
+    rotation 0
+    angle 90
+    ratio 1
+    divisions 8
+    spin 180 0 0 1
+    shift -15 -15 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 21.2132 14.1421 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 25 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 14.1421 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -25 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 25 21
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -25 21
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 40 -40 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 4.94975 29
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 11.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 4.94975 29
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -11.5 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 11.3137 8
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 36
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 44
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 33.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 45 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 45 33.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 7.07107 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 55 37.5
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 14.1421 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -55 40 37.5
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 3.53553 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -32.5 32.5 37.5
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 45 62.5
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 5.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 45 66.5
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 21.2132 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 45 72
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 14
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 45 76
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 45 90
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 3.53553 45
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 62.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 3.53553 10
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0 -0.5 0
+    shift -45 62.5 45
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 7.07107 45
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -62.5 45 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 3.53553 7.07107 10
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0.5 0 0
+    shift -62.5 45 45
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 8 8 6
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift -45 45 94
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 8 8 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift -45 45 100
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 53.033 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 67.5 -40 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 38.8909 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 40 -77.5 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 12.5 12.5 6
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 20 0 48
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 12.5 12.5 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 20 0 54
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 12.5 12.5 6
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift -20 0 48
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 12.5 12.5 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift -20 0 54
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 11
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 90 0 0 1
+    shift 160 0 0
+    texsize -8 -8 -8 -8
+    top matref boxwall
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 90 0 0 1
+    shift 160 0 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 170 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 170 0 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10 10 11
+    rotation 0
+    angle 45
+    ratio 1
+    divisions 2
+    spin 45 0 0 1
+    shift 180 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 45
+    ratio 1
+    divisions 2
+    spin 45 0 0 1
+    shift 180 0 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 5.5
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 45 0 0 1
+    shift 180 0 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 45 0 0 1
+    shift 180 0 20.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 11
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 225 0 0 1
+    shift 194.142 -14.1421 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 225 0 0 1
+    shift 194.142 -14.1421 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 5.5
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 225 0 0 1
+    shift 194.142 -14.1421 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 225 0 0 1
+    shift 194.142 -14.1421 20.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift 187.071 -7.071 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift 187.071 -7.071 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 5.5
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift 187.071 -7.071 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    spin 45 0 0 1
+    shift 187.071 -7.071 20.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  sphere
+    position 0 0 10
+    size 6 6 4.5
+    rotation 0
+    divisions 4
+    hemisphere
+    shift -45 45 94
+    texsize -4 -4
+    edge matref gold_glass
+    bottom matref null
+    driveThrough
+    shootThrough
+  end
+  sphere
+    position 0 0 10
+    size 10 10 7.5
+    rotation 0
+    divisions 6
+    hemisphere
+    shift 20 0 48
+    texsize -4 -4
+    edge matref gold_glass
+    bottom matref null
+    driveThrough
+    shootThrough
+  end
+  sphere
+    position 0 0 10
+    size 10 10 7.5
+    rotation 0
+    divisions 6
+    hemisphere
+    shift -20 0 48
+    texsize -4 -4
+    edge matref gold_glass
+    bottom matref null
+    driveThrough
+    shootThrough
+  end
+enddef
+
+define office_gate
+  arc
+    position 0 0 0
+    size 13 13 5
+    rotation 0
+    angle 180
+    ratio 0.4615
+    divisions 12
+    spin 90 1 0 0
+    shift 0 35.5 28
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    driveThrough
+    shootThrough
+  end
+  arc
+    position 0 0 0
+    size 4.24264 3.53553 13
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 10 33 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.24264 3.53553 13
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -10 33 15
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    driveThrough
+    shootThrough
+    flatshading
+  end
+enddef
+
+define longbridge
+  arc
+    position 0 0 0
+    size 127.279 4.24264 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 63.6396 4.94975 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 45 -6.5 13
+    texsize -8 -8 -8 -8
+    top matref conveyer_green
+    bottom matref conveyer_green
+    inside matref conveyer_green
+    outside matref conveyer_green
+    startside matref conveyer_green
+    endside matref conveyer_green
+    phydrv conveyer_west
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 63.6396 4.94975 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 -6.5 13
+    texsize -8 -8 -8 -8
+    top matref conveyer_red
+    bottom matref conveyer_red
+    inside matref conveyer_red
+    outside matref conveyer_red
+    startside matref conveyer_red
+    endside matref conveyer_red
+    phydrv conveyer_west
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 63.6396 4.94975 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 45 6.5 13
+    texsize -8 -8 -8 -8
+    top matref conveyer_red
+    bottom matref conveyer_red
+    inside matref conveyer_red
+    outside matref conveyer_red
+    startside matref conveyer_red
+    endside matref conveyer_red
+    phydrv conveyer_east
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 63.6396 4.94975 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -45 6.5 13
+    texsize -8 -8 -8 -8
+    top matref conveyer_green
+    bottom matref conveyer_green
+    inside matref conveyer_green
+    outside matref conveyer_green
+    startside matref conveyer_green
+    endside matref conveyer_green
+    phydrv conveyer_east
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10 10 1
+    rotation 0
+    angle 80
+    ratio 1
+    divisions 3
+    spin 90 1 0 0
+    spin 130 0 1 0
+    shift 0 0.5 74.5
+    texsize -8 -8 -8 -8
+    top matref 27
+    bottom matref 27
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+    driveThrough
+    shootThrough
+  end
+  arc
+    position 0 0 0
+    size 7.5 15 3
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref grey
+    inside matref grey
+    outside matref grey
+    startside matref grey
+    endside matref grey
+  end
+  arc
+    position 0 0 0
+    size 7.5 15 2
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 3
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+  end
+  arc
+    position 0 0 0
+    size 2.82843 2.82843 80
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 5
+    texsize -8 -8 -8 -8
+    top matref grey
+    bottom matref grey
+    inside matref grey
+    outside matref grey
+    startside matref grey
+    endside matref grey
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.24264 1.41421 75
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 5
+    texsize -8 -8 -8 -8
+    top matref grey
+    bottom matref grey
+    inside matref grey
+    outside matref grey
+    startside matref grey
+    endside matref grey
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 0.353553 0.353553 50
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear -0.3 0 0
+    shift 18.25 0 17
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 0.353553 0.353553 52
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear -0.5769 0 0
+    shift 33 0 17
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 0.353553 0.353553 54
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear -0.8333 0 0
+    shift 47 0 17
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 0.353553 0.353553 50
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0.3 0 0
+    shift -18.25 0 17
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 0.353553 0.353553 52
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0.5769 0 0
+    shift -33 0 17
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 0.353553 0.353553 54
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shear 0.8333 0 0
+    shift -47 0 17
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+    driveThrough
+    shootThrough
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -100 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -100 0 6
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 3
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -100 0 10
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -100 0 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 50 50 4
+    rotation 0
+    angle 90
+    ratio 0.4
+    divisions 8
+    spin 270 0 0 1
+    shift -140 -10 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -150 -50 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -150 -50 6
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 3
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -150 -50 10
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -150 -50 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 100 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 100 0 6
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 3
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 100 0 10
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 100 0 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 50 6
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 16
+    spin 225 0 0 1
+    shift 100 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 14.1421 50 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 16
+    spin 225 0 0 1
+    shift 100 0 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+enddef
+
+define shortbridge1
+  arc
+    position 0 0 0
+    size 56.5685 4.94975 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 6.5 13
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 56.5685 4.24264 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 56.5685 4.94975 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -6.5 13
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+enddef
+
+define shortbridge2
+  arc
+    position 0 0 0
+    size 4.94975 56.5685 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 6.5 0 13
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.24264 56.5685 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.94975 56.5685 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -6.5 0 13
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+enddef
+
+define shortbridge3
+  arc
+    position 0 0 0
+    size 4.94975 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 6.5 0 13
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.24264 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.94975 21.2132 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -6.5 0 13
+    texsize -8 -8 -8 -8
+    top matref glass_dark
+    bottom matref glass_dark
+    inside matref glass_dark
+    outside matref glass_dark
+    startside matref glass_dark
+    endside matref glass_dark
+    flatshading
+  end
+enddef
+
+define stickies
+  arc
+    position 0 0 0
+    size 15 15 20
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 30 0 10
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 16
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 30 0 40
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 30 0 56
+    texsize -8 -8 -8 -8
+    top matref 24
+    bottom matref null
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+  end
+  arc
+    position 0 0 0
+    size 15 15 20
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift -30 0 10
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 16
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift -30 0 40
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift -30 0 56
+    texsize -8 -8 -8 -8
+    top matref 24
+    bottom matref null
+    inside matref 24
+    outside matref 24
+    startside matref 24
+    endside matref 24
+  end
+  arc
+    position 0 0 0
+    size 42.4264 42.4264 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 42.4264 42.4264 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 14.1421 3
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 10
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 30 30 6
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 12
+    spin 270 0 0 1
+    shift 30 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 30 30 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 12
+    spin 270 0 0 1
+    shift 30 0 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 30 30 6
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 12
+    spin 90 0 0 1
+    shift -30 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 30 30 4
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 12
+    spin 90 0 0 1
+    shift -30 0 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  cone
+    position 0 0 0
+    size 15 15 30
+    rotation 0
+    angle 360
+    divisions 16
+    shift 30 0 30
+    texsize -8 -8
+    edge matref roof
+    bottom matref null
+    startside matref roof
+    endside matref roof
+  end
+  cone
+    position 0 0 0
+    size 15 15 30
+    rotation 0
+    angle 360
+    divisions 16
+    shift -30 0 30
+    texsize -8 -8
+    edge matref roof
+    bottom matref null
+    startside matref roof
+    endside matref roof
+  end
+  sphere
+    position 0 0 10
+    size 9 9 18
+    rotation 0
+    divisions 6
+    hemisphere
+    shift 30 0 50
+    texsize -4 -4
+    edge matref gold
+    bottom matref null
+  end
+  sphere
+    position 0 0 10
+    size 9 9 18
+    rotation 0
+    divisions 6
+    hemisphere
+    shift -30 0 50
+    texsize -4 -4
+    edge matref gold
+    bottom matref null
+  end
+enddef
+
+define reactor
+  arc
+    position 0 0 0
+    size 56.5685 35.3553 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 17.6777 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 12.5 11
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 35.3553 15
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 0 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 35.3553 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -30 0 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 35.3553 15
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 0 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 35.3553 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 0 26
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 10.6066 11
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -32.5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 30
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -20 11
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -20 41
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 12.5 12.5 2.5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 8
+    spin 22.5 0 0 1
+    shift 0 -20 45
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 17.5 17.5 2.5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 8
+    spin 22.5 0 0 1
+    shift 0 -20 57.5
+    texsize -8 -8 -8 -8
+    top matref copper
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  cone
+    position 0 0 0
+    size 17.5 17.5 35
+    rotation 0
+    angle 360
+    divisions 8
+    spin 180 1 0 0
+    spin 22.5 0 0 1
+    shift 0 -20 57.5
+    texsize -8 -8
+    edge matref copper
+    bottom matref null
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+enddef
+
+define reactor_piping1
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 17
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 50 0 0
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 17
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 50 100 0
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 17
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 100 100 0
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 30 100 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref roof
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 6 6 80
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    shift 50 90 9
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 6 6 30
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    spin 90 0 0 1
+    shift 60 100 9
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+enddef
+
+define reactor_piping2
+  arc
+    position 0 0 0
+    size 2 2 125
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    shift 2.5 -12.5 8
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2 2 125
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 6
+    spin 90 1 0 0
+    shift -2.5 -12.5 8
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 8.48528 3.53553 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -10 5
+    texsize -8 -8 -8 -8
+    top matref copper
+    bottom matref copper
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 8.48528 3.53553 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -140 5
+    texsize -8 -8 -8 -8
+    top matref copper
+    bottom matref copper
+    inside matref copper
+    outside matref copper
+    startside matref copper
+    endside matref copper
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 7.07107 98.9949 0.01
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -75 9.75
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref null
+    outside matref null
+    startside matref null
+    endside matref null
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 10 10 20.5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 0 20.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+  arc
+    position 0 0 0
+    size 10 10 20.5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 -150 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+  end
+  arc
+    position 0 0 0
+    size 10 10 4
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 16
+    shift 0 -150 20.5
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+  end
+enddef
+
+define reactor_pipehouse
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 5 -5 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 28.2843 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 5 -5 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 14.1421 13
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 25 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 49.4975 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 25 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 35.3553 13
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -25 -10 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 35.3553 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift -25 -10 13
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+enddef
+
+define reactor_vessel
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 14.1421 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 4.7 4.7 5
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 8
+    shift 0 0 10
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+  end
+  arc
+    position 0 0 0
+    size 8 8 35
+    rotation 0
+    angle 360
+    ratio 1
+    divisions 20
+    shift 0 0 20
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref null
+    inside matref 27
+    outside matref 27
+    startside matref 27
+    endside matref 27
+  end
+  sphere
+    position 0 0 10
+    size 8 8 8
+    rotation 0
+    divisions 5
+    hemisphere
+    spin 180 1 0 0
+    shift 0 0 30
+    texsize -4 -4
+    edge matref 27
+    bottom matref null
+  end
+  sphere
+    position 0 0 10
+    size 8 8 8
+    rotation 0
+    divisions 5
+    hemisphere
+    shift 0 0 45
+    texsize -4 -4
+    edge matref 27
+    bottom matref null
+    driveThrough
+    shootThrough
+  end
+enddef
+
+define generator
+  arc
+    position 0 0 0
+    size 28.2843 42.4264 6
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 0
+    texsize -8 -8 -8 -8
+    top matref null
+    bottom matref boxwall
+    inside matref boxwall
+    outside matref boxwall
+    startside matref boxwall
+    endside matref boxwall
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 28.2843 42.4264 4
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 6
+    texsize -8 -8 -8 -8
+    top matref roof
+    bottom matref null
+    inside matref roof
+    outside matref roof
+    startside matref roof
+    endside matref roof
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 4.24264 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -20 10
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 4.24264 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -10 10
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 4.24264 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 0 10
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 4.24264 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 10 10
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 14.1421 4.24264 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 20 10
+    texsize -8 -8 -8 -8
+    top matref metal
+    bottom matref null
+    inside matref metal
+    outside matref metal
+    startside matref metal
+    endside matref metal
+    flatshading
+  end
+enddef
+
+define pyrgold
+  # flat-topped (cut at 3 world units), 30 degree sides: drivable with
+  # slope driving (_maxSlope 40); ground shots still hit the sides
+  mesh
+    inside 0.00000000 0.00000000 0.00000000
+    outside 0.00000000 0.00000000 2.00000000
+    vertex -1.00000000 -1.00000000 0.00000000
+    vertex 1.00000000 -1.00000000 0.00000000
+    vertex 0.35048095 -0.35048095 0.37500000
+    vertex -0.35048095 -0.35048095 0.37500000
+    vertex -0.84803848 -0.94803848 0.03000000
+    vertex 0.84803848 -0.94803848 0.03000000
+    vertex 0.31976298 -0.41976298 0.33500000
+    vertex -0.31976298 -0.41976298 0.33500000
+    vertex 1.00000000 -1.00000000 0.00000000
+    vertex 1.00000000 1.00000000 0.00000000
+    vertex 0.35048095 0.35048095 0.37500000
+    vertex 0.35048095 -0.35048095 0.37500000
+    vertex 0.94803848 -0.84803848 0.03000000
+    vertex 0.94803848 0.84803848 0.03000000
+    vertex 0.41976298 0.31976298 0.33500000
+    vertex 0.41976298 -0.31976298 0.33500000
+    vertex 1.00000000 1.00000000 0.00000000
+    vertex -1.00000000 1.00000000 0.00000000
+    vertex -0.35048095 0.35048095 0.37500000
+    vertex 0.35048095 0.35048095 0.37500000
+    vertex 0.84803848 0.94803848 0.03000000
+    vertex -0.84803848 0.94803848 0.03000000
+    vertex -0.31976298 0.41976298 0.33500000
+    vertex 0.31976298 0.41976298 0.33500000
+    vertex -1.00000000 1.00000000 0.00000000
+    vertex -1.00000000 -1.00000000 0.00000000
+    vertex -0.35048095 -0.35048095 0.37500000
+    vertex -0.35048095 0.35048095 0.37500000
+    vertex -0.94803848 0.84803848 0.03000000
+    vertex -0.94803848 -0.84803848 0.03000000
+    vertex -0.41976298 -0.31976298 0.33500000
+    vertex -0.41976298 0.31976298 0.33500000
+    vertex 0.35048095 0.35048095 0.37500000
+    vertex -0.35048095 0.35048095 0.37500000
+    vertex -0.35048095 -0.35048095 0.37500000
+    vertex 0.35048095 -0.35048095 0.37500000
+    face
+      vertices 0 1 5 4
+      matref pyrborder
+    endface
+    face
+      vertices 1 2 6 5
+      matref pyrborder
+    endface
+    face
+      vertices 2 3 7 6
+      matref pyrborder
+    endface
+    face
+      vertices 3 0 4 7
+      matref pyrborder
+    endface
+    face
+      vertices 4 5 6 7
+      matref pyrwall
+    endface
+    face
+      vertices 8 9 13 12
+      matref pyrborder
+    endface
+    face
+      vertices 9 10 14 13
+      matref pyrborder
+    endface
+    face
+      vertices 10 11 15 14
+      matref pyrborder
+    endface
+    face
+      vertices 11 8 12 15
+      matref pyrborder
+    endface
+    face
+      vertices 12 13 14 15
+      matref pyrwall
+    endface
+    face
+      vertices 16 17 21 20
+      matref pyrborder
+    endface
+    face
+      vertices 17 18 22 21
+      matref pyrborder
+    endface
+    face
+      vertices 18 19 23 22
+      matref pyrborder
+    endface
+    face
+      vertices 19 16 20 23
+      matref pyrborder
+    endface
+    face
+      vertices 20 21 22 23
+      matref pyrwall
+    endface
+    face
+      vertices 24 25 29 28
+      matref pyrborder
+    endface
+    face
+      vertices 25 26 30 29
+      matref pyrborder
+    endface
+    face
+      vertices 26 27 31 30
+      matref pyrborder
+    endface
+    face
+      vertices 27 24 28 31
+      matref pyrborder
+    endface
+    face
+      vertices 28 29 30 31
+      matref pyrwall
+    endface
+    face
+      vertices 32 33 34 35
+      matref pyrborder
+    endface
+  end
+enddef
+
+define tele_gate1
+  arc
+    position 0 0 0
+    size 2.12132 3.53553 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -10 0
+    texsize -8 -8 -8 -8
+    top matref tele_inner
+    bottom matref tele_inner
+    inside matref tele_inner
+    outside matref tele_inner
+    startside matref tele_inner
+    endside matref tele_inner
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.12132 3.53553 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 10 0
+    texsize -8 -8 -8 -8
+    top matref tele_inner
+    bottom matref tele_inner
+    inside matref tele_inner
+    outside matref tele_inner
+    startside matref tele_inner
+    endside matref tele_inner
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 3.53553 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -12 0
+    shear 0 -0.15 0
+    texsize -8 -8 -8 -8
+    top matref tele_outer
+    bottom matref tele_outer
+    inside matref tele_outer
+    outside matref tele_outer
+    startside matref tele_outer
+    endside matref tele_outer
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 1.41421 3.53553 25
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 12 0
+    shear 0 0.15 0
+    texsize -8 -8 -8 -8
+    top matref tele_outer
+    bottom matref tele_outer
+    inside matref tele_outer
+    outside matref tele_outer
+    startside matref tele_outer
+    endside matref tele_outer
+    flatshading
+  end
+enddef
+
+define tele_gate2
+  arc
+    position 0 0 0
+    size 2.12132 3.53553 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 -10 0
+    texsize -8 -8 -8 -8
+    top matref tele_inner
+    bottom matref tele_inner
+    inside matref tele_inner
+    outside matref tele_inner
+    startside matref tele_inner
+    endside matref tele_inner
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 2.12132 3.53553 20
+    rotation 45
+    angle 360
+    ratio 1
+    divisions 4
+    spin 0 0 0 1
+    shift 0 0 0
+    shift 0 10 0
+    texsize -8 -8 -8 -8
+    top matref tele_inner
+    bottom matref tele_inner
+    inside matref tele_inner
+    outside matref tele_inner
+    startside matref tele_inner
+    endside matref tele_inner
+    flatshading
+  end
+  arc
+    position 0 0 0
+    size 6 4 1.5
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 90 0 1 0
+    spin 180 0 0 1
+    shift 0.75 -12.5 12.5
+    texsize -8 -8 -8 -8
+    top matref tele_outer
+    bottom matref tele_outer
+    inside matref tele_outer
+    outside matref tele_outer
+    startside matref tele_outer
+    endside matref tele_outer
+  end
+  arc
+    position 0 0 0
+    size 6 4 1.5
+    rotation 0
+    angle 180
+    ratio 1
+    divisions 8
+    spin 90 0 1 0
+    shift -0.75 12.5 12.5
+    texsize -8 -8 -8 -8
+    top matref tele_outer
+    bottom matref tele_outer
+    inside matref tele_outer
+    outside matref tele_outer
+    startside matref tele_outer
+    endside matref tele_outer
+  end
+enddef
+
+define coolingtower
+  mesh
+  # faces = 66
+  # checks = 0
+  # vertices = 80
+  # normals = 80
+  # texcoords = 0
+  # mins = -1 0.000962 0
+  # maxs = 1 2.33827 2
+    vertex 0.74232900 0.88502800 1.00000000
+    vertex 1.00000000 0.00096200 1.00000000
+    vertex 0.92387998 0.00096200 0.61731702
+    vertex 0.68582302 0.88502800 0.71592301
+    vertex 0.64597899 1.38419795 1.00000000
+    vertex 0.59680700 1.38419795 1.24720597
+    vertex 0.68582302 0.88502800 1.28407705
+    vertex 0.92387998 0.00096200 1.38268304
+    vertex 0.45677599 1.38419795 1.45677602
+    vertex 0.52490598 0.88502800 1.52490604
+    vertex 0.70710701 0.00096200 1.70710695
+    vertex 0.24720600 1.38419795 1.59680700
+    vertex 0.28407699 0.88502800 1.68582296
+    vertex 0.38268301 0.00096200 1.92387998
+    vertex 0.00000000 1.38419795 1.64597905
+    vertex 0.00000000 0.88502800 1.74232900
+    vertex 0.00000000 0.00096200 2.00000000
+    vertex -0.24720600 1.38419795 1.59680700
+    vertex -0.28407699 0.88502800 1.68582296
+    vertex -0.38268301 0.00096200 1.92387998
+    vertex -0.45677599 1.38419795 1.45677602
+    vertex -0.52490598 0.88502800 1.52490604
+    vertex -0.70710701 0.00096200 1.70710695
+    vertex -0.59680700 1.38419795 1.24720597
+    vertex -0.68582302 0.88502800 1.28407705
+    vertex -0.92387998 0.00096200 1.38268304
+    vertex -0.64597899 1.38419795 1.00000000
+    vertex -0.74232900 0.88502800 1.00000000
+    vertex -1.00000000 0.00096200 1.00000000
+    vertex -0.59680700 1.38419795 0.75279403
+    vertex -0.68582302 0.88502800 0.71592301
+    vertex -0.92387998 0.00096200 0.61731702
+    vertex -0.45677599 1.38419795 0.54322398
+    vertex -0.52490598 0.88502800 0.47509399
+    vertex -0.70710701 0.00096200 0.29289299
+    vertex -0.24720600 1.38419795 0.40319300
+    vertex -0.28407699 0.88502800 0.31417701
+    vertex -0.38268301 0.00096200 0.07612000
+    vertex -0.00000000 1.38419795 0.35402101
+    vertex -0.00000000 0.88502800 0.25767100
+    vertex -0.00000000 0.00096200 0.00000000
+    vertex 0.24720600 1.38419795 0.40319300
+    vertex 0.28407699 0.88502800 0.31417701
+    vertex 0.38268301 0.00096200 0.07612000
+    vertex 0.45677599 1.38419795 0.54322398
+    vertex 0.52490598 0.88502800 0.47509399
+    vertex 0.70710701 0.00096200 0.29289299
+    vertex 0.59680700 1.38419795 0.75279403
+    vertex 0.57634598 1.82550204 1.23872995
+    vertex 0.44111601 1.82550204 1.44111598
+    vertex 0.62383199 1.82550204 1.00000000
+    vertex 0.57634598 1.82550204 0.76126999
+    vertex 0.44111601 1.82550204 0.55888402
+    vertex 0.23873000 1.82550204 0.42365399
+    vertex -0.00000000 1.82550204 0.37616801
+    vertex -0.23873000 1.82550204 0.42365399
+    vertex -0.44111601 1.82550204 0.55888402
+    vertex -0.57634598 1.82550204 0.76126999
+    vertex -0.62383199 1.82550204 1.00000000
+    vertex -0.57634598 1.82550204 1.23872995
+    vertex -0.44111601 1.82550204 1.44111598
+    vertex -0.23873000 1.82550204 1.57634604
+    vertex 0.00000000 1.82550204 1.62383199
+    vertex 0.23873000 1.82550204 1.57634604
+    vertex 0.61096603 2.33827090 1.25307000
+    vertex 0.46761301 2.33827090 1.46761298
+    vertex 0.66130501 2.33827090 1.00000000
+    vertex 0.61096603 2.33827090 0.74693000
+    vertex 0.46761301 2.33827090 0.53238702
+    vertex 0.25307000 2.33827090 0.38903400
+    vertex -0.00000000 2.33827090 0.33869499
+    vertex -0.25307000 2.33827090 0.38903400
+    vertex -0.46761301 2.33827090 0.53238702
+    vertex -0.61096603 2.33827090 0.74693000
+    vertex -0.66130501 2.33827090 1.00000000
+    vertex -0.61096603 2.33827090 1.25307000
+    vertex -0.46761301 2.33827090 1.46761298
+    vertex -0.25307000 2.33827090 1.61096597
+    vertex 0.00000000 2.33827090 1.66130495
+    vertex 0.25307000 2.33827090 1.61096597
+    normal 0.97200900 0.23494200 -0.00000000
+    normal 0.97266102 -0.23222800 -0.00000000
+    normal 0.89862198 -0.23222800 -0.37222099
+    normal 0.89802003 0.23494200 -0.37197199
+    normal 0.99275702 0.12014100 -0.00000000
+    normal 0.91718799 0.12014100 0.37991199
+    normal 0.89802003 0.23494200 0.37197199
+    normal 0.89862198 -0.23222800 0.37222099
+    normal 0.70198500 0.12014100 0.70198500
+    normal 0.68731397 0.23494200 0.68731397
+    normal 0.68777603 -0.23222800 0.68777603
+    normal 0.37991199 0.12014100 0.91718799
+    normal 0.37197199 0.23494200 0.89802003
+    normal 0.37222099 -0.23222800 0.89862198
+    normal -0.00000000 0.12014100 0.99275702
+    normal -0.00000000 0.23494200 0.97200900
+    normal -0.00000000 -0.23222800 0.97266102
+    normal -0.37991199 0.12014100 0.91718799
+    normal -0.37197199 0.23494200 0.89802003
+    normal -0.37222099 -0.23222800 0.89862198
+    normal -0.70198500 0.12014100 0.70198500
+    normal -0.68731397 0.23494200 0.68731397
+    normal -0.68777603 -0.23222800 0.68777603
+    normal -0.91718799 0.12014100 0.37991199
+    normal -0.89802003 0.23494200 0.37197199
+    normal -0.89862198 -0.23222800 0.37222099
+    normal -0.99275702 0.12014100 0.00000000
+    normal -0.97200900 0.23494200 0.00000000
+    normal -0.97266102 -0.23222800 0.00000000
+    normal -0.91718799 0.12014100 -0.37991199
+    normal -0.89802003 0.23494200 -0.37197199
+    normal -0.89862198 -0.23222800 -0.37222099
+    normal -0.70198500 0.12014100 -0.70198500
+    normal -0.68731397 0.23494200 -0.68731397
+    normal -0.68777603 -0.23222800 -0.68777603
+    normal -0.37991199 0.12014100 -0.91718799
+    normal -0.37197199 0.23494200 -0.89802003
+    normal -0.37222099 -0.23222800 -0.89862198
+    normal -0.00000000 0.12014100 -0.99275702
+    normal -0.00000000 0.23494200 -0.97200900
+    normal -0.00000000 -0.23222800 -0.97266102
+    normal 0.37991199 0.12014100 -0.91718799
+    normal 0.37197199 0.23494200 -0.89802003
+    normal 0.37222099 -0.23222800 -0.89862198
+    normal 0.70198500 0.12014100 -0.70198500
+    normal 0.68731397 0.23494200 -0.68731397
+    normal 0.68777603 -0.23222800 -0.68777603
+    normal 0.91718799 0.12014100 -0.37991199
+    normal 0.92381901 -0.01140400 0.38265899
+    normal 0.70706099 -0.01140400 0.70706099
+    normal 0.99993497 -0.01140400 -0.00000000
+    normal 0.92381901 -0.01140400 -0.38265899
+    normal 0.70706099 -0.01140400 -0.70706099
+    normal 0.38265899 -0.01140400 -0.92381901
+    normal -0.00000000 -0.01140400 -0.99993497
+    normal -0.38265899 -0.01140400 -0.92381901
+    normal -0.70706099 -0.01140400 -0.70706099
+    normal -0.92381901 -0.01140400 -0.38265899
+    normal -0.99993497 -0.01140400 0.00000000
+    normal -0.92381901 -0.01140400 0.38265899
+    normal -0.70706099 -0.01140400 0.70706099
+    normal -0.38265899 -0.01140400 0.92381901
+    normal 0.00000000 -0.01140400 0.99993497
+    normal 0.38265899 -0.01140400 0.92381901
+    normal 0.84625602 0.40122199 0.35053101
+    normal 0.64769602 0.40122199 0.64769602
+    normal 0.91598099 0.40122199 -0.00000000
+    normal 0.84625602 0.40122199 -0.35053101
+    normal 0.64769602 0.40122199 -0.64769602
+    normal 0.35053101 0.40122199 -0.84625602
+    normal 0.00000000 0.40122199 -0.91598099
+    normal -0.35053101 0.40122199 -0.84625602
+    normal -0.64769602 0.40122199 -0.64769602
+    normal -0.84625602 0.40122199 -0.35053101
+    normal -0.91598099 0.40122199 0.00000000
+    normal -0.84625602 0.40122199 0.35053101
+    normal -0.64769602 0.40122199 0.64769602
+    normal -0.35053101 0.40122199 0.84625602
+    normal 0.00000000 0.40122199 0.91598099
+    normal 0.35053101 0.40122199 0.84625602
+    face
+      vertices 0 1 2 3
+      normals 0 1 2 3
+      matref coolingtower
+    endface
+    face
+      vertices 0 4 5 6
+      normals 0 4 5 6
+      matref coolingtower
+    endface
+    face
+      vertices 6 7 1 0
+      normals 6 7 1 0
+      matref coolingtower
+    endface
+    face
+      vertices 6 5 8 9
+      normals 6 5 8 9
+      matref coolingtower
+    endface
+    face
+      vertices 9 10 7 6
+      normals 9 10 7 6
+      matref coolingtower
+    endface
+    face
+      vertices 9 8 11 12
+      normals 9 8 11 12
+      matref coolingtower
+    endface
+    face
+      vertices 12 13 10 9
+      normals 12 13 10 9
+      matref coolingtower
+    endface
+    face
+      vertices 12 11 14 15
+      normals 12 11 14 15
+      matref coolingtower
+    endface
+    face
+      vertices 15 16 13 12
+      normals 15 16 13 12
+      matref coolingtower
+    endface
+    face
+      vertices 15 14 17 18
+      normals 15 14 17 18
+      matref coolingtower
+    endface
+    face
+      vertices 18 19 16 15
+      normals 18 19 16 15
+      matref coolingtower
+    endface
+    face
+      vertices 18 17 20 21
+      normals 18 17 20 21
+      matref coolingtower
+    endface
+    face
+      vertices 21 22 19 18
+      normals 21 22 19 18
+      matref coolingtower
+    endface
+    face
+      vertices 21 20 23 24
+      normals 21 20 23 24
+      matref coolingtower
+    endface
+    face
+      vertices 24 25 22 21
+      normals 24 25 22 21
+      matref coolingtower
+    endface
+    face
+      vertices 24 23 26 27
+      normals 24 23 26 27
+      matref coolingtower
+    endface
+    face
+      vertices 27 28 25 24
+      normals 27 28 25 24
+      matref coolingtower
+    endface
+    face
+      vertices 27 26 29 30
+      normals 27 26 29 30
+      matref coolingtower
+    endface
+    face
+      vertices 30 31 28 27
+      normals 30 31 28 27
+      matref coolingtower
+    endface
+    face
+      vertices 30 29 32 33
+      normals 30 29 32 33
+      matref coolingtower
+    endface
+    face
+      vertices 33 34 31 30
+      normals 33 34 31 30
+      matref coolingtower
+    endface
+    face
+      vertices 33 32 35 36
+      normals 33 32 35 36
+      matref coolingtower
+    endface
+    face
+      vertices 36 37 34 33
+      normals 36 37 34 33
+      matref coolingtower
+    endface
+    face
+      vertices 36 35 38 39
+      normals 36 35 38 39
+      matref coolingtower
+    endface
+    face
+      vertices 39 40 37 36
+      normals 39 40 37 36
+      matref coolingtower
+    endface
+    face
+      vertices 39 38 41 42
+      normals 39 38 41 42
+      matref coolingtower
+    endface
+    face
+      vertices 42 43 40 39
+      normals 42 43 40 39
+      matref coolingtower
+    endface
+    face
+      vertices 42 41 44 45
+      normals 42 41 44 45
+      matref coolingtower
+    endface
+    face
+      vertices 45 46 43 42
+      normals 45 46 43 42
+      matref coolingtower
+    endface
+    face
+      vertices 45 44 47 3
+      normals 45 44 47 3
+      matref coolingtower
+    endface
+    face
+      vertices 3 2 46 45
+      normals 3 2 46 45
+      matref coolingtower
+    endface
+    face
+      vertices 3 47 4 0
+      normals 3 47 4 0
+      matref coolingtower
+    endface
+    face
+      vertices 7 10 13 16 19 22 25 28 31 34 37 40 43 46 2 1
+      normals 7 10 13 16 19 22 25 28 31 34 37 40 43 46 2 1
+      matref coolingtower
+    endface
+    face
+      vertices 5 48 49 8
+      normals 5 48 49 8
+      matref coolingtower
+    endface
+    face
+      vertices 4 50 48 5
+      normals 4 50 48 5
+      matref coolingtower
+    endface
+    face
+      vertices 47 51 50 4
+      normals 47 51 50 4
+      matref coolingtower
+    endface
+    face
+      vertices 44 52 51 47
+      normals 44 52 51 47
+      matref coolingtower
+    endface
+    face
+      vertices 41 53 52 44
+      normals 41 53 52 44
+      matref coolingtower
+    endface
+    face
+      vertices 38 54 53 41
+      normals 38 54 53 41
+      matref coolingtower
+    endface
+    face
+      vertices 35 55 54 38
+      normals 35 55 54 38
+      matref coolingtower
+    endface
+    face
+      vertices 32 56 55 35
+      normals 32 56 55 35
+      matref coolingtower
+    endface
+    face
+      vertices 29 57 56 32
+      normals 29 57 56 32
+      matref coolingtower
+    endface
+    face
+      vertices 26 58 57 29
+      normals 26 58 57 29
+      matref coolingtower
+    endface
+    face
+      vertices 23 59 58 26
+      normals 23 59 58 26
+      matref coolingtower
+    endface
+    face
+      vertices 20 60 59 23
+      normals 20 60 59 23
+      matref coolingtower
+    endface
+    face
+      vertices 17 61 60 20
+      normals 17 61 60 20
+      matref coolingtower
+    endface
+    face
+      vertices 14 62 61 17
+      normals 14 62 61 17
+      matref coolingtower
+    endface
+    face
+      vertices 11 63 62 14
+      normals 11 63 62 14
+      matref coolingtower
+    endface
+    face
+      vertices 8 49 63 11
+      normals 8 49 63 11
+      matref coolingtower
+    endface
+    face
+      vertices 48 64 65 49
+      normals 48 64 65 49
+      matref coolingtower
+    endface
+    face
+      vertices 50 66 64 48
+      normals 50 66 64 48
+      matref coolingtower
+    endface
+    face
+      vertices 51 67 66 50
+      normals 51 67 66 50
+      matref coolingtower
+    endface
+    face
+      vertices 52 68 67 51
+      normals 52 68 67 51
+      matref coolingtower
+    endface
+    face
+      vertices 53 69 68 52
+      normals 53 69 68 52
+      matref coolingtower
+    endface
+    face
+      vertices 54 70 69 53
+      normals 54 70 69 53
+      matref coolingtower
+    endface
+    face
+      vertices 55 71 70 54
+      normals 55 71 70 54
+      matref coolingtower
+    endface
+    face
+      vertices 56 72 71 55
+      normals 56 72 71 55
+      matref coolingtower
+    endface
+    face
+      vertices 57 73 72 56
+      normals 57 73 72 56
+      matref coolingtower
+    endface
+    face
+      vertices 58 74 73 57
+      normals 58 74 73 57
+      matref coolingtower
+    endface
+    face
+      vertices 59 75 74 58
+      normals 59 75 74 58
+      matref coolingtower
+    endface
+    face
+      vertices 60 76 75 59
+      normals 60 76 75 59
+      matref coolingtower
+    endface
+    face
+      vertices 61 77 76 60
+      normals 61 77 76 60
+      matref coolingtower
+    endface
+    face
+      vertices 62 78 77 61
+      normals 62 78 77 61
+      matref coolingtower
+    endface
+    face
+      vertices 63 79 78 62
+      normals 63 79 78 62
+      matref coolingtower
+    endface
+    face
+      vertices 49 65 79 63
+      normals 49 65 79 63
+      matref coolingtower
+    endface
+    face
+      vertices 66 67 68 69 70 71 72 73 74 75 76 77 78 79 65 64
+      normals 66 67 68 69 70 71 72 73 74 75 76 77 78 79 65 64
+      matref coolingtower
+    endface
+  end
+enddef
+
+teleporter tele3
+  position -350 100 25
+  size 0.125 7.5 15
+  rotation 0
+  border 0
+end
+teleporter tele1
+  position 50 100 0
+  size 0.125 7.5 15
+  rotation 0
+  border 0
+end
+teleporter tele2
+  position 200 250 0
+  size 0.125 7.5 15
+  rotation 270
+  border 0
+end
+teleporter tele5
+  position -190 -265 0
+  size 0.125 7.5 15
+  rotation 45
+  border 0
+end
+teleporter tele6
+  position 125 -205 0
+  size 0.125 7.5 15
+  rotation 135
+  border 0
+end
+teleporter tele4
+  position -350 100 -0.01
+  size 0.125 7.5 15
+  rotation 0
+  border 0
+end
+arc
+  position 0 0 0
+  size 28.2843 28.2843 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift 200 100 36
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref roof
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 28.2843 28.2843 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift 160 100 36
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref null
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 28.2843 28.2843 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift 240 100 36
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref null
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 28.2843 28.2843 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift 200 60 36
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref null
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 28.2843 28.2843 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift 200 140 36
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref null
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 17.5 17.5 6
+  rotation 0
+  angle 360
+  ratio 1
+  divisions 16
+  shift 200 100 40
+  texsize -8 -8 -8 -8
+  top matref null
+  bottom matref null
+  inside matref boxwall
+  outside matref boxwall
+  startside matref boxwall
+  endside matref boxwall
+end
+arc
+  position 0 0 0
+  size 17.5 17.5 4
+  rotation 0
+  angle 360
+  ratio 1
+  divisions 16
+  shift 200 100 46
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref null
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+end
+arc
+  position 0 0 0
+  size 6.36396 10.6066 3
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift -300 100 22
+  texsize -8 -8 -8 -8
+  top matref metal
+  bottom matref metal
+  inside matref metal
+  outside matref metal
+  startside matref metal
+  endside matref metal
+  phydrv launcher
+  flatshading
+end
+arc
+  position 0 0 0
+  size 4.24264 9.8995 14
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift -300 100 23
+  texsize -8 -8 -8 -8
+  top matref shiftup
+  bottom matref shiftup
+  inside matref shiftup
+  outside matref shiftup
+  startside matref shiftup
+  endside matref shiftup
+  driveThrough
+  shootThrough
+  flatshading
+end
+arc
+  position 0 0 0
+  size 7.07107 56.5685 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift 260 -230 56
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref roof
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 56.5685 7.07107 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift 155 -305 56
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref roof
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 2 2 25
+  rotation 0
+  angle 360
+  ratio 1
+  divisions 6
+  spin 90 0 1 0
+  shift -270 -325 3
+  texsize -8 -8 -8 -8
+  top matref null
+  bottom matref null
+  inside matref copper
+  outside matref copper
+  startside matref copper
+  endside matref copper
+  flatshading
+end
+arc
+  position 0 0 0
+  size 2 2 25
+  rotation 0
+  angle 360
+  ratio 1
+  divisions 6
+  spin 90 0 1 0
+  shift -270 -325 8
+  texsize -8 -8 -8 -8
+  top matref null
+  bottom matref null
+  inside matref copper
+  outside matref copper
+  startside matref copper
+  endside matref copper
+  flatshading
+end
+arc
+  position 0 0 0
+  size 17.6777 7.07107 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift -257.5 -325 11
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref roof
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+arc
+  position 0 0 0
+  size 70.7107 21.2132 11
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift -275 375 0
+  texsize -8 -8 -8 -8
+  top matref null
+  bottom matref boxwall
+  inside matref boxwall
+  outside matref boxwall
+  startside matref boxwall
+  endside matref boxwall
+  flatshading
+end
+arc
+  position 0 0 0
+  size 70.7107 21.2132 4
+  rotation 45
+  angle 360
+  ratio 1
+  divisions 4
+  spin 0 0 0 1
+  shift 0 0 0
+  shift -275 375 11
+  texsize -8 -8 -8 -8
+  top matref roof
+  bottom matref null
+  inside matref roof
+  outside matref roof
+  startside matref roof
+  endside matref roof
+  flatshading
+end
+cone
+  position 0 0 0
+  size 5 5 20
+  rotation 0
+  angle 360
+  divisions 4
+  shift 200 100 72.25
+  texsize -8 -8
+  edge matref gold
+  bottom matref null
+  startside matref gold
+  endside matref gold
+  driveThrough
+  shootThrough
+  flatshading
+end
+sphere
+  position 0 0 10
+  size 20 20 15
+  rotation 0
+  divisions 8
+  shift 200 100 47.75
+  texsize -4 -4
+  edge matref gold
+  bottom matref gold
+end
+group well
+  spin 0 0 0 1
+  shift 0 0 0
+end
+group mosque_stairs
+  spin 0 0 0 1
+  shift 200 100 0
+end
+group mosque_stairs
+  spin 90 0 0 1
+  shift 200 100 0
+end
+group mosque_corner
+  spin 180 0 0 1
+  shift 200 100 0
+end
+group mosque_stairs
+  spin 270 0 0 1
+  shift 200 100 0
+end
+group mosque_gate
+  spin 0 0 0 1
+  shift 200 100 0
+end
+group mosque_gate
+  spin 90 0 0 1
+  shift 200 100 0
+end
+group mosque_gate
+  spin 180 0 0 1
+  shift 200 100 0
+end
+group mosque_gate
+  spin 270 0 0 1
+  shift 200 100 0
+end
+group talltower
+  spin 0 0 0 1
+  shift 350 250 0
+end
+group canon
+  spin 0 0 0 1
+  shift -300 100 0
+end
+group lower_mountains
+  spin 0 0 0 1
+  shift 70 0 0
+end
+group middle_mountains
+  spin 0 0 0 1
+  shift 70 0 0
+end
+group outer_mountains
+  spin 0 0 0 1
+  shift 70 0 0
+end
+group dam
+  spin 0 0 0 1
+  shift 70 0 0
+end
+group dam_pipes
+  spin 0 0 0 1
+  shift 30 -175 15
+end
+group dam_pipes
+  spin 225 0 0 1
+  shift 30 -175 0
+end
+group dam_pipe_towers
+  spin 225 0 0 1
+  shift 30 -175 0
+end
+group dam_support
+  spin 15 0 0 1
+  shift 15 -340 0
+end
+group dam_support
+  spin 30 0 0 1
+  shift 15 -340 0
+end
+group dam_support
+  spin 45 0 0 1
+  shift 15 -340 0
+end
+group dam_support
+  spin 60 0 0 1
+  shift 15 -340 0
+end
+group dam_support
+  spin 75 0 0 1
+  shift 15 -340 0
+end
+group bow_bridge
+  spin 0 0 0 1
+  shift 260 -230 0
+end
+group bow_bridge
+  spin 90 0 0 1
+  shift 155 -305 0
+end
+group mountain_tower
+  spin 0 0 0 1
+  shift 245 -330 45
+end
+group glass_wall
+  spin 0 0 0 1
+  shift 0 0 0
+end
+group glass_tunnel
+  spin 0 0 0 1
+  shift 0 0 0
+end
+group glass_tunnel_road
+  spin 0 0 0 1
+  shift 0 0 0
+end
+group furnace
+  spin 180 0 0 1
+  shift -300 -300 0
+end
+group furnace
+  spin 0 0 0 1
+  shift -215 -350 0
+end
+group office
+  spin 0 0 0 1
+  shift -300 -25 0
+end
+group office_gate
+  spin 90 0 0 1
+  shift -300 -25 0
+end
+group office_gate
+  spin 270 0 0 1
+  shift -300 -25 0
+end
+group longbridge
+  spin 0 0 0 1
+  shift -50 250 0
+end
+group shortbridge1
+  spin 0 0 0 1
+  shift -250 200 0
+end
+group shortbridge2
+  spin 0 0 0 1
+  shift 50 300 0
+end
+group shortbridge3
+  spin 0 0 0 1
+  shift -150 275 0
+end
+group stickies
+  spin 0 0 0 1
+  shift 50 350 0
+end
+group reactor
+  spin 0 0 0 1
+  shift -350 200 0
+end
+group reactor_piping1
+  spin 0 0 0 1
+  shift -350 200 0
+end
+group reactor_piping2
+  spin 0 0 0 1
+  shift -100 300 0
+end
+group reactor_pipehouse
+  spin 0 0 0 1
+  shift -125 325 0
+end
+group reactor_vessel
+  spin 0 0 0 1
+  shift -300 375 15
+end
+group reactor_vessel
+  spin 0 0 0 1
+  shift -275 375 15
+end
+group reactor_vessel
+  spin 0 0 0 1
+  shift -250 375 15
+end
+group generator
+  spin 0 0 0 1
+  shift -350 300 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 30 0 0 1
+  shift -375 -175 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 80 0 0 1
+  shift -250 -210 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 60 0 0 1
+  shift -150 -270 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 30 0 0 1
+  shift 350 -50 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 60 0 0 1
+  shift 375 100 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 15 0 0 1
+  shift 310 0 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 20 0 0 1
+  shift -200 80 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 40 0 0 1
+  shift 200 -360 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 75 0 0 1
+  shift 180 -200 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 50 0 0 1
+  shift 150 340 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 10 0 0 1
+  shift 130 310 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 30 0 0 1
+  shift -150 140 0
+end
+group pyrgold
+  scale 8 8 8
+  spin 50 0 0 1
+  shift -20 180 0
+end
+group tele_gate1
+  spin 0 0 0 1
+  shift 50 100 0
+end
+group tele_gate1
+  spin 90 0 0 1
+  shift 200 250 0
+end
+group tele_gate2
+  spin 45 0 0 1
+  shift -190 -265 0
+end
+group tele_gate2
+  spin 135 0 0 1
+  shift 125 -205 0
+end
+group coolingtower
+  scale 100 100 100
+  spin 90 1 0 0
+  shift -275 800 0
+  driveThrough -1
+  shootTHrough -1
+end
+link
+  from tele1:f
+  to   tele2:f
+end
+
+link
+  from tele1:b
+  to   tele2:b
+end
+
+link
+  from tele2:f
+  to   tele1:f
+end
+
+link
+  from tele2:b
+  to   tele1:b
+end
+
+link
+  from tele3:f
+  to   tele4:f
+end
+
+link
+  from tele3:b
+  to   tele4:b
+end
+
+link
+  from tele4:f
+  to   tele3:f
+end
+
+link
+  from tele4:b
+  to   tele3:f
+end
+
+link
+  from tele5:f
+  to   tele6:f
+end
+
+link
+  from tele5:b
+  to   tele6:b
+end
+
+link
+  from tele6:f
+  to   tele5:f
+end
+
+link
+  from tele6:b
+  to   tele5:b
+end
+
