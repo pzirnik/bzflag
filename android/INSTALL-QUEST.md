@@ -105,6 +105,19 @@ While the keyboard is open you can keep driving: the thumbsticks, A (jump),
 X (drop flag) and the grips work as usual, and the trigger fires when you
 point away from the keyboard.
 
+### Slopes
+
+On maps with ramps, hills or flat-topped pyramids you can drive up slopes up
+to 40° steep; steeper ones block you like walls. The tank lies on the slope,
+and your view and the barrel tilt with it, so your shots go up or down the
+slope. Driving onto a ramp, the nose rises as the tank gets onto it; over the
+top edge it tips once its middle is past the edge.
+
+Players need version 0.8 or newer to drive on slopes; for older versions
+slopes are walls. Server admins can change the limit with
+`-set _maxSlope <degrees>`, or turn slope driving off with
+`-set _maxSlope 0`.
+
 ### Against motion sickness
 
 Under **Options → Display Settings** there are:

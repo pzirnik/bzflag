@@ -24,8 +24,8 @@ android {
         applicationId = 'org.bzflag.quest'
         minSdk = 29
         targetSdk = 32
-        versionCode = 7
-        versionName = '2.4.33-quest0.7'
+        versionCode = 8
+        versionName = '2.4.33-quest0.8'
         ndk { abiFilters.add('arm64-v8a') }
         externalNativeBuild {
             cmake { arguments.add('-DANDROID_STL=c++_shared') }
