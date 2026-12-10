@@ -120,7 +120,8 @@ slopes are walls. Server admins can change the limit with
 
 ### Against motion sickness
 
-All VR options are under **Options → VR Settings**. Against motion sickness
+All VR options are under **Options → VR Settings** (version 0.9 and newer;
+older versions have them under Display Settings). Against motion sickness
 there are:
 
 - **Comfort Vignette**: darkens the edges of the view while turning
