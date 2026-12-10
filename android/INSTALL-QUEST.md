@@ -81,12 +81,12 @@ Once you're in the game, press the **right thumbstick** to start (spawn).
 Look around freely: the tank keeps driving in its own direction. Turning is
 done with the thumbstick.
 
-**Tank steering:** under **Options → Display Settings → VR Steering** you can
+**Tank steering:** under **Options → VR Settings → Steering** you can
 choose **Tank Treads**: then each thumbstick's up/down drives the tread on its
 side, like a real tank. Both forward: straight ahead; one stick only: a curve;
 both in opposite directions: turning on the spot (fastest).
 
-**Turret steering:** with **VR Steering → Turret**, the left thumbstick drives
+**Turret steering:** with **Steering → Turret**, the left thumbstick drives
 and turns the tank, and the right one turns only the turret, like a real
 tank: you can drive one way and shoot another. You sit in the turret, so the
 view, crosshair and radar turn with it; your own treads stay visible and show
@@ -120,13 +120,14 @@ slopes are walls. Server admins can change the limit with
 
 ### Against motion sickness
 
-Under **Options → Display Settings** there are:
+All VR options are under **Options → VR Settings**. Against motion sickness
+there are:
 
-- **VR Comfort Vignette**: darkens the edges of the view while turning
+- **Comfort Vignette**: darkens the edges of the view while turning
   (default: Light; also Strong or Off).
-- **VR Turning View**: the view turns in steps of 30° or 45° instead of
+- **Turning View**: the view turns in steps of 30° or 45° instead of
   smoothly. Aiming takes a bit more getting used to.
-- **VR Look Lock**: helps when looking to one side while the tank turns
+- **Look Lock**: helps when looking to one side while the tank turns
   the other way makes you feel sick (default: Off).
   - *Tank Follows Look*: the tank turns to where you look.
   - *No Turn Looking Away*: the thumbstick doesn't turn the tank while you
@@ -138,15 +139,15 @@ If you feel unwell, take a break. It usually gets better with practice.
 
 ### Other settings
 
-- **VR Panel Layout**: radar and chat on separate panels in front of you
+- **Panel Layout** (VR Settings): radar and chat on separate panels in front of you
   (default) or classic inside the view.
-- **VR Show FPS**: shows the frame rate.
-- **VR Refresh Rate**: 72 Hz (default), 90 Hz or 120 Hz. Higher is smoother,
-  but on busy maps the game may not keep up; check with VR Show FPS.
+- **Show FPS** (VR Settings): shows the frame rate.
+- **Refresh Rate** (VR Settings): 72 Hz (default), 90 Hz or 120 Hz. Higher is smoother,
+  but on busy maps the game may not keep up; check with Show FPS.
 - Radar size, chat panel height and opacity: **Options → GUI Settings**.
 - For a steady frame rate with many players, **Shadows** (Options → Display Settings)
   and **Animated Treads** (Options → Effects Settings) are off by default on the Quest.
-  You can turn them on; check the frame rate with VR Show FPS.
+  You can turn them on; check the frame rate with Show FPS.
 
 ## Updates
 
