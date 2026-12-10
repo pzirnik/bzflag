@@ -32,7 +32,11 @@ OptionsMenu::OptionsMenu() : guiOptionsMenu(NULL), effectsMenu(NULL),
     cacheMenu(NULL), saveWorldMenu(NULL),
     inputMenu(NULL),
     displayMenu(NULL)
+#ifdef HAVE_OPENXR
+    , vrMenu(NULL)
+#endif
 {
+    vrSetting = NULL;
     // cache font face ID
     int fontFace = MainMenu::getFontFace();
 
@@ -56,6 +60,13 @@ OptionsMenu::OptionsMenu() : guiOptionsMenu(NULL), effectsMenu(NULL),
     label->setLabel("Display Settings");
     listHUD.push_back(label);
 
+#ifdef HAVE_OPENXR
+    vrSetting = label = new HUDuiLabel;
+    label->setFontFace(fontFace);
+    label->setLabel("VR Settings");
+    listHUD.push_back(label);
+#endif
+
     effectsOptions = label = new HUDuiLabel;
     label->setFontFace(fontFace);
     label->setLabel("Effects Settings");
@@ -72,6 +83,7 @@ OptionsMenu::OptionsMenu() : guiOptionsMenu(NULL), effectsMenu(NULL),
     listHUD.push_back(label);
 
     // set locale
+    localeIndex = (int)listHUD.size();
     option = new HUDuiList;
     option->setFontFace(fontFace);
     option->setLabel("Locale:");
@@ -172,6 +184,9 @@ OptionsMenu::~OptionsMenu()
     delete saveWorldMenu;
     delete inputMenu;
     delete displayMenu;
+#ifdef HAVE_OPENXR
+    delete vrMenu;
+#endif
 }
 
 void OptionsMenu::execute()
@@ -207,6 +222,13 @@ void OptionsMenu::execute()
         if (!displayMenu) displayMenu = new DisplayMenu;
         HUDDialogStack::get()->push(displayMenu);
     }
+#ifdef HAVE_OPENXR
+    else if (_focus == vrSetting)
+    {
+        if (!vrMenu) vrMenu = new VRMenu;
+        HUDDialogStack::get()->push(vrMenu);
+    }
+#endif
     else if (_focus == save)
     {
         // save resources
@@ -248,7 +270,9 @@ void OptionsMenu::resize(int _width, int _height)
         HUDuiControl *ctl = listHUD[i];
         ctl->setFontSize(fontSize);
         ctl->setPosition(x, y);
-        if (i == 5 || i == 6 || i == 8 || i == 11)
+        // gaps after the submenus, locale, sounds and identity
+        if (i == localeIndex - 1 || i == localeIndex || i == localeIndex + 2 ||
+                i == localeIndex + 5)
             y -= 1.75f * h;
         else
             y -= 1.0f * h;
@@ -257,7 +281,7 @@ void OptionsMenu::resize(int _width, int _height)
 
 
     // load current settings
-    i = 7;
+    i = localeIndex + 1;
 
     // sound
     ((HUDuiList*)listHUD[i++])->setIndex(getSoundVolume());

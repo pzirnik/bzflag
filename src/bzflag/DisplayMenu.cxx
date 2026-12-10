@@ -249,91 +249,6 @@ DisplayMenu::DisplayMenu() : formatMenu(NULL)
 
 
 
-#ifdef HAVE_OPENXR
-    // VR comfort against motion sickness (see drawVRFrame() in playing.cxx)
-    option = new HUDuiList;
-    option->setFontFace(fontFace);
-    option->setLabel("VR Comfort Vignette:");
-    option->setCallback(callback, "V");
-    options = &option->getList();
-    options->push_back(std::string("Off"));
-    options->push_back(std::string("Light"));
-    options->push_back(std::string("Strong"));
-    option->update();
-    listHUD.push_back(option);
-
-    option = new HUDuiList;
-    option->setFontFace(fontFace);
-    option->setLabel("VR Turning View:");
-    option->setCallback(callback, "W");
-    options = &option->getList();
-    options->push_back(std::string("Smooth"));
-    options->push_back(std::string("30 Degree Steps"));
-    options->push_back(std::string("45 Degree Steps"));
-    option->update();
-    listHUD.push_back(option);
-
-    // against motion sickness from looking one way while the tank turns
-    // the other way (see vrLookLockRotation() in playing.cxx)
-    option = new HUDuiList;
-    option->setFontFace(fontFace);
-    option->setLabel("VR Look Lock:");
-    option->setCallback(callback, "L");
-    options = &option->getList();
-    options->push_back(std::string("Off"));
-    options->push_back(std::string("Tank Follows Look"));
-    options->push_back(std::string("No Turn Looking Away"));
-    options->push_back(std::string("Vignette Looking Away"));
-    option->update();
-    listHUD.push_back(option);
-
-    // steering: thumbsticks (left = drive, either = turn) or like a real
-    // tank (each thumbstick drives the tread on its side)
-    option = new HUDuiList;
-    option->setFontFace(fontFace);
-    option->setLabel("VR Steering:");
-    option->setCallback(callback, "D");
-    options = &option->getList();
-    options->push_back(std::string("Thumbsticks"));
-    options->push_back(std::string("Tank Treads"));
-    options->push_back(std::string("Turret"));
-    option->update();
-    listHUD.push_back(option);
-
-    // radar and messages inside the view (desktop layout) or on own panels
-    option = new HUDuiList;
-    option->setFontFace(fontFace);
-    option->setLabel("VR Panel Layout:");
-    option->setCallback(callback, "P");
-    options = &option->getList();
-    options->push_back(std::string("Classic"));
-    options->push_back(std::string("Separate Panels"));
-    option->update();
-    listHUD.push_back(option);
-
-    // display refresh rate; higher is smoother but needs more frame time
-    option = new HUDuiList;
-    option->setFontFace(fontFace);
-    option->setLabel("VR Refresh Rate:");
-    option->setCallback(callback, "H");
-    options = &option->getList();
-    options->push_back(std::string("72 Hz"));
-    options->push_back(std::string("90 Hz"));
-    options->push_back(std::string("120 Hz"));
-    option->update();
-    listHUD.push_back(option);
-
-    // frame rate on the HUD (the T key on a keyboard)
-    option = new HUDuiList;
-    option->setFontFace(fontFace);
-    option->setLabel("VR Show FPS:");
-    option->setCallback(callback, "f");
-    options = &option->getList();
-    options->push_back(std::string("Off"));
-    options->push_back(std::string("On"));
-    option->update();
-    listHUD.push_back(option);
-#endif
 
     BzfDisplay* display = getDisplay();
     int numFormats = display->getNumResolutions();
@@ -495,24 +410,6 @@ void            DisplayMenu::resize(int _width, int _height)
         ((HUDuiList*)listHUD[i++])->setIndex(BZDBCache::showCollisionGrid ? 1 : 0);
 #endif
 
-#ifdef HAVE_OPENXR
-        {
-            int level = BZDB.isSet("vrComfortVignette") ? BZDB.evalInt("vrComfortVignette") : 1;
-            ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(level, 0), 2));
-            const int snap = BZDB.isSet("vrSnapTurn") ? BZDB.evalInt("vrSnapTurn") : 0;
-            ((HUDuiList*)listHUD[i++])->setIndex(snap >= 45 ? 2 : (snap > 0 ? 1 : 0));
-            const int lock = BZDB.isSet("vrLookLock") ? BZDB.evalInt("vrLookLock") : 0;
-            ((HUDuiList*)listHUD[i++])->setIndex(std::min(std::max(lock, 0), 3));
-            ((HUDuiList*)listHUD[i++])->setIndex(BZDB.isSet("vrTankDrive") &&
-                    BZDB.evalInt("vrTankDrive") == 2 ? 2 :
-                    BZDB.isTrue("vrTankDrive") ? 1 : 0);
-            const bool split = !BZDB.isSet("vrPanelLayout") || BZDB.evalInt("vrPanelLayout") == 1;
-            ((HUDuiList*)listHUD[i++])->setIndex(split ? 1 : 0);
-            const int hz = BZDB.isSet("vrRefreshRate") ? BZDB.evalInt("vrRefreshRate") : 72;
-            ((HUDuiList*)listHUD[i++])->setIndex(hz >= 120 ? 2 : (hz >= 90 ? 1 : 0));
-            ((HUDuiList*)listHUD[i++])->setIndex(BZDB.isTrue("vrShowFPS") ? 1 : 0);
-        }
-#endif
     }
 }
 
@@ -567,35 +464,6 @@ void            DisplayMenu::callback(HUDuiControl* w, const void* data)
         sceneRenderer->notifyStyleChange();
         break;
     }
-#ifdef HAVE_OPENXR
-    case 'V':
-        BZDB.set("vrComfortVignette", TextUtils::format("%d", list->getIndex()));
-        break;
-    case 'W':
-    {
-        static const char* steps[] = { "0", "30", "45" };
-        BZDB.set("vrSnapTurn", steps[list->getIndex()]);
-        break;
-    }
-    case 'L':
-        BZDB.set("vrLookLock", TextUtils::format("%d", list->getIndex()));
-        break;
-    case 'H':
-    {
-        static const char* rates[] = { "72", "90", "120" };
-        BZDB.set("vrRefreshRate", rates[list->getIndex()]);
-        break;
-    }
-    case 'D':
-        BZDB.set("vrTankDrive", TextUtils::format("%d", list->getIndex()));
-        break;
-    case 'P':
-        BZDB.set("vrPanelLayout", TextUtils::format("%d", list->getIndex()));
-        break;
-    case 'f':
-        BZDB.set("vrShowFPS", list->getIndex() ? "1" : "0");
-        break;
-#endif
     case 'R':
     {
         BZDB.setBool("remapTexCoords", list->getIndex() == 1);

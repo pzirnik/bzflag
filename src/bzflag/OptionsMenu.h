@@ -26,6 +26,9 @@
 #include "SaveWorldMenu.h"
 #include "InputMenu.h"
 #include "DisplayMenu.h"
+#ifdef HAVE_OPENXR
+#include "VRMenu.h"
+#endif
 
 class OptionsMenu final : public HUDDialog
 {
@@ -50,12 +53,17 @@ private:
     HUDuiControl* inputSetting;
     HUDuiControl* displaySetting;
     HUDuiControl* save;
+    HUDuiControl* vrSetting;
+    int           localeIndex;   // first list after the submenu entries
     GUIOptionsMenu*   guiOptionsMenu;
     EffectsMenu*      effectsMenu;
     CacheMenu*        cacheMenu;
     SaveWorldMenu*    saveWorldMenu;
     InputMenu*        inputMenu;
     DisplayMenu*      displayMenu;
+#ifdef HAVE_OPENXR
+    VRMenu*           vrMenu;
+#endif
 };
 
 

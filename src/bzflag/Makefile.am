@@ -33,6 +33,8 @@ bzflag_SOURCES =			\
 	defaultBZDB.cxx			\
 	DisplayMenu.cxx			\
 	DisplayMenu.h			\
+	VRMenu.cxx			\
+	VRMenu.h			\
 	Downloads.cxx			\
 	Downloads.h			\
 	EffectsMenu.cxx			\
