@@ -37,6 +37,9 @@ public:
     void        executeOrientation() const;
     void        executePosition() const;
     void        executeBillboard() const;
+    // for things standing at pos (flags): in VR, where the view can lean
+    // sideways, they stay upright and only turn around the z axis
+    void        executeUprightBillboard(const float* pos) const;
 };
 
 #endif // BZF_VIEW_FRUSTUM_H

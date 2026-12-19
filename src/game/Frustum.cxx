@@ -52,6 +52,7 @@ float Frustum::getEyeDepth(const float* p) const
 
 void Frustum::setView(const float* _eye, const float* _target)
 {
+    vrView = false;
     // set eye and target points
     eye[0] = _eye[0];
     eye[1] = _eye[1];
@@ -239,6 +240,7 @@ void Frustum::setVRView(const float* _eye, const float* _right,
                         int height)
 {
     int i;
+    vrView = true;
     m_near = _m_near;
     m_far = _m_far;
     planeCount = 5;

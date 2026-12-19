@@ -55,6 +55,37 @@ void            ViewFrustum::executeBillboard() const
     glMultMatrixf(billboardMatrix);
 }
 
+void            ViewFrustum::executeUprightBillboard(const float* pos) const
+{
+    if (!vrView)
+    {
+        executeBillboard();
+        return;
+    }
+    // level direction to the eye (right above it: against the view)
+    float x = eye[0] - pos[0], y = eye[1] - pos[1];
+    float len = hypotf(x, y);
+    if (len < 0.1f)
+    {
+        x = -plane[0][0];
+        y = -plane[0][1];
+        len = hypotf(x, y);
+        if (len < 1.0e-3f)
+        {
+            x = len = 1.0f;
+            y = 0.0f;
+        }
+    }
+    x /= len;
+    y /= len;
+    const GLfloat m[16] = {   -y,    x, 0.0f, 0.0f,
+                            0.0f, 0.0f, 1.0f, 0.0f,
+                               x,    y, 0.0f, 0.0f,
+                            0.0f, 0.0f, 0.0f, 1.0f
+                          };
+    glMultMatrixf(m);
+}
+
 // Local Variables: ***
 // mode: C++ ***
 // tab-width: 4 ***

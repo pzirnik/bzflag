@@ -450,7 +450,7 @@ void            FlagSceneNode::FlagRenderNode::render()
                 glMultMatrixf(shear);
             }
             else
-                RENDERER.getViewFrustum().executeBillboard();
+                RENDERER.getViewFrustum().executeUprightBillboard(sphere);
 
             allWaves[waveReference].execute();
             addTriangleCount(triCount);

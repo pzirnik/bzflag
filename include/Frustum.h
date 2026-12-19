@@ -88,6 +88,7 @@ protected:
     float       areaFactor;
     float       projectionMatrix[16];
     float       deepProjectionMatrix[16];
+    bool        vrView = false;     // set by setVRView(): may roll
 };
 
 //
