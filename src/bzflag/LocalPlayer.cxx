@@ -561,37 +561,71 @@ void            LocalPlayer::doUpdateMotion(float dt)
                 move(newPos, getAngle());
                 newPos[0] += newVelocity[0] * (dt * 0.5f);
                 newPos[1] += newVelocity[1] * (dt * 0.5f);
+                if (slopes)
+                {
+                    // standing on it, not in the air (no landing sound)
+                    location = OnBuilding;
+                    lastObstacle = obstacle;
+                }
                 break;
             }
         }
 
-        // drive up a slope
-        if (slopes && (newVelocity[2] <= 0.0f))
+        // drive up a slope (the flat roof the tank stands on is none: lifting
+        // the tank off it makes it hop).  but mesh faces already count as hit
+        // when they are touched: the lift frees a tank at exactly their height
+        bool touching = false;
+        const bool onFlatTop = obstacle->isFlatTop() && (obstacleTop <= tmpPos[2]) &&
+                               (!getHitBuilding(tmpPos, tmpAzimuth, tmpPos, tmpAzimuth,
+                                                phased, touching) || !touching);
+        if (slopes && !onFlatTop && (newVelocity[2] <= 0.0f))
         {
             float n[3];
             if (!getHitNormal(obstacle, tmpPos, tmpAzimuth, stepPos, newAzimuth, n))
                 obstacle->getNormal(stepPos, n);
             const float dist = hypotf(stepPos[0] - tmpPos[0], stepPos[1] - tmpPos[1]);
             const float turn = fabsf(newAzimuth - tmpAzimuth) * halfDiag;
-            const float maxLift = (dist + turn) * slopeTan + 0.02f;
+            float maxLift = (dist + turn) * slopeTan + 0.02f;
             const float baseZ = stepPos[2];
+            const bool drivable = (n[2] >= slopeMinNz) && (n[2] < 0.999f);
             // a face that doesn't reach above the tank's bottom, like the
-            // hidden back of a ramp against a block, is no wall
-            const bool belowTank = obstacle->getExtents().maxs[2] <= baseZ + maxLift;
-            if (((n[2] >= slopeMinNz) && (n[2] < 0.999f)) || belowTank)
+            // hidden back of a ramp against a block, is no wall.  neither is
+            // a low step (like the bumps above, which only know boxes), or
+            // the edge at the top of a slope the tank is driving up
+            const float faceTop = obstacle->getExtents().maxs[2];
+            bool belowTank = (faceTop < tmpPos[2] + BZDB.eval(StateDatabase::BZDB_MAXBUMPHEIGHT)) ||
+                             ((oldLocation == OnBuilding) && (faceTop <= baseZ + maxLift));
+            if (!drivable && belowTank)
+            {
+                maxLift = std::max(maxLift, faceTop - baseZ + 0.02f);
+                if (faceTop > tmpPos[2] + 0.05f)
+                {
+                    // a real step: not if there is a wall right behind it
+                    const float from[3] = { tmpPos[0], tmpPos[1], baseZ + maxLift };
+                    const float to[3] = { stepPos[0], stepPos[1], baseZ + maxLift };
+                    bool wallExpelled;
+                    if (getHitBuilding(from, tmpAzimuth, to, newAzimuth, phased, wallExpelled)
+                            && wallExpelled)
+                        belowTank = false;
+                }
+            }
+            if (drivable || belowTank)
             {
                 float liftPos[3] = { stepPos[0], stepPos[1], baseZ + maxLift };
                 bool liftExpelled;
                 const Obstacle* liftObs = slopeProbe(liftPos, newAzimuth, phased, liftExpelled);
                 if (!liftObs || !liftExpelled)
                 {
-                    // find the lowest free height
+                    // find the lowest free height, sweeping down from the top
+                    // (flat mesh faces only count as hit from above)
+                    const float topPos[3] = { stepPos[0], stepPos[1], baseZ + maxLift };
                     float lo = 0.0f, hi = maxLift;
                     for (int i = 0; i < 8; i++)
                     {
                         const float mid = 0.5f * (lo + hi);
                         liftPos[2] = baseZ + mid;
-                        liftObs = slopeProbe(liftPos, newAzimuth, phased, liftExpelled);
+                        liftObs = getHitBuilding(topPos, newAzimuth, liftPos, newAzimuth,
+                                                 phased, liftExpelled);
                         if (liftObs && liftExpelled)
                             lo = mid;
                         else
@@ -732,7 +766,11 @@ void            LocalPlayer::doUpdateMotion(float dt)
         const float topZ = newPos[2];
         float probePos[3] = { newPos[0], newPos[1], std::max(topZ - maxDrop, groundLimit) };
         bool probeExpelled;
-        const Obstacle* below = slopeProbe(probePos, newAzimuth, phased, probeExpelled);
+        // sweep down all the way: flat mesh faces only count as hit when the
+        // tank comes from above them
+        const float topPos[3] = { newPos[0], newPos[1], topZ };
+        const Obstacle* below = getHitBuilding(topPos, newAzimuth, probePos, newAzimuth,
+                                               phased, probeExpelled);
         if (below && probeExpelled)
         {
             if (isDrivableSlope(below, probePos) || below->isFlatTop())
@@ -742,7 +780,8 @@ void            LocalPlayer::doUpdateMotion(float dt)
                 for (int i = 0; i < 8; i++)
                 {
                     probePos[2] = 0.5f * (lo + hi);
-                    const Obstacle* o = slopeProbe(probePos, newAzimuth, phased, probeExpelled);
+                    const Obstacle* o = getHitBuilding(topPos, newAzimuth, probePos, newAzimuth,
+                                                       phased, probeExpelled);
                     if (o && probeExpelled)
                         lo = probePos[2];
                     else
