@@ -6721,7 +6721,13 @@ static void drawVRFrame(VRSystem* vr, const float* eyePoint, const float* target
         float dx = targetPoint[0] - eyePoint[0], dy = targetPoint[1] - eyePoint[1];
         if (hypotf(dx, dy) < 1.0e-6f)
             dx = 1.0f;
-        const float tankYaw = atan2f(dy, dx);
+        float tankYaw = atan2f(dy, dx);
+        // on a slope the target point lies along the tilted barrel, whose
+        // horizontal direction differs from the tank's heading when the
+        // tank leans sideways; the view gets the tilt on top of its heading
+        // (applyTilt below), so it needs the untilted heading here
+        if (myTank && myTank->isAlive() && !ROAM.isRoaming())
+            tankYaw = myTank->getAimAngle();
         // head yaw from the front of the tracking space (= the view's front)
         {
             static const float back[3] = { 0.0f, 0.0f, 1.0f };
