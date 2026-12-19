@@ -45,7 +45,7 @@ TankSceneNode::TankSceneNode(const GLfloat pos[3], const GLfloat forward[3]) :
     leftTreadOffset(0.0f), rightTreadOffset(0.0f),
     leftWheelOffset(0.0f), rightWheelOffset(0.0f),
     useDimensions(false), onlyShadows(false),
-    clip(false), inTheCockpit(false), tankRenderNode(this),
+    clip(false), inTheCockpit(false), hideTurret(false), tankRenderNode(this),
     treadsRenderNode(this), shadowRenderNode(this),
     tankSize(TankGeometryEnums::Normal)
 {
@@ -466,6 +466,12 @@ void TankSceneNode::setOnlyShadows(bool _onlyShadows)
 {
     onlyShadows = _onlyShadows;
     return;
+}
+
+
+void TankSceneNode::setHideTurret(bool hide)
+{
+    hideTurret = hide;
 }
 
 
@@ -1230,6 +1236,10 @@ void TankSceneNode::TankRenderNode::renderPart(TankPart part)
         if ( part == RightTread || part == LeftTread )
             return;
     }
+
+    if (sceneNode->hideTurret && !isShadow && !isRadar &&
+            (part == Turret || part == Barrel))
+        return;
 
     // VR port: the turret and barrel turn around the tank's center
     const bool turretTurned = (part == Turret || part == Barrel) &&

@@ -112,6 +112,8 @@ public:
     // VR port: tilt on slopes (degrees around a level axis in the tank's
     // frame), and how far to lower the model
     void        setTilt(float angle, float axisX, float axisY, float drop);
+    // VR port: leave out turret and barrel (the eyes are next to them)
+    void        setHideTurret(bool hide);
 
     void        setColor(GLfloat r, GLfloat g,
                          GLfloat b, GLfloat a = 1.0f);
@@ -227,6 +229,7 @@ private:
     float       explodeFraction;
     bool        clip;
     bool        inTheCockpit;
+    bool        hideTurret;
     GLfloat     color[4];
     GLdouble        clipPlane[4];
     OpenGLGState    gstate;

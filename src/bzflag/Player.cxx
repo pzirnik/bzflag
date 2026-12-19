@@ -33,6 +33,9 @@
 #include "sound.h"
 #include "effectsRenderer.h"
 #include "Roaming.h"
+#ifdef HAVE_OPENXR
+#include "VRSystem.h"
+#endif
 
 // for dead reckoning
 static const float  MaxUpdateTime = 1.0f;       // seconds
@@ -1139,6 +1142,17 @@ void Player::updateTilt()
 }
 
 
+// VR port: is the view from inside the tank seen with two eyes?
+static bool stereoCockpit()
+{
+#ifdef HAVE_OPENXR
+    return VRSystem::current() != NULL;
+#else
+    return false;
+#endif
+}
+
+
 void Player::addToScene(SceneDatabase* scene, TeamColor effectiveTeam,
                         bool inCockpit, bool seerView,
                         bool showTreads, bool showIDL)
@@ -1168,6 +1182,19 @@ void Player::addToScene(SceneDatabase* scene, TeamColor effectiveTeam,
         else if (flagType == Flags::Thief) tankNode->setThief();
         else tankNode->setNormal();
     }
+
+    // VR port: a Narrow tank is a sheet of 3 mm.  seen from inside, the eyes
+    // are on both sides of it, and each sees another wall right in front of
+    // it.  show a slim tank without turret below the player instead
+    static const float minWidth = 0.2f;
+    const bool slim = inCockpit && isAlive() && (dimensionsScale[1] < minWidth) &&
+                      stereoCockpit();
+    if (slim)
+    {
+        const float dims[3] = { dimensionsScale[0], minWidth, dimensionsScale[2] };
+        tankNode->setDimensions(dims);
+    }
+    tankNode->setHideTurret(slim);
 
     // is this tank fully cloaked?
     const bool cloaked = (flagType == Flags::Cloaking) && (color[3] == 0.0f);
