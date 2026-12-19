@@ -14,8 +14,10 @@
 #include "sound.h"
 
 // system headers
+#include <algorithm>
 #include <vector>
 #include <map>
+#include <math.h>
 #include <string.h>
 
 // common headers
@@ -1042,6 +1044,51 @@ static size_t       findBestLocalSlot()
 }
 
 //
+// Several loud sounds at once add up to more than the output can hold, and
+// cutting the peaks off sounds badly distorted.  Turn the volume down for a
+// moment instead.  The output is delayed by one short block, so the gain is
+// already low enough when a peak arrives.
+//
+static void     limitPeaks(std::vector<float>& buf)
+{
+    static const size_t BlockCount(8);      // blocks per buffer
+    static const float  MaxLevel(32000.0f);
+    static const float  Recovery(1.015f);   // gain increase per block
+
+    static std::vector<float> held;         // last block, not yet played
+    static float heldGain(1.0f);            // highest gain held can take
+    static float gain(1.0f);                // gain at the end of the last output
+
+    const size_t block = buf.size() / BlockCount;
+    if (block < 2 || block % 2 != 0 || buf.size() % BlockCount != 0) return;
+    if (held.size() != block) held.assign(block, 0.0f);
+
+    std::vector<float>::iterator in = buf.begin();
+    for (size_t b = 0; b < BlockCount; b++, in += block)
+    {
+        float peak = 0.0f;
+        for (size_t i = 0; i < block; i++)
+            peak = std::max(peak, fabsf(in[i]));
+        const float nextGain = (peak > MaxLevel) ? MaxLevel / peak : 1.0f;
+
+        // the gain at a block boundary must suit the blocks on both sides
+        const float endGain = std::min(gain * Recovery, std::min(heldGain, nextGain));
+        const float step = (endGain - gain) / (float)(block / 2);
+
+        // play the held block, and hold this one
+        std::swap_ranges(held.begin(), held.end(), in);
+        for (size_t i = 0; i < block; i += 2)
+        {
+            gain += step;
+            in[i] *= gain;
+            in[i+1] *= gain;
+        }
+        gain = endGain;
+        heldGain = nextGain;
+    }
+}
+
+//
 // audioLoop() simply generates samples and keeps the audio hw fed
 //
 static bool     audioInnerLoop()
@@ -1183,6 +1230,8 @@ static bool     audioInnerLoop()
         // fill out partial buffers with silence
         for (size_t j = numSamples; j < audioBufferSize; j++)
             scratch[j] = 0.0f;
+
+        limitPeaks(scratch);
 
         // write samples
         media->writeAudioFrames(&scratch.front(), audioBufferSize/2);
